@@ -42,7 +42,7 @@ small{font-size:12px}
 .subtle{font-size:12px;color:var(--muted)}
 .eyebrow{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .no-wrap{white-space:nowrap}
-.top-shell{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-shell{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);transform:translateZ(0);isolation:isolate}
 .top-inner{max-width:1516px;margin:auto;padding:17px 38px 13px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .logo{font:600 32px/.95 var(--display);letter-spacing:-1.6px;white-space:nowrap;display:flex;align-items:center;gap:11px}
@@ -1395,7 +1395,8 @@ function navigate(view,arg){
  if(view!=='study')state.review=null;
  state.view=view;closeDesign();render();window.scrollTo({top:0,behavior:'instant'});if(view==='home'&&engineToken)homeRefresh();
 }
-function renderNav(){$('#nav').innerHTML=navs.filter(([id])=>id==='home'||!state.hiddenViews.includes(id)).map(([id,ic,title])=>'<button type="button" class="'+(id===state.view?'active':'')+'" data-action="go" data-view="'+id+'" '+(id===state.view?'aria-current="page"':'')+'>'+ico(ic,16)+e(title)+(id==='timer'&&state.focusTimer?.running?'<span class="focus-nav-time" id="focus-indicator">'+focusClock(focusRemaining())+'</span>':'')+'</button>').join('')}
+function repaintShell(){const t=document.querySelector('.top-shell');if(!t)return;t.style.willChange='transform';void t.offsetHeight;requestAnimationFrame(()=>{t.style.willChange='';void t.offsetHeight})}
+function renderNav(){if(renderNav.last!==state.view){if(renderNav.last!==undefined)requestAnimationFrame(repaintShell);renderNav.last=state.view}$('#nav').innerHTML=navs.filter(([id])=>id==='home'||!state.hiddenViews.includes(id)).map(([id,ic,title])=>'<button type="button" class="'+(id===state.view?'active':'')+'" data-action="go" data-view="'+id+'" '+(id===state.view?'aria-current="page"':'')+'>'+ico(ic,16)+e(title)+(id==='timer'&&state.focusTimer?.running?'<span class="focus-nav-time" id="focus-indicator">'+focusClock(focusRemaining())+'</span>':'')+'</button>').join('')}
 function head(title,desc,action='',over=''){return '<header class="view-head"><div>'+(over?'<p class="eyebrow">'+e(over)+'</p>':'')+'<h1>'+e(title)+'</h1><p>'+e(desc)+'</p></div>'+action+'</header>'}
 function panelHead(title,action=''){return '<div class="panel-head"><h2>'+e(title)+'</h2>'+action+'</div>'}
 function moduleCard(p){const g=progress(p);return '<button class="module '+recordColor(p)+'" data-action="go" data-view="study" data-arg="'+p.id+'" aria-label="'+e(p.name)+' öffnen"><div class="module-title">'+e(p.name)+'</div><span class="topic-count muted">'+p.topics.length+' Themen · '+p.cards.length+' Karteikarten</span><div class="module-bottom"><span>'+g.count+' von '+g.total+' Lernschritten</span><strong>'+g.pct+' %</strong></div><div class="module-foot">'+bar(g.pct)+'<span class="module-link">'+ico('arrow',17)+'</span></div></button>'}
@@ -1886,7 +1887,7 @@ document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.change==
 document.addEventListener('submit',ev=>{
  if(ev.target.id==='card-search-form'){ev.preventDefault();state.cardSearch=String(new FormData(ev.target).get('query')||'').trim();state.cardPage=0;render();return}
  if(ev.target.id==='question-form'){ev.preventDefault();const text=new FormData(ev.target).get('question').trim();if(text){state.questions.push({id:uid(),text,done:false});render()}}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('#design-pop').hidden){closeDesign();$('#design-toggle').focus()}}if(ev.code==='Space'&&state.review&&!state.review.revealed&&!modal.open&&!ev.target.closest('button,input,textarea,select')){ev.preventDefault();revealCard()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('#design-pop').hidden){closeDesign();$('#design-toggle').focus()}}if((ev.code==='Space'||ev.key===' ')&&state.review&&!state.review.revealed&&!modal.open&&!ev.target.closest('input,textarea,select,[contenteditable]')){ev.preventDefault();document.activeElement?.blur?.();revealCard()}});
 // One shared data model links modules, tasks, deadlines and learning plans.
 // A clean workspace starts without prefilled or imported personal content.
 Object.assign(state,{
@@ -3615,7 +3616,8 @@ function focusImmersiveClose(){
  if(dlg?.open)dlg.close();
  dlg?.classList.remove('is-idle','is-running','is-ready','is-break');
  // Leave the original timer running; return keyboard focus to the entry point.
- document.querySelector('[data-action="focus-immersive"]')?.focus()
+ document.querySelector('[data-action="focus-immersive"]')?.focus();
+ requestAnimationFrame(repaintShell)
 }
 function focusImmersiveMotionToggle(button){
  const dlg=immersiveFocus();const active=!dlg.classList.contains('motion-opt-in');

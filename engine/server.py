@@ -6,6 +6,14 @@ profile is opened. Anki's own Rust scheduler and SQLite collection are authorita
 from __future__ import annotations
 import argparse, base64, csv, hashlib, fcntl, html, io, json, mimetypes, os, re, secrets, tempfile, time, webbrowser, shutil
 from pathlib import Path
+# Das mitgelieferte Python kennt die Zertifikate von macOS nicht zuverlässig.
+# Für HTTPS-Verbindungen (z. B. zur KI-Prüfung) das certifi-Paket verwenden.
+try:
+    import certifi
+    if not os.environ.get("SSL_CERT_FILE") and os.path.isfile(certifi.where()):
+        os.environ["SSL_CERT_FILE"]=certifi.where()
+except Exception:
+    pass
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from html.parser import HTMLParser
 from urllib.parse import quote, unquote, urlsplit, parse_qs
@@ -278,6 +286,20 @@ class Engine:
         self.col.decks.remove([did])
         return {**self.deck_list(),"deleted":[str(d.id) for d in affected],"message":"Stapel gelöscht. Eine Anki-Datenbanksicherung wurde vorher erstellt."}
 
+    def reset_deck(self,did,confirmed=False):
+        # Setzt alle Karten des Stapels (inkl. Unterstapel) auf "neu" zurück.
+        # Notizen, Karten und der Bewertungsverlauf (Revlog) bleiben erhalten.
+        if self.deck is not None:raise ValueError("Bitte zuerst die Lernsitzung pausieren.")
+        if confirmed is not True:raise ValueError("Das Zurücksetzen muss ausdrücklich bestätigt werden.")
+        deck=self.exists(did);old=deck["name"]
+        affected=[d for d in self.col.decks.all_names_and_ids() if d.name==old or d.name.startswith(old+"::")]
+        if not affected:raise ValueError("Stapel nicht gefunden.")
+        cids=list(self.col.find_cards(" OR ".join("did:%d"%int(d.id) for d in affected)))
+        if not cids:return {**self.deck_list(),"reset":0,"message":"Dieser Stapel enthält keine Karten."}
+        self.backup()
+        self.col.sched.schedule_cards_as_new(cids,restore_position=True,reset_counts=True)
+        return {**self.deck_list(),"reset":len(cids),"message":"Lernfortschritt von %d Karten zurückgesetzt. Eine Anki-Datenbanksicherung wurde vorher erstellt."%len(cids)}
+
     def stock_model(self,kind,name,fields):
         model=self.col.models.by_name(name)
         stock=json.loads(self.col._backend.get_stock_notetype_legacy(kind))
@@ -541,7 +563,7 @@ def serve(args):
             if not self.local_host():return self.json({"error":"Nur lokale Adresse erlaubt."},403)
             path=urlsplit(self.path).path
             if path=="/":
-                content=(ROOT/"day-by-day-funktionsvorschau-v37.html").read_text().replace("Version 37.0 · Neustart · Vorschau","Version 37.0 · Neustart · lokal",1)
+                content=(ROOT/"day-by-day-funktionsvorschau-v37.html").read_text().replace(" · Vorschau</span>"," · lokal</span>",1)
                 content=content.replace("<head>","<head><meta name=\"day-by-day-engine-token\" content=\""+token+"\">",1)
                 return self.send_bytes(content.encode(),ct="text/html; charset=utf-8",extra={"Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"})
             prefix=f"/media/{engine.media_token}/"
@@ -580,7 +602,7 @@ def serve(args):
                 if path=="/api/import":result=engine.import_package(body)
                 else:
                     d=json.loads(body or b"{}")
-                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection")),"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent")),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
+                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection")),"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent")),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
                     if path not in ops:return self.json({"error":"Nicht gefunden."},404)
                     result=ops[path]()
                 self.json(result)

@@ -66,6 +66,9 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
     private var reviewRequested = false
     private var reviewFullscreenDesired = false
     private var reviewFullscreenTransition: Bool? = nil
+    // Closed study windows stay alive until AppKit has finished delivering the
+    // click or notification that closed them; releasing them earlier crashes.
+    private var retiredReviewWindows: [NSWindow] = []
 
     private func reviewPlaceholder() -> NSView {
         let root = NSView()
@@ -117,6 +120,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         window.contentView = reviewPlaceholder()
         study.contentView = web
         study.makeKeyAndOrderFront(nil)
+        study.makeFirstResponder(web)
     }
 
     private func releaseReviewWindow(restore: Bool) {
@@ -126,7 +130,11 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         study.delegate = nil
         if study.contentView === web { study.contentView = NSView() }
         study.orderOut(nil)
-        study.close()
+        retiredReviewWindows.append(study)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            study.close()
+            self?.retiredReviewWindows.removeAll { $0 === study }
+        }
         if restore {
             window.contentView = web
             if let original = mainFrameBeforeReview, !window.styleMask.contains(.fullScreen), window.frame != original { window.setFrame(original, display: true) }
@@ -168,7 +176,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
             reviewFullscreenDesired = true
             reviewFullscreenChanged(true)
         }
-        reconcileReviewFullscreen()
+        DispatchQueue.main.async { [weak self] in self?.reconcileReviewFullscreen() }
     }
 
     func windowDidExitFullScreen(_ notification: Notification) {
@@ -179,7 +187,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
             reviewFullscreenDesired = false
             reviewFullscreenChanged(false)
         }
-        reconcileReviewFullscreen()
+        DispatchQueue.main.async { [weak self] in self?.reconcileReviewFullscreen() }
     }
 
     func windowDidFailToEnterFullScreen(_ sender: NSWindow) {
@@ -187,14 +195,14 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         reviewFullscreenTransition = nil
         reviewFullscreenDesired = false
         if reviewRequested { reviewFullscreenChanged(false) }
-        reconcileReviewFullscreen()
+        DispatchQueue.main.async { [weak self] in self?.reconcileReviewFullscreen() }
     }
 
     func windowDidFailToExitFullScreen(_ sender: NSWindow) {
         guard sender === reviewWindow else { return }
         reviewFullscreenTransition = nil
         if !reviewRequested {
-            releaseReviewWindow(restore: true)
+            DispatchQueue.main.async { [weak self] in self?.releaseReviewWindow(restore: true) }
         } else {
             reviewFullscreenDesired = sender.styleMask.contains(.fullScreen)
             reviewFullscreenChanged(reviewFullscreenDesired)
@@ -334,9 +342,12 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
                   let body = message.body as? [String: Any],
                   let active = body["active"] as? Bool,
                   let fullscreen = body["fullscreen"] as? Bool else { return }
-            reviewRequested = active
-            reviewFullscreenDesired = active && fullscreen
-            reconcileReviewFullscreen()
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.reviewRequested = active
+                self.reviewFullscreenDesired = active && fullscreen
+                self.reconcileReviewFullscreen()
+            }
             return
         }
         guard message.name == "dayByDayCalendar", message.frameInfo.isMainFrame,
@@ -1045,7 +1056,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
             if reviewRequested {
                 web.evaluateJavaScript("if(window.dayByDayReviewCloseRequested) window.dayByDayReviewCloseRequested();", completionHandler: nil)
             } else {
-                reconcileReviewFullscreen()
+                DispatchQueue.main.async { [weak self] in self?.reconcileReviewFullscreen() }
             }
             return false
         }

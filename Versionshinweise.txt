@@ -1,3 +1,18 @@
+DAY BY DAY – VERSION 37.1
+=========================
+- Behoben: Die App stürzte ab, wenn man aus dem Lernfenster zur Stapelübersicht
+  zurückging.
+- Behoben: Die Antwort lässt sich wieder mit der Leertaste aufdecken, auch nach
+  einem Klick auf einen Button. Bewerten weiter mit 1–4.
+- Neu: Stapelmenü (⋯) → „Lernfortschritt zurücksetzen“. Alle Karten des Stapels
+  und seiner Unterstapel starten wieder als neue Karten. Inhalte und Verlauf
+  bleiben erhalten, vorher wird eine Sicherung erstellt.
+- Behoben: Darstellungsrest (schwarze Linie) unter der Navigation nach dem
+  Verlassen von Fokus.
+- KI-Prüfung: Verbindungen zu OpenAI nutzen jetzt die mitgelieferten
+  Sicherheitszertifikate.
+- Fußzeile ohne „Neustart“.
+
 DAY BY DAY NEUSTART – VERSION 37.0
 =================================
 Update für die installierte Neustart-App. Datenpfad und App-ID bleiben gleich.
