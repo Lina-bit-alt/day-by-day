@@ -30,12 +30,15 @@ Variante A – GitHub Releases (empfohlen, fester Link pro Version)
 Variante B – Google Drive oder Dropbox
   DMG hochladen → Freigabe „Jeder mit dem Link“ → Link teilen.
 
-SCHRITT 3 – WAS NUTZER SEHEN
-In der DMG liegt „So installierst du Day by Day.txt“. Weil die App
-kostenlos (ohne Apple-Entwicklerkonto) signiert ist, müssen Nutzer
-beim allerersten Start einmal in Systemeinstellungen → Datenschutz &
-Sicherheit auf „Dennoch öffnen“ klicken. Ganz ohne diesen Schritt geht
-es nur mit dem kostenpflichtigen Apple Developer Program.
+SCHRITT 3 – SO INSTALLIEREN NUTZER
+Am einfachsten mit einer Zeile im Terminal (lädt immer die neueste
+Version aus den GitHub-Releases, installiert und öffnet die App):
+  curl -fsSL https://raw.githubusercontent.com/Lina-bit-alt/day-by-day/main/install.sh | bash
+Wer die DMG direkt aus dem Browser lädt, muss nach dem Ziehen in
+„Programme“ einmal „xattr -dr com.apple.quarantine "/Applications/Day by Day.app"“
+ausführen. Sonst meldet macOS die App als „beschädigt“. Ganz ohne
+Terminal geht es nur mit dem kostenpflichtigen Apple Developer Program
+(Notarisierung).
 
 NEUE VERSION VERÖFFENTLICHEN
 Versionsnummer in Info.plist erhöhen (CFBundleShortVersionString und

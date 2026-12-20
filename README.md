@@ -2,15 +2,27 @@
 
 Dein Uni-Workspace für Planung, Lernen und Prüfungen – lokal auf deinem Mac.
 
-## Herunterladen
+## Installieren (empfohlen)
 
-Die fertige App gibt es unter **[Releases](../../releases/latest)** als `.dmg`-Datei
-(macOS 12 oder neuer, Apple Silicon und Intel, kostenlos).
+1. Terminal öffnen: Cmd + Leertaste, „Terminal“ eingeben, Enter.
+2. Diese Zeile einfügen und Enter drücken:
 
-1. DMG öffnen und „Day by Day“ in den Ordner „Programme“ ziehen.
-2. App per Doppelklick öffnen.
-3. Nur beim ersten Mal: Systemeinstellungen → Datenschutz & Sicherheit →
-   bei „Day by Day“ auf „Dennoch öffnen“ klicken und mit dem Mac-Passwort bestätigen.
+   ```
+   curl -fsSL https://raw.githubusercontent.com/Lina-bit-alt/day-by-day/main/install.sh | bash
+   ```
+
+3. Fertig – Day by Day öffnet sich automatisch und liegt im Ordner „Programme“.
+
+Dieselbe Zeile installiert auch Updates. macOS 12 oder neuer, Apple Silicon und Intel, kostenlos.
+
+## Alternativ: DMG herunterladen
+
+Die DMG gibt es unter **[Releases](../../releases/latest)**. Nach dem Ziehen in „Programme“
+einmalig im Terminal ausführen, sonst meldet macOS die App als „beschädigt“:
+
+```
+xattr -dr com.apple.quarantine "/Applications/Day by Day.app"
+```
 
 Deine Daten bleiben lokal auf deinem Mac. Es ist kein Konto nötig.
 

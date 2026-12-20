@@ -1,29 +1,26 @@
 DAY BY DAY INSTALLIEREN
 =======================
 
-1. Ziehe „Day by Day“ auf den Ordner „Programme“ in diesem Fenster.
+EINFACHSTER WEG (ohne diese DMG)
+Terminal öffnen (Cmd + Leertaste, „Terminal“, Enter), diese Zeile
+einfügen und Enter drücken:
 
-2. Öffne den Ordner „Programme“ im Finder und doppelklicke auf „Day by Day“.
+curl -fsSL https://raw.githubusercontent.com/Lina-bit-alt/day-by-day/main/install.sh | bash
 
-3. Nur beim allerersten Öffnen: macOS meldet, dass die App nicht
-   geöffnet werden kann, weil sie nicht aus dem App Store stammt.
-   Klicke auf „Fertig“ bzw. „OK“. Dann:
-   - Öffne  → Systemeinstellungen → Datenschutz & Sicherheit
-   - Scrolle ganz nach unten bis „Sicherheit“
-   - Klicke bei „Day by Day“ auf „Dennoch öffnen“
-   - Bestätige mit „Dennoch öffnen“ und deinem Mac-Passwort
+Day by Day wird installiert und öffnet sich automatisch.
 
-   Ab dann startet Day by Day ganz normal per Doppelklick.
+MIT DIESER DMG
+1. „Day by Day“ auf den Ordner „Programme“ ziehen.
+2. Terminal öffnen und diese Zeile einfügen, Enter drücken:
+   xattr -dr com.apple.quarantine "/Applications/Day by Day.app"
+3. Day by Day in „Programme“ per Doppelklick öffnen.
 
-Voraussetzung: macOS 12 oder neuer. Läuft auf Apple-Silicon- und Intel-Macs.
-Es muss nichts weiter installiert werden.
+Ohne Schritt 2 meldet macOS, die App sei „beschädigt“. Das liegt nur
+daran, dass sie nicht über den App Store verteilt wird – die App ist
+in Ordnung.
 
-UPDATE AUF EINE NEUE VERSION
-Vorher in der App eine Datensicherung erstellen, die App mit Cmd+Q
-beenden und dann die neue Version genauso in „Programme“ ziehen
-(„Ersetzen“ wählen). Deine Daten bleiben erhalten. Schritt 3 ist bei
-jeder neuen Version einmal nötig.
+Voraussetzung: macOS 12 oder neuer, Apple Silicon oder Intel.
 
-DEINE DATEN
-Alle Inhalte bleiben lokal auf deinem Mac. Die App enthält keine
-persönlichen Daten anderer Nutzer.
+UPDATE
+In der App eine Datensicherung erstellen, App mit Cmd+Q beenden, dann
+die Zeile oben erneut einfügen. Deine Daten bleiben erhalten.
