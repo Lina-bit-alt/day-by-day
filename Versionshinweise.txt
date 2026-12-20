@@ -1,0 +1,271 @@
+DAY BY DAY NEUSTART – VERSION 37.0
+=================================
+Update für die installierte Neustart-App. Datenpfad und App-ID bleiben gleich.
+Keine Beispieldaten werden importiert; vorhandene Inhalte werden nicht zurückgesetzt.
+
+INSTALLATION
+1. In der bisherigen Neustart-App unten „Datensicherung“ anklicken.
+2. App vollständig mit Cmd+Q beenden.
+3. Neue ZIP vollständig entpacken; alle Dateien zusammenlassen.
+4. Terminal öffnen und eingeben:
+   bash "$HOME/Downloads/Day by Day Mac V37/Install-Day-by-Day-Mac.command"
+   Wenn der Ordner woanders liegt: bash und ein Leerzeichen eingeben, die
+   Install-Day-by-Day-Mac.command ins Terminal ziehen und Enter drücken.
+5. Python 3.12 und Apple Command Line Tools werden benötigt (wie bisher).
+6. Die App startet nach erfolgreicher Installation direkt aus:
+   ~/Applications/Day by Day Neustart.app
+   Version 37.0 muss in der Fußzeile bzw. unter „Über Day by Day“ stehen.
+   Alte Dock-Verknüpfungen ggf. entfernen und die aktuelle App erneut ins Dock ziehen.
+   Die vorherige Programmversion wird separat als .app.backup gesichert;
+   keine zweite startbare App wird angelegt.
+
+ANKI
+- Stiftsymbol oder drei Punkte → Stapel bearbeiten: Name und Zuordnung
+  zu einem Modul oder einer Veranstaltung auswählen. Die Zuordnung verschiebt
+  den Stapel inklusive Unterstapeln in den Anki-Pfad des Moduls. Seine IDs,
+  Karten und Lernverläufe bleiben erhalten. Mehrere Stapel pro Modul möglich.
+- Drei Punkte → Stapel löschen: Umfang prüfen und ausdrücklich bestätigen.
+  Löscht den gesamten Bereich samt Karten und Lernverlauf. Vorher erstellt
+  die Engine eine Anki-Datenbanksicherung (keine zusätzliche Medienkopie).
+  Der Standardstapel und gefilterte Stapel sind geschützt.
+- Während des Lernens „Karte bearbeiten“ wählen. Text, Formatierung und Tags
+  der Originalnotiz können korrigiert werden. Nach Speichern wird die Karte
+  neu geladen, ohne eine Bewertung einzutragen. Änderungen am Kartentyp,
+  an der Zahl der erzeugten Karten, Maskengeometrie und neue Medien bitte
+  außerhalb der laufenden Abfrage bearbeiten.
+- Das gesonderte native Lernfenster wird ausschließlich selbst in Vollbild
+  versetzt bzw. daraus zurückgeholt. Das Hauptfenster behält seine Größe.
+  Das getrennte Lernfenster nutzt weiterhin dieselbe Engine und Sitzung.
+
+FOKUS
+- Unter „Fokus“ Lernzeit, kurze/lange Pause und Rundenzahl einstellen.
+  Starten, pausieren, zurücksetzen oder Intervall überspringen.
+  Das nächste Intervall startet manuell. Der laufende Timer bleibt bei
+  Seitenwechseln erhalten. Timerzustand wird lokal gespeichert.
+- Der Fokus-Timer arbeitet ausschließlich lokal auf deinem Mac.
+
+PRÜFUNG
+Echte Anki-Engine: Unterstapel verschoben, IDs und Lernverlauf erhalten;
+Karte während laufender Abfrage bearbeitet, kein zusätzlicher Review-Eintrag,
+alter Bewertungstoken abgelehnt; Löschung mit Sicherung und Bestätigung;
+andere Stapel blieben erhalten. Lokalen Fokus-Timer überprüft.
+JS-Funktionen und Fenster-Brückensignale in der Testumgebung geprüft.
+Die AppKit-Fensteranimation und der Installer konnten nicht unmittelbar
+auf deinem Mac ausgeführt werden.
+
+NEU IN VERSION 30
+KALENDER
+- Auf den Titel eines Ereignisses klicken: Bearbeiten, Löschen oder
+  „Im Kalender ausblenden“. Ausgeblendete Einträge können oben im Kalender
+  über „Ausgeblendete Einträge“ jederzeit wiederhergestellt werden.
+- Bei Apple-Kalendern sind Bearbeiten/Löschen nur in beschreibbaren
+  Kalendern möglich. Änderungen werden im Apple-Kalender gespeichert;
+  Löschungen erst nach Bestätigung. Bei wiederkehrenden Apple-Terminen wird
+  nur das ausgewählte Vorkommen geändert. Schreibgeschützte Kalender
+  (z. B. Feiertagskalender) können in Day by Day ausgeblendet werden.
+- Aufgaben, Lernblöcke, Fristen, private Termine und externe Kalender
+  sind farblich unterscheidbar. Modulfarben bleiben als Akzent erhalten.
+- Überschriften in Baskerville sind dezenter und weniger fett.
+
+LERNPLÄNE UND RÜCKGÄNGIG
+- Lernplan öffnen → „Lernschritte“: Schritte umbenennen, hinzufügen,
+  verschieben oder entfernen. Häkchen bleiben an ihrem Lernschritt;
+  neu angelegte Schritte sind offen. Entfernen erfordert Bestätigung.
+- Cmd+Z macht die letzten lokalen Änderungen in dieser App-Sitzung
+  rückgängig (z. B. Aufgaben, Lernpläne, Abgaben, Verschiebungen,
+  Ausblenden). Shift+Cmd+Z wiederholt eine rückgängig gemachte Änderung.
+  Im Textfeld gilt die übliche Textbearbeitung. Die Rückgängig-Historie
+  wird nicht dauerhaft gespeichert; nach Strukturwechsel der Module oder
+  einem Tageswechsel beginnt sie neu. Anki-Lernverläufe und Änderungen
+  im Apple-Kalender werden hiervon nicht zurückgesetzt.
+
+DATENSICHERUNG UND WIEDERHERSTELLUNG
+- Einstellungen → Datensicherung (auch unten in der Fußzeile).
+  „Ordner wählen“: z. B. einen privaten Ordner in iCloud Drive oder einen
+  externen Datenträger auswählen; speichern. „Jetzt sichern“ erzeugt
+  eine vollständige ZIP in diesem Ordner. „Ordner öffnen“ öffnet den Finder.
+- Standard: alle 6 Stunden eine automatische Sicherung bei geöffneter
+  App, sobald die Anki-Lernsitzung pausiert/beendet ist. Aufbewahrung:
+  14 Tage. Intervall/Aufbewahrungsdauer einstellbar. Nur eigene automatische
+  Zwischenstände im hierfür vorgesehenen Unterordner werden nach Ablauf
+  entfernt (bei der nächsten erfolgreichen automatischen Sicherung).
+  Manuelle ZIPs bleiben erhalten. Bei nicht erreichbarem Laufwerk wird
+  ein Fehler angezeigt; keine stille Kopie an einen anderen Ort.
+- Sicherung enthält Planer, Module, Notizen, Dokumente, Prüfungsrunden,
+  lokale Literaturdaten und originale Anki-Daten inklusive Medien und
+  Lernstand. Apple-Kalender, externe Google Docs/Zotero-Bibliotheken und
+  API-Schlüssel werden nicht mitgesichert; lokale Kopien und Links schon.
+- WIEDERHERSTELLEN: Einstellungen → Datensicherung → Sicherung
+  wiederherstellen → Sicherung auswählen. Die ZIP nicht entpacken.
+  Das Programm prüft die Sicherung und zeigt ihr Erstellungsdatum an.
+  Wiederherstellung bestätigen. Day by Day schließt die lokale Engine,
+  prüft die ausgewählten Datenbanken und startet automatisch neu.
+  Der vorherige Datenstand bleibt als separate lokale Kopie erhalten.
+  Menü „Day by Day“ → „Vorherigen Datenstand zurückholen …“ aktiviert
+  bei Bedarf die zuletzt aufgehobene Kopie, wiederum nach Bestätigung.
+  Falls die App nicht normal startet: Menü „Day by Day“ →
+  „Daten wiederherstellen …“. Im Notfall gibt es weiterhin das separate
+  Wiederherstellen-Day-by-Day.command für die geschlossene App.
+- Jede Sicherungs-ZIP enthält zusätzlich WIEDERHERSTELLUNG.txt mit
+  Anleitung zur manuellen Wiederherstellung. Sicherungen enthalten
+  persönliche Daten; bitte privat und möglichst zusätzlich auf einem
+  anderen Datenträger aufbewahren. Automatik ersetzt kein Offsite-Backup.
+
+ANKI-EXPORT
+- Stapelübersicht → drei Punkte → „Stapel exportieren“.
+  .apkg mit gewähltem Stapel, Unterstapeln, Vorlagen und Medien.
+  Optional Lernstand/Lernverlauf einschließen; Datei im Finder speichern.
+  Die vollständige Sammlung kann weiterhin separat exportiert werden.
+
+TESTS V30
+Anki-Auswahl-Export und Rückimport inkl. Lernverlauf, automatisches
+Sicherungsintervall, Aufbewahrung nur eigener Zwischenstände und
+gesperrte bzw. geprüfte Offline-Wiederherstellung wurden mit echten
+lokalen Datenbanken getestet. JavaScript-Tests für Kalenderfarben,
+Ausblenden, Undo/Redo, bestehende Lernfortschritte und alte Funktionen
+bestanden. Native Apple-Kalenderänderungen, Finder-Dialoge und das
+Tastenkürzel müssen noch auf macOS selbst geprüft werden.
+
+NEU IN VERSION 31
+- Startseite „Als Nächstes“ und Abgabenübersicht: zeitlich abgestufte
+  Farben bei Abgaben, Terminen und Klausuren. Rot: heute bis 3 Tage;
+  Orange: 4–7 Tage; Gelb: 8–14 Tage; Blau: 15–30 Tage; Grün: mehr
+  als 30 Tage. Überfällige Abgaben rot, erledigte neutral. Vergangene
+  Termine und Klausuren sind keine überfälligen Abgaben. Der Countdown
+  ist zusätzlich in Tagen sichtbar. Farben für den Darkmode angepasst.
+- Test: alle fünf Dringlichkeitsschwellen (auch Randwerte), alle
+  drei Terminarten, überfällige/erledigte Einträge und bestehende
+  Planer-/Anki-Tests bestanden. Native Mac-Installation nicht ausgeführt.
+
+NEU IN VERSION 32
+- Handy-Kopplung und Bildschirmzeit-Einrichtung vollständig entfernt.
+  Es wird kein zusätzlicher Timer-Server im WLAN gestartet.
+- Fokus bleibt ein lokaler Timer mit individuell einstellbaren
+  Lernintervallen und kurzen und langen Pausen. Alle bereits gespeicherten
+  Timer-Einstellungen und Lernrunden bleiben erhalten.
+
+NEU IN VERSION 33
+- Auf der Seite „Fokus“ öffnet „Starten“ die dunkle, ablenkungsfreie
+  Ansicht in der App. Mit „Fokusansicht“ kannst du sie auch ohne Start öffnen.
+  Die Uhr ist in einem zurückhaltenden Roségrau gehalten und pulsiert
+  im abgestimmten 4,8-Sekunden-Rhythmus. Wenn du die Maus bewegst, erscheinen
+  die Bedienelemente wieder. Leertaste: Start/Pause, Esc: Ansicht verlassen.
+  Beim Verlassen läuft ein gestarteter Timer unverändert weiter.
+  Die Ansicht ändert nicht die Größe des nativen App-Fensters.
+  Bei aktivierter Systemeinstellung „Bewegung reduzieren“ bleibt die
+  Animation standardmäßig aus; sie lässt sich bewusst einschalten.
+- „Als Nächstes“ und die Abgabenübersicht haben die abgestimmte Farbskala:
+  heute bis 3 Tage kräftiger Roséton, 4–7 Tage gedämpftes Rosa,
+  8–14 Tage Apricot, 15–30 Tage Sand, darüber neutrales Warmgrau.
+  Überfällige Abgaben sind besonders hervorgehoben. Darkmode angepasst.
+  Bis zu fünf anstehende Einträge auf der Startseite.
+- Keine Handy-Kopplung, keine App-Sperrung, keine Beispieldaten.
+  Alle bisherigen Datenpfade und die App-ID wurden unverändert übernommen.
+
+TESTS V33
+JavaScript-Tests für Fokusansicht (Öffnen, Verlassen, Start/Pause,
+Intervallwechsel, Timerzustand), Dringlichkeitsschwellen, leeren
+Startzustand und frühere Planer-/Lernfenster-Funktionen bestanden.
+Installer- und Python-Syntax sowie App-ID, Datenpfad und Versionsangaben
+geprüft. Die Gestaltung wurde aus der freigegebenen HTML-Vorschau
+übernommen. Die native Darstellung, Installation und ein echter
+Anki-End-to-End-Test konnten in dieser Umgebung nicht erneut ausgeführt
+werden; die Anki-Engine selbst wurde nicht geändert.
+
+NEU IN VERSION 34
+- Kurze und lange Pausen tauschen die beiden Fokusfarben: hellerer
+  Roségrau-Hintergrund (#b9adb8), dunkle Uhr (#161419); auch die
+  Bedienelemente und Nebenbeschriftungen passen sich an.
+- Der Farbwechsel folgt automatisch dem Intervall, auch vor dem Start
+  einer Pause, beim Überspringen und beim erneuten Öffnen der Ansicht.
+  Eine lediglich angehaltene Lernzeit bleibt dunkel. Pulsieren,
+  Intervalllängen, Datenspeicherung und alle übrigen Funktionen bleiben
+  unverändert. Kein Eingriff in die native Fenstergröße.
+
+TESTS V34
+Bestehende JavaScript-Regressionstests sowie Farbzustand bei kurzer und
+langer Pause, Neustart, Unterbrechen, Überspringen und Wiederöffnen
+bestanden. Native Installation und visuelle Prüfung unter macOS
+nicht durchgeführt.
+
+NEU IN VERSION 35
+- Lernrad unter jedem Lernplan statt Prozentbalken: ein roséfarbenes
+  Segment je erledigtem Schritt (bis 24 Schritte, darüber eine
+  kontinuierliche Anzeige für bessere Lesbarkeit). In der Mitte steht
+  die Anzahl erledigter / aller Schritte. Leere und vollständig
+  erledigte Pläne sind unterscheidbar. Kleine Räder in der Startseite
+  bei den Modulen und in den modulbezogenen Lernplanlisten.
+- Kalenderkopf: kompakte Monatsnavigation mit Heute, Synchronisations-
+  status, Aktualisieren und Kalender auswählen in einer Zeile.
+  Darunter die gleich hohen, platzsparenden Kategoriefilter bzw.
+  ausgeblendeten Einträge. Bei schmalen Fenstern umbrechen die Elemente.
+- Filter: Von Alles mit einem Klick zu einer Kategorie wechseln, weitere
+  Kategorien einzeln dazu- oder abwählen. Alles stellt alle Kategorien
+  wieder her; Abwählen der letzten Kategorie ebenfalls.
+  Die Auswahl wird lokal mit dem Planer gespeichert. Neu angelegte
+  Einträge im Kalender machen ihre Kategorie automatisch sichtbar.
+  Monatswechsel wählt einen gültigen Tag im Zielmonat.
+- Apple-Kalender-Verbindung, Ausblenden, Bearbeiten und Drag & Drop
+  bleiben unverändert nutzbar. Es werden keine Kalender-Termine lokal
+  in der Planerdatenbank dupliziert.
+
+TESTS V35
+JavaScript-Tests für Filterkombination, alle Kategorien zurücksetzen,
+automatisches Sichtbarmachen, Speichern/Laden der Filter und
+Monatswechsel, Lernrad mit 0/teilweise/allen Lernschritten, große
+Lernpläne und bestehende App-Funktionen bestanden. SQLite-Test für
+bestehende Planerdaten mit neuer Filtereinstellung bestanden.
+Native Darstellung unter macOS und echte Apple-Kalender-Synchronisation
+konnten in dieser Umgebung nicht erneut ausgeführt werden.
+
+
+NEU IN VERSION 36 – EINFACHE WIEDERHERSTELLUNG
+- Direkt aus den Sicherungseinstellungen: Sicherungs-ZIP auswählen,
+  Datum prüfen, bestätigen. Kein Entpacken, kein Terminal, kein manuelles
+  Kopieren. Das Programm lädt die wiederhergestellten Daten automatisch.
+- Die bisherige Sammlung wird vor dem Austausch umbenannt und bleibt
+  erhalten. Über das App-Menü lässt sie sich wieder aktivieren.
+  Die Sicherheitskopien vor Wiederherstellungen werden nicht automatisch
+  gelöscht; sie können entsprechend Speicherplatz belegen.
+- Jede künftig erstellte vollständige Sicherung wird vor ihrer Freigabe
+  vollständig auf ZIP-Lesbarkeit und CRC-Prüfsummen geprüft.
+  Erst nach erfolgreicher Prüfung können alte automatische Zwischenstände
+  im Rahmen der eingestellten Aufbewahrungsfrist entfernt werden.
+- Alte vollständige Day-by-Day-Sicherungs-ZIPs im Format 1 bleiben kompatibel.
+  Reine Dokument- oder Anki-Exporte sind keine vollständigen Sicherungen.
+- Bei laufenden Lernrunden oder ungespeicherten Bearbeitungen muss zuerst
+  gespeichert bzw. pausiert werden. Bei einem Fehler wird die Sammlung
+  nicht durch eine ungeprüfte Sicherung ersetzt.
+
+TESTS V36
+ZIP-Prüfung, defekte und unvollständige Archive, unsichere Dateinamen,
+Datenbankstruktur, bestehende Datenbanksperren, Wiederherstellung und
+Rückwechsel, Medienkopie und Fehlerschutz der Sicherung mit isolierten
+SQLite-Testdaten geprüft. Die bisherigen JavaScript-Regressionstests
+bestanden. Das native AppKit-Fenster und die Mac-Installation konnten
+nicht ausgeführt werden; ein erneuter Anki-End-to-End-Test war in dieser
+Umgebung nicht möglich.
+
+NEU IN VERSION 37
+- Erledigte wöchentliche Aufgaben erscheinen nicht mehr auf der Startseite.
+  Der Wochenfortschritt zählt sie weiterhin; in „Meine Woche“ lassen sich
+  die Aufgaben unter „Erledigte Aufgaben“ wieder öffnen.
+- Dezente aufklappbare Zeilen mit Chevron und Anzahl für erledigte Einträge
+  und weitere Aufgaben. Die Auswahl bleibt bei einem erneuten Rendern
+  während der laufenden App-Sitzung erhalten.
+- Fünfstufige Kurzanleitung beim ersten Start einer neuen Datenablage;
+  überspringbar und jederzeit in den Einstellungen wieder aufzurufen.
+  Bei Updates vorhandener Planerdaten wird sie nicht erzwungen.
+- Separate Demo (auch ohne Installation per HTML-Datei) mit fiktiven
+  Modulen, Aufgaben, Kalender, Lernplänen, drei Beispielkarten und zwei
+  vorbereiteten Fragen (MC oder Selbstabgleich offener Antworten).
+  Die Demo verwendet keine originale Anki-Engine, keine KI-API, keine
+  Kalender-Verbindung und keine persönlichen Daten. Änderungen sind nur
+  bis zum Schließen oder Neuladen vorhanden. Die echte App bleibt getrennt.
+- Übertragbares Installationspaket mit Einrichtung auf einem neuen Mac.
+  Die persönliche Datenablage wird nicht mitgeliefert.
+Tests V37: JavaScript-Regressionstests, Demo-Rendering sämtlicher Ansichten,
+Karteikarten und MC-Abfrage mit Beispieldaten, Erledigt-Filter,
+Tutorial beim ersten Start / nach Neustart / alte Daten, separate
+Sicherung/Wiederherstellung mit Testdaten. Kein nativer macOS-Build
+oder vollständiger Anki-End-to-End-Test in dieser Umgebung.

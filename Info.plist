@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>de</string>
+  <key>CFBundleDisplayName</key><string>Day by Day Neustart</string>
+  <key>CFBundleName</key><string>Day by Day Neustart</string>
+  <key>CFBundleIdentifier</key><string>de.daybyday.lina.desktop.neustart</string>
+  <key>CFBundleExecutable</key><string>DayByDay</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>37.0</string>
+  <key>CFBundleVersion</key><string>37.0</string>
+  <key>CFBundleIconFile</key><string>DayByDay.icns</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSMicrophoneUsageDescription</key><string>Day by Day benötigt das Mikrofon nur für deine gesprochenen Antworten im von dir gestarteten Prüfungsgespräch.</string>
+  <key>NSCalendarsUsageDescription</key><string>Day by Day zeigt deine Kalendertermine an und ändert einzelne Termine nur auf deine ausdrückliche Anweisung.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Day by Day benötigt Kalenderzugriff, um Termine anzuzeigen und einzelne Termine auf deine ausdrückliche Anweisung zu ändern. Keine Übertragung an die KI.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+  </dict>
+</dict>
+</plist>

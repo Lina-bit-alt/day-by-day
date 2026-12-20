@@ -1,0 +1,29 @@
+DAY BY DAY INSTALLIEREN
+=======================
+
+1. Ziehe „Day by Day“ auf den Ordner „Programme“ in diesem Fenster.
+
+2. Öffne den Ordner „Programme“ im Finder und doppelklicke auf „Day by Day“.
+
+3. Nur beim allerersten Öffnen: macOS meldet, dass die App nicht
+   geöffnet werden kann, weil sie nicht aus dem App Store stammt.
+   Klicke auf „Fertig“ bzw. „OK“. Dann:
+   - Öffne  → Systemeinstellungen → Datenschutz & Sicherheit
+   - Scrolle ganz nach unten bis „Sicherheit“
+   - Klicke bei „Day by Day“ auf „Dennoch öffnen“
+   - Bestätige mit „Dennoch öffnen“ und deinem Mac-Passwort
+
+   Ab dann startet Day by Day ganz normal per Doppelklick.
+
+Voraussetzung: macOS 12 oder neuer. Läuft auf Apple-Silicon- und Intel-Macs.
+Es muss nichts weiter installiert werden.
+
+UPDATE AUF EINE NEUE VERSION
+Vorher in der App eine Datensicherung erstellen, die App mit Cmd+Q
+beenden und dann die neue Version genauso in „Programme“ ziehen
+(„Ersetzen“ wählen). Deine Daten bleiben erhalten. Schritt 3 ist bei
+jeder neuen Version einmal nötig.
+
+DEINE DATEN
+Alle Inhalte bleiben lokal auf deinem Mac. Die App enthält keine
+persönlichen Daten anderer Nutzer.

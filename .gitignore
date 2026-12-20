@@ -1,0 +1,4 @@
+Fertige Download-Version/
+*.dmg
+.DS_Store
+__pycache__/

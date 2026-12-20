@@ -1,0 +1,67 @@
+DAY BY DAY  ·  VERSION 37.0
+==========================
+
+AUSPROBIEREN – OHNE INSTALLATION
+Doppelklick auf Day-by-Day-Demo.html im entpackten Ordner.
+Die interaktive Demo enthält ausschließlich fiktive Beispieldaten.
+Sie speichert Änderungen nicht dauerhaft und verbindet sich weder mit
+Anki noch mit KI oder deinem Kalender.
+
+AUF EINEM NEUEN MAC INSTALLIEREN
+1. Die gesamte ZIP auf den anderen Mac übertragen und dort entpacken.
+2. Alle Dateien im Ordner zusammenlassen.
+3. Doppelklick auf Install-Day-by-Day-Mac.command. Falls macOS die
+   Datei nicht öffnet, kannst du stattdessen im Terminal eingeben:
+   bash 
+   (nach dem Wort bash ein Leerzeichen), dann die Datei
+   Install-Day-by-Day-Mac.command ins Terminal ziehen und Enter drücken.
+   Die App wird lokal auf deinem Mac gebaut, nicht von Apple notarisiert.
+   Nur das vertrauenswürdige Originalpaket verwenden.
+4. Folgende Voraussetzungen werden geprüft:
+   - macOS 12 oder neuer (Intel/Apple Silicon; der Installer baut
+     passend zur Architektur des Macs)
+   - Apple Command Line Tools: Falls sie fehlen, öffnet sich ein
+     macOS-Installationsdialog. Nach Abschluss den Installer erneut starten.
+   - Python 3.12 empfohlen: falls keine geeignete Python-Version vorhanden
+     ist, den macOS-Installer unter https://www.python.org/downloads/macos/
+     auswählen, installieren und den Day-by-Day-Installer erneut starten.
+   - Internetverbindung für die erste Einrichtung der Anki-Bibliothek.
+5. Day by Day öffnet sich nach erfolgreicher Installation automatisch.
+   Danach findest du die App im Finder im Benutzerordner „Programme“
+   (~/Applications/Day by Day Neustart.app).
+6. Beim ersten Start erscheint eine kurze Anleitung. Du kannst direkt
+   mit einem leeren Workspace beginnen oder die Demo im eigenen Fenster
+   ausprobieren. Einstellungen → Hilfe & Einstieg öffnet beides später.
+
+UPDATE AUF DEINEM BISHERIGEN MAC
+1. Erstelle in der bisherigen App eine vollständige Datensicherung.
+2. Beende Day by Day mit Cmd+Q.
+3. Verwende den neuen Installer (wie oben beschrieben).
+   Bei Ablage in Downloads lautet der Terminalbefehl:
+   bash "$HOME/Downloads/Day by Day Mac V37/Install-Day-by-Day-Mac.command"
+4. Die bisherige persönliche Ablage bleibt bestehen. Version 37.0 steht
+   in der Fußzeile. Die alte Programmversion wird separat aufbewahrt.
+
+PERSÖNLICHE DATEN AUF EINEN ANDEREN MAC ÜBERTRAGEN (OPTIONAL)
+Die Installations-ZIP enthält KEINE persönlichen Daten.
+Erstelle auf deinem bisherigen Mac unter Einstellungen → Datensicherung
+eine vollständige Sicherungs-ZIP. Übertrage sie privat auf den neuen Mac.
+Dort in der installierten App: Einstellungen → Datensicherung →
+Sicherung wiederherstellen → ZIP auswählen und bestätigen.
+Nicht entpacken. Dies ersetzt den aktiven Datenstand auf dem neuen Mac;
+es synchronisiert nicht beide Macs miteinander.
+Kalender, externe Google-Dokumente, Zotero und API-Verbindungen müssen
+auf dem neuen Gerät separat eingerichtet werden.
+
+WIEDERHERSTELLUNG
+Wenn die App nicht normal läuft: Menü Day by Day → Daten wiederherstellen.
+Der bisherige Datenstand bleibt als Sicherheitskopie erhalten; er lässt
+sich unter „Vorherigen Datenstand zurückholen …“ erneut aktivieren.
+Die mitgelieferte Wiederherstellen-Day-by-Day.command ist nur ein Notfallweg.
+
+TECHNISCHER HINWEIS
+Der Installer baut und signiert die App auf dem Ziel-Mac lokal (Ad-hoc).
+Eine Apple-Notarisierung und ein nativer macOS-Installationstest liegen
+nicht vor. Eine frische Installation hängt auch von der Verfügbarkeit der
+benötigten Python-/Anki-Pakete ab. Die Demo funktioniert unabhängig davon.
+Weitere Details zu bisherigen Funktionen: Versionshinweise.txt.

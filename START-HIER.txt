@@ -1,0 +1,56 @@
+DAY BY DAY · DOWNLOAD-VERSION ERSTELLEN UND ONLINE STELLEN
+==========================================================
+
+Dieses Paket erstellt aus deinem Quellcode eine fertige Datei
+„Day-by-Day-37.0.dmg“. Andere laden nur diese eine Datei herunter
+und ziehen die App in „Programme“. Sie brauchen kein Terminal,
+kein Python und keine Zusatzinstallation.
+
+SCHRITT 1 – DMG BAUEN (einmal pro Version, auf deinem Mac)
+1. Diesen Ordner vollständig entpacken, z. B. in „Downloads“.
+2. Terminal öffnen, „bash “ eingeben (mit Leerzeichen), die Datei
+   Download-Version-bauen.command ins Terminal ziehen, Enter drücken.
+   Bei Ablage in Downloads:
+   bash "$HOME/Downloads/Day by Day V37 Download-Paket/Download-Version-bauen.command"
+3. Benötigt: Internet und die Apple Command Line Tools (werden bei
+   Bedarf automatisch angeboten). Dauer etwa 3–10 Minuten.
+4. Am Ende öffnet sich der Ordner „Fertige Download-Version“ mit der DMG
+   (rund 80–120 MB).
+
+TIPP: Teste die DMG vor dem Veröffentlichen auf einem anderen Mac oder
+in einem zweiten Benutzerkonto. Dein eigener Mac kennt die App schon.
+
+SCHRITT 2 – ONLINE STELLEN (kostenlos)
+Variante A – GitHub Releases (empfohlen, fester Link pro Version)
+  github.com → kostenloses Konto → neues Repository „day-by-day“
+  → rechts „Releases“ → „Create a new release“ → Tag „v37.0“
+  → DMG in das Feld „Attach binaries“ ziehen → „Publish release“.
+  Dauerhafter Link auf die jeweils neueste Version:
+  https://github.com/DEIN-NAME/day-by-day/releases/latest
+Variante B – Google Drive oder Dropbox
+  DMG hochladen → Freigabe „Jeder mit dem Link“ → Link teilen.
+
+SCHRITT 3 – WAS NUTZER SEHEN
+In der DMG liegt „So installierst du Day by Day.txt“. Weil die App
+kostenlos (ohne Apple-Entwicklerkonto) signiert ist, müssen Nutzer
+beim allerersten Start einmal in Systemeinstellungen → Datenschutz &
+Sicherheit auf „Dennoch öffnen“ klicken. Ganz ohne diesen Schritt geht
+es nur mit dem kostenpflichtigen Apple Developer Program.
+
+NEUE VERSION VERÖFFENTLICHEN
+Versionsnummer in Info.plist erhöhen (CFBundleShortVersionString und
+CFBundleVersion), Schritt 1 wiederholen, neue DMG hochladen.
+
+HINWEISE
+- Die DMG enthält keine persönlichen Daten.
+- Name in Finder und Dock: „Day by Day“. Datenordner und App-Kennung
+  sind unverändert: Wer die frühere „Day by Day Neustart“-App hatte,
+  sieht in der neuen App seine Daten. Die alte App kann danach aus
+  ~/Applications gelöscht werden.
+- Lizenz: Day by Day nutzt die Anki-Bibliothek (AGPL-3.0, siehe
+  engine/LICENSE.txt). Wenn du die App weitergibst, sollte dieser
+  Quellcode-Ordner ebenfalls verfügbar sein, z. B. im selben
+  GitHub-Repository.
+- Die KI-Prüfungsfunktion nutzt weiterhin die OpenAI-Schnittstelle.
+  Deshalb bleibt OpenAI dort genannt (API-Schlüssel, Einwilligung zur
+  Datenübertragung).
