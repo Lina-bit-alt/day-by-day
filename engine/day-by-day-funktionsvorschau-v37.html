@@ -1235,7 +1235,7 @@ h1,h2,h3,.home-header h1,.hero h1,.module-title,.module-open h3,.logo,.completio
 .calendar-toolbar-v35 #calendar-sync-month{margin:0;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.calendar-toolbar-v35 .calendar-hidden-tools{margin:0;display:block}
 @media(max-width:600px){.calendar-toolbar-v35{padding:10px}.calendar-month-nav h2{font-size:23px;margin-right:5px}.calendar-heading h1{font-size:35px}.calendar-toolbar-v35 .calendar-filter button{padding-inline:8px}.calendar-source-tools .calendar-sync-mini{white-space:normal}}
 
-</style>
+.chatgpt-connection{align-items:center}.chatgpt-copy{flex:1;min-width:220px}.chatgpt-badge{display:inline-block;background:#dce7d1;color:#2f4a2a;border-radius:999px;padding:1px 9px;font-weight:600}.chatgpt-button{background:#000;color:#fff;border-color:#000}.chatgpt-model{margin-top:8px;max-width:320px}.chatgpt-connection a{color:inherit;text-decoration:underline;text-underline-offset:2px}</style>
 <style id="personal-color-styles"></style>
 <style>
 /* V37 — understated disclosures and guided entry. */
@@ -1771,6 +1771,9 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'exam-mode':if(!examUi.busy){examUi.mode=id;examUi.count=5;examUi.error='';render()}break;
   case 'exam-connect':examConnect();break;
   case 'exam-disconnect':examDisconnect();break;
+  case 'exam-chatgpt-signin':examChatgptSignin();break;
+  case 'exam-chatgpt-cancel':examChatgptCancel();break;
+  case 'exam-chatgpt-signout':examChatgptSignout();break;
   case 'exam-start':examStart();break;
   case 'exam-check':examCheck();break;
   case 'exam-count-choice':if(!examUi.busy&&examCountOptions().some(([v])=>v===id)){examUi.count=Number(id);examUi.error='';render()}break;
@@ -3109,7 +3112,7 @@ document.addEventListener('dragover',ev=>{const target=ev.target.closest?.('#doc
 document.addEventListener('dragleave',ev=>{const target=ev.target.closest?.('#doc-dropzone');if(target&&!target.contains(ev.relatedTarget))target.classList.remove('drag-over')});
 document.addEventListener('drop',ev=>{const target=ev.target.closest?.('#doc-dropzone');if(target){ev.preventDefault();target.classList.remove('drag-over');docUpload(Array.from(ev.dataTransfer?.files||[]))}});
 
-const examModes=[['mc','Multiple Choice','Vier Antwortoptionen, eine oder mehrere richtig.'],['open','Offene Fragen','Formuliere Antworten in eigenen Worten.'],['oral','Prüfungsgespräch','Gespräch mit Mikrofon oder Text und vertiefenden Nachfragen (KI).']];
+const examModes=[['mc','Multiple Choice','Vier Antwortoptionen, eine oder mehrere richtig.'],['open','Offene Fragen','Formuliere Antworten in eigenen Worten.'],['oral','Prüfungsgespräch','Schriftliches Gespräch mit vertiefenden Nachfragen der KI.']];
 const examAllowed=new Set(['pdf','docx','pptx','txt','md']);
 const examUi={scope:'',docs:[],mode:'mc',style:'practice',count:5,method:'api',consent:false,consentAnswer:false,settings:{configured:false,models:['gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'],model:'gpt-6.1-terra'},history:[],busy:false,error:'',session:null,answers:[],text:'',feedback:false,demo:false};
 const examName=mode=>examModes.find(x=>x[0]===mode)?.[1]||'Prüfung';
@@ -3119,7 +3122,7 @@ async function examReload(){
  if(!engineToken)return;
  const {m,c}=examScope();if(!m)return;
  const scope=m.id+':'+(c?.id||'');
- try{const [settings,list]=await Promise.all([engineCall('exam-settings'),engineCall('exam-list',{module_id:m.id,course_id:c?.id||''})]);if(examUi.scope!==scope)return;examUi.settings=settings;examUi.history=list.exams}
+ try{const [settings,list]=await Promise.all([engineCall('exam-settings'),engineCall('exam-list',{module_id:m.id,course_id:c?.id||''})]);if(examUi.scope!==scope)return;examUi.settings=settings;examUi.history=list.exams;if(settings.chatgpt?.pending)examChatgptWatch();else if(settings.provider==='chatgpt'&&!(settings.plan_models||[]).length)examChatgptModels(true)}
  catch(err){examUi.error=err.message}
  if(state.view==='modules'&&state.moduleTab==='exams')render()
 }
@@ -3133,6 +3136,50 @@ function examEnter(docId='',forceStyle=''){
  if(forceStyle){examUi.style=forceStyle;examUi.session=null;examUi.demo=false}
  examUi.error='';state.moduleTab='exams';render();examReload()
 }
+function examConnectionView(){
+ const st=examUi.settings||{},chat=st.chatgpt||{},prov=st.provider||'',manage='<a href="'+e(chat.manage_url||'https://chatgpt.com/settings/usage')+'" target="_blank" rel="noopener noreferrer">Nutzung verwalten</a>';
+ let h='<div class="exam-connection chatgpt-connection"><div class="chatgpt-copy">';
+ if(prov==='chatgpt'){
+  const models=st.plan_models||[];
+  h+='<strong>Mit ChatGPT verbunden</strong><p class="subtle">'+e(chat.email||chat.name||'ChatGPT-Konto')+' · <span class="chatgpt-badge">ChatGPT-Abo wird genutzt</span> · '+manage+'</p>';
+  if(models.length)h+='<label class="field-label chatgpt-model">Modell<select class="field" data-change="exam-plan-model">'+models.map(m=>'<option value="'+e(m.slug)+'" '+(m.slug===st.model?'selected':'')+'>'+e(m.name)+'</option>').join('')+'</select></label>';
+  else h+='<p class="subtle">Modelle werden geladen …</p>';
+  h+='</div>'+btn('Abmelden','exam-chatgpt-signout','','plain');
+ }else if(prov==='apikey'){
+  h+='<strong>'+(st.verified?'KI-Verbindung geprüft':'API-Schlüssel hinterlegt')+'</strong><p class="subtle">'+e(st.model)+' · eigener API-Schlüssel, nur für diese Laufzeit · wird separat abgerechnet</p></div>'+btn('Ändern','exam-connect','','light')+btn('Verbindung testen','exam-check','','light')+btn('Trennen','exam-disconnect','','plain');
+ }else if(chat.pending){
+  h+='<strong>Anmeldung läuft …</strong><p class="subtle">Bitte melde dich im Browser bei ChatGPT an und erlaube die Nutzung deines Abos. Danach geht es hier automatisch weiter.</p></div>'+btn('Abbrechen','exam-chatgpt-cancel','','plain');
+ }else{
+  h+='<strong>Dein ChatGPT-Abo nutzen</strong><p class="subtle">Prüfungsfragen und Rückmeldungen laufen über das Kontingent deines ChatGPT-Abos (Plus oder Pro) – ohne separaten API-Schlüssel.</p>'+(chat.error?'<p class="import-report">'+e(chat.error)+'</p>':'')+'</div><button type="button" class="btn primary chatgpt-button" data-action="exam-chatgpt-signin">Mit ChatGPT fortfahren</button>'+btn('Eigener API-Schlüssel','exam-connect','','plain');
+ }
+ return h+'</div>';
+}
+let examChatgptPoll=0;
+function examChatgptWatch(){
+ clearTimeout(examChatgptPoll);
+ examChatgptPoll=setTimeout(async()=>{
+  try{const st=await engineCall('exam-settings');const was=examUi.settings?.chatgpt?.pending;examUi.settings=st;
+   if(st.chatgpt?.pending){examChatgptWatch()}
+   else if(was&&st.provider==='chatgpt'){await examChatgptModels(true);examChatgptWelcome()}
+   if(state.view==='modules'&&state.moduleTab==='exams')render()}catch(_){examChatgptWatch()}
+ },1500)
+}
+async function examChatgptModels(silent){
+ try{examUi.settings=await engineCall('exam-check')}catch(err){if(!silent)examUi.error=String(err.message||err)}
+ if(state.view==='modules'&&state.moduleTab==='exams')render()
+}
+function examChatgptWelcome(){
+ let seen=false;try{seen=localStorage.getItem('dbd-chatgpt-welcome')==='1'}catch(_){}
+ if(seen)return;try{localStorage.setItem('dbd-chatgpt-welcome','1')}catch(_){}
+ const form=engineForm('Du nutzt dein ChatGPT-Abo','<p>KI-Anfragen der Prüfungsvorbereitung laufen ab jetzt über die Nutzung, die in deinem ChatGPT-Abo enthalten ist. Day by Day sieht dabei weder deine ChatGPT-Chats noch dein Passwort.</p><p class="inline-explain">Wie viel deines Abos Day by Day nutzen darf, legst du in ChatGPT unter <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Nutzung verwalten</a> fest.</p>',async()=>{});
+ form.querySelector('button[type=submit]').textContent='Verstanden';form.querySelector('[data-action="close-modal"],button.light')?.remove?.();
+}
+async function examChatgptSignin(){
+ if(!engineToken){toast('Bitte die installierte Mac-App verwenden.');return}
+ return examWork(async()=>{examUi.settings=await engineCall('exam-chatgpt-signin');examChatgptWatch()})
+}
+async function examChatgptCancel(){return examWork(async()=>{examUi.settings=await engineCall('exam-chatgpt-cancel')})}
+async function examChatgptSignout(){return examWork(async()=>{const st=await engineCall('exam-chatgpt-signout');examUi.settings=st;toast(st.revoked?'Von ChatGPT abgemeldet.':'Lokal abgemeldet. Falls nötig, trenne Day by Day zusätzlich in den ChatGPT-Einstellungen.')})}
 function examConnect(){
  if(examUi.busy)return;
  if (['requesting','recording','stopping'].includes(voiceUi.state)){toast('Bitte beende zuerst die Aufnahme.');return}
@@ -3158,9 +3205,9 @@ function examConfigView(m,c){
  else body+='<div class="empty">Lade zunächst einen Foliensatz oder ein Skript hoch. '+btn('Zu den Dokumenten','module-tab','data-id="documents"','light','arrow')+'</div>';
  body+='<p class="subtle">'+selected.length+' ausgewählt · '+docSize(bytes)+' · maximal 5 Dokumente pro Runde</p>';
  if(examUi.method==='api'){
-  body+='<div class="exam-connection"><div><strong>'+(connected?(examUi.settings.verified?'KI-Verbindung geprüft':'API-Schlüssel hinterlegt'):'KI-Verbindung nicht eingerichtet')+'</strong><p class="subtle">'+(connected?e(examUi.settings.model)+' · Schlüssel nur für diese Laufzeit':'Separater OpenAI-API-Zugang erforderlich.')+'</p></div>'+btn(connected?'Ändern':'Verbinden','exam-connect','','light')+(connected?btn('Verbindung testen','exam-check','','light')+btn('Trennen','exam-disconnect','','plain'):'')+'</div>';
+  body+=examConnectionView();
   if(!apiOk||bytes>45*1024*1024)body+='<p class="import-report">KI-Abfrage: PDF, DOCX, PPTX, TXT, Markdown; insgesamt bis 45 MB. Für Grafiken in PowerPoint/Word bitte PDF exportieren.</p>';
-  body+='<label class="exam-consent"><input type="checkbox" class="check" data-change="exam-consent" '+(examUi.consent?'checked':'')+'><span>Ich möchte die ausgewählten Dokumente sowie meine späteren offenen Antworten zur KI-Verarbeitung an OpenAI senden. Mir ist bewusst, dass dabei separate API-Kosten entstehen können.</span></label><div class="exam-start"><button class="btn primary" data-action="exam-start" '+(examUi.busy?'disabled':'')+'>'+ico('arrow',15)+' '+(examUi.busy?'Bitte warten …':'Training starten')+'</button></div><p class="subtle">PDFs können auch Bilder enthalten; bei DOCX/PPTX wird der Text verarbeitet. KI-Fragen und Rückmeldungen können fehlerhaft sein.</p>';
+  body+='<label class="exam-consent"><input type="checkbox" class="check" data-change="exam-consent" '+(examUi.consent?'checked':'')+'><span>'+(examUi.settings.provider==='apikey'?'Ich möchte die ausgewählten Dokumente sowie meine späteren offenen Antworten zur KI-Verarbeitung an OpenAI senden. Mir ist bewusst, dass dabei separate API-Kosten entstehen können.':'Ich möchte die ausgewählten Dokumente sowie meine späteren offenen Antworten zur KI-Verarbeitung an OpenAI senden. Die Nutzung läuft über mein ChatGPT-Abo.')+'</span></label><div class="exam-start"><button class="btn primary" data-action="exam-start" '+(examUi.busy?'disabled':'')+'>'+ico('arrow',15)+' '+(examUi.busy?'Bitte warten …':'Training starten')+'</button></div><p class="subtle">PDFs können auch Bilder enthalten; bei DOCX/PPTX wird der Text verarbeitet. KI-Fragen und Rückmeldungen können fehlerhaft sein.</p>';
  }else{
   body+='<p class="inline-explain">Kopiere den Prompt, lade die ausgewählten Dateien selbst in einen KI-Chat deiner Wahl hoch und importiere das dort erzeugte JSON. Multiple Choice wird lokal ausgewertet. Offene Antworten und das geführte Prüfungsgespräch nutzt du ohne automatische Bewertung oder adaptive Nachfragen.</p><div class="hero-actions"><button class="btn light" data-action="exam-prompt" '+(examUi.busy?'disabled':'')+'>Prompt anzeigen</button><button class="btn primary" data-action="exam-import" '+(examUi.busy?'disabled':'')+'>Fragenpaket importieren</button></div>';
  }
@@ -3186,7 +3233,7 @@ function examSessionView(){
  }
  if(examUi.feedback&&r.last)return header+examFeedback(r.last,r.sources)+'<div class="exam-start">'+btn('Nächste Frage','exam-next','','primary','arrow')+'</div>';
  const q=r.question,needsConsent=r.method==='api'&&r.mode!=='mc'&&!r.demo;
- return header+'<section class="panel exam-question"><span class="eyebrow">'+(r.mode==='oral'?'Prüfungsgespräch · ':r.style==='exam'?'Prüfungssimulation · ':'Abfrage · ')+'Frage '+(i+1)+' von '+total+'</span><h2>'+e(q.question)+'</h2>'+(r.mode==='mc'?'<p class="subtle">Eine oder mehrere Antworten können richtig sein.</p><div class="exam-options">'+q.options.map((o,j)=>'<button type="button" class="exam-option '+(examUi.answers.includes(j)?'selected':'')+'" aria-pressed="'+examUi.answers.includes(j)+'" data-action="exam-choice" data-id="'+j+'"><span class="exam-check">'+(examUi.answers.includes(j)?'✓':String.fromCharCode(65+j))+'</span><span>'+e(o)+'</span></button>').join('')+'</div>':(r.demo?'':voicePanel(r))+'<label class="field-label">'+(r.mode==='oral'?'Deine Antwort / Transkript':'Deine Antwort')+'<textarea class="field exam-text" data-change="exam-text" placeholder="Formuliere deine Antwort in eigenen Worten …">'+e(examUi.text)+'</textarea></label>'+(r.mode==='oral'?'<p class="subtle">'+(r.method==='api'?'Die KI reagiert auf deine Antwort mit einer passenden Folgefrage.':'Geführte Runde mit vorbereiteten Fragen; keine adaptive KI-Nachfrage.')+'</p>':''))+(needsConsent?'<label class="exam-consent"><input type="checkbox" class="check" data-change="exam-answer-consent" '+(examUi.consentAnswer?'checked':'')+'><span>Antwort zur KI-Auswertung an OpenAI senden.</span></label>'+(!examUi.settings.configured?btn('API verbinden','exam-connect','','light'):''):'')+(examUi.error?'<p class="import-report" role="alert">'+e(examUi.error)+'</p>':'')+'<div class="exam-start"><button type="button" class="btn primary" data-action="exam-submit" '+(examUi.busy?'disabled':'')+'>'+(examUi.busy?'Antwort wird verarbeitet …':r.style==='practice'?'Antwort prüfen':'Antwort abgeben')+'</button></div></section>'
+ return header+'<section class="panel exam-question"><span class="eyebrow">'+(r.mode==='oral'?'Prüfungsgespräch · ':r.style==='exam'?'Prüfungssimulation · ':'Abfrage · ')+'Frage '+(i+1)+' von '+total+'</span><h2>'+e(q.question)+'</h2>'+(r.mode==='mc'?'<p class="subtle">Eine oder mehrere Antworten können richtig sein.</p><div class="exam-options">'+q.options.map((o,j)=>'<button type="button" class="exam-option '+(examUi.answers.includes(j)?'selected':'')+'" aria-pressed="'+examUi.answers.includes(j)+'" data-action="exam-choice" data-id="'+j+'"><span class="exam-check">'+(examUi.answers.includes(j)?'✓':String.fromCharCode(65+j))+'</span><span>'+e(o)+'</span></button>').join('')+'</div>':(r.demo?'':voicePanel(r))+'<label class="field-label">'+'Deine Antwort'+'<textarea class="field exam-text" data-change="exam-text" placeholder="Formuliere deine Antwort in eigenen Worten …">'+e(examUi.text)+'</textarea></label>'+(r.mode==='oral'?'<p class="subtle">'+(r.method==='api'?'Die KI reagiert auf deine Antwort mit einer passenden Folgefrage.':'Geführte Runde mit vorbereiteten Fragen; keine adaptive KI-Nachfrage.')+'</p>':''))+(needsConsent?'<label class="exam-consent"><input type="checkbox" class="check" data-change="exam-answer-consent" '+(examUi.consentAnswer?'checked':'')+'><span>Antwort zur KI-Auswertung an OpenAI senden.</span></label>'+(!examUi.settings.configured?btn('API verbinden','exam-connect','','light'):''):'')+(examUi.error?'<p class="import-report" role="alert">'+e(examUi.error)+'</p>':'')+'<div class="exam-start"><button type="button" class="btn primary" data-action="exam-submit" '+(examUi.busy?'disabled':'')+'>'+(examUi.busy?'Antwort wird verarbeitet …':r.style==='practice'?'Antwort prüfen':'Antwort abgeben')+'</button></div></section>'
 }
 function examView(m,c){const scope=m.id+':'+(c?.id||'');if(examUi.scope!==scope){examUi.scope=scope;examUi.docs=[];examUi.consent=false;examUi.history=[];examUi.session=null;examUi.demo=false;examUi.error=''}return examUi.session?examSessionView():examConfigView(m,c)}
 function examStartProblems(m,c,method){
@@ -3197,7 +3244,7 @@ function examStartProblems(m,c,method){
  if(method==='api'){
   if(!docs.every(d=>examAllowed.has(docExt(d))))problems.push('Verwende PDF, DOCX, PPTX, TXT oder Markdown.');
   if(docs.reduce((a,d)=>a+d.size,0)>45*1024*1024)problems.push('Wähle insgesamt höchstens 45 MB Material pro KI-Runde.');
-  if(!examUi.settings.configured)problems.push('Verbinde deinen OpenAI-API-Schlüssel.');
+  if(!examUi.settings.configured)problems.push(examUi.settings.chatgpt?.connected&&!examUi.settings.chatgpt?.plan?'Erlaube bei der ChatGPT-Anmeldung die Nutzung deines Abos.':'Melde dich mit ChatGPT an (oder verbinde einen API-Schlüssel).');
   if(!examUi.consent)problems.push('Bestätige die Übermittlung der ausgewählten Dokumente.');
  }
  return problems;
@@ -3251,6 +3298,7 @@ document.addEventListener('change',ev=>{
  if(a==='exam-doc'){if(examUi.busy){el.checked=examUi.docs.includes(el.dataset.id);return}if(el.checked){if(examUi.docs.length>=5){el.checked=false;toast('Maximal fünf Dokumente pro Runde.');return}if(!examUi.docs.includes(el.dataset.id))examUi.docs.push(el.dataset.id)}else examUi.docs=examUi.docs.filter(i=>i!==el.dataset.id);examUi.consent=false;render()}
  if(a==='exam-count'){examUi.count=Number(el.value);render()}
  if(a==='exam-method'){examUi.method=el.value;render()}
+ if(a==='exam-plan-model'){examWork(async()=>{examUi.settings=await engineCall('exam-chatgpt-model',{model:el.value})});return}
  if(a==='exam-consent'){if(examUi.busy){el.checked=examUi.consent;return}examUi.consent=el.checked;examUi.error='';render()}
  if(a==='exam-answer-consent')examUi.consentAnswer=el.checked
 });
@@ -3427,6 +3475,8 @@ function voiceSubmitGuard(){
  voiceUi.error='Bitte Aufnahme zuerst beenden und transkribieren oder verwerfen. Anschließend kannst du deinen Antworttext abgeben.';render();return false
 }
 function voicePanel(r){
+ // Das Prüfungsgespräch ist schriftlich: keine Aufnahme, kein Vorlesen.
+ return '';
  if(r.mode!=='oral')return '';
  const enabled=voiceUi.enabled,voices=voiceVoices(),voice=voiceChoose(),blocking=['requesting','recording','stopping','transcribing'].includes(voiceUi.state);
  const speechDisabled=!voice||blocking||examUi.busy;

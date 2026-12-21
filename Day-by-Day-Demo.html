@@ -3088,7 +3088,7 @@ document.addEventListener('dragover',ev=>{const target=ev.target.closest?.('#doc
 document.addEventListener('dragleave',ev=>{const target=ev.target.closest?.('#doc-dropzone');if(target&&!target.contains(ev.relatedTarget))target.classList.remove('drag-over')});
 document.addEventListener('drop',ev=>{const target=ev.target.closest?.('#doc-dropzone');if(target){ev.preventDefault();target.classList.remove('drag-over');docUpload(Array.from(ev.dataTransfer?.files||[]))}});
 
-const examModes=[['mc','Multiple Choice','Vier Antwortoptionen, eine oder mehrere richtig.'],['open','Offene Fragen','Formuliere Antworten in eigenen Worten.'],['oral','Prüfungsgespräch','Gespräch mit Mikrofon oder Text und vertiefenden Nachfragen (KI).']];
+const examModes=[['mc','Multiple Choice','Vier Antwortoptionen, eine oder mehrere richtig.'],['open','Offene Fragen','Formuliere Antworten in eigenen Worten.'],['oral','Prüfungsgespräch','Schriftliches Gespräch mit vertiefenden Nachfragen der KI.']];
 const examAllowed=new Set(['pdf','docx','pptx','txt','md']);
 const examUi={scope:'',docs:[],mode:'mc',style:'practice',count:5,method:'api',consent:false,consentAnswer:false,settings:{configured:false,models:['gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'],model:'gpt-6.1-terra'},history:[],busy:false,error:'',session:null,answers:[],text:'',feedback:false,demo:false};
 const examName=mode=>examModes.find(x=>x[0]===mode)?.[1]||'Prüfung';

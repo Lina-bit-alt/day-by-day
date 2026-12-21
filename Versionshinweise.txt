@@ -9,6 +9,12 @@ DAY BY DAY – VERSION 37.2
 - Behoben: Wird ein Stapel einer gleichnamigen Veranstaltung zugeordnet,
   entsteht kein doppelter Unterstapel mehr – er wird mit dem
   Veranstaltungsstapel zusammengeführt.
+- Neu: Prüfungsvorbereitung mit dem eigenen ChatGPT-Abo (Plus/Pro) über
+  „Mit ChatGPT fortfahren“ – ohne separaten API-Schlüssel und ohne
+  zusätzliche API-Kosten. Die Anmeldung bleibt gespeichert. Ein eigener
+  API-Schlüssel ist weiterhin als Alternative möglich.
+- Das Prüfungsgespräch ist jetzt schriftlich (adaptive Nachfragen bleiben,
+  Aufnahme und Vorlesen entfallen).
 
 DAY BY DAY – VERSION 37.1
 =========================
