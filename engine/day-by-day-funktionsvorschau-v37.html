@@ -1341,6 +1341,119 @@ body.review-focus .review-mini-counts{display:inline-flex}
 :root[data-style=minimal] .rating-button:hover{background:var(--soft);box-shadow:inset 0 -3px 0 var(--rb,transparent)}
 :root[data-style=minimal] .rating-button.rose{--rb:#c9787f}:root[data-style=minimal] .rating-button.yellow{--rb:#c9a34a}:root[data-style=minimal] .rating-button.blue{--rb:#6f93b5}:root[data-style=minimal] .rating-button.green{--rb:#6f9a6f}
 :root[data-style=minimal] .rating-button kbd{background:var(--soft)}
+
+/* — Schlicht, Teil 2: alle Bereiche — */
+:root[data-style=minimal]{--urgent:#b3261e;--urgent-bg:#fdf3f2;--soon:#1d1d1f;--soon-bg:var(--surface);
+ --date-urgent:#b3261e;--date-urgent-bg:var(--surface);--date-urgent-border:var(--line);
+ --date-soon:var(--text);--date-soon-bg:var(--surface);--date-soon-border:var(--line);
+ --date-next:var(--text);--date-next-bg:var(--surface);--date-next-border:var(--line);
+ --date-planned:var(--text);--date-planned-bg:var(--surface);--date-planned-border:var(--line);
+ --date-distant:var(--muted);--date-distant-bg:var(--surface);--date-distant-border:var(--line);
+ --ink-task:#8e8e93;--ink-session:#5b6f82;--ink-deadline:#9a6a3c;--ink-urgent:#b3261e;--ink-private:#5f7a68;--ink-external:#6e8096}
+:root[data-style=minimal][data-theme=dark]{--urgent:#ff8a80;--urgent-bg:#2a1d1c;--date-urgent:#ff8a80;--ink-task:#8e8e93;--ink-session:#8fa3b6;--ink-deadline:#c69a6e;--ink-urgent:#ff8a80;--ink-private:#8fae99;--ink-external:#9fb0c4}
+/* Schriften: überall ohne Serifen */
+:root[data-style=minimal] :is(.focus-ring strong,.focus-total,.history-number,.session-count strong,.learning-wheel-number,.completion-stat strong,.anki-stat strong,.absence-count,.home-anki-counts strong,.home-module-percent,.week-agenda-date strong,.home-date-tile strong,.deadline-date strong,.home-day strong,.home-week-progress strong,.week-board button strong,.week-mini strong){font-family:var(--sans)!important;letter-spacing:-.03em}
+:root[data-style=minimal] .completion-hint{font-style:normal;font-family:var(--sans)}
+/* Abgaben, Termine, Fristen: weiße Karten, nur „dringend“ bekommt Rot */
+:root[data-style=minimal] :is(.home-date-row,.deadline),:root[data-style=minimal] :is(.home-date-row,.deadline):is(.urgent,.soon,.date-next,.date-planned,.date-distant){background:var(--surface);border:1px solid var(--line);border-inline-start:1px solid var(--line)}
+:root[data-style=minimal] :is(.home-date-row,.deadline).urgent{border-inline-start:2px solid var(--urgent)}
+:root[data-style=minimal] :is(.home-date-row,.deadline).overdue-date{border-inline-start:3px solid var(--urgent)}
+:root[data-style=minimal] :is(.home-date-row,.deadline):hover{border-color:var(--muted)}
+:root[data-style=minimal] .home-date-row .home-date-tile{border-right-color:var(--line)}
+:root[data-style=minimal] .deadline-date{border-right-color:var(--line)}
+:root[data-style=minimal] :is(.home-date-row,.deadline):not(.urgent) :is(.home-date-when,.urgency){color:var(--muted)}
+:root[data-style=minimal] :is(.home-date-row,.deadline).urgent :is(.home-date-when,.urgency,.deadline-date,.home-date-tile strong){color:var(--urgent)}
+:root[data-style=minimal] .home-alert{background:var(--urgent-bg);border-color:var(--line)}
+/* Kalender & Woche: neutrale Einträge mit feinem Farbstrich */
+:root[data-style=minimal] .event[data-event-kind]{background:var(--surface)!important;border:1px solid var(--line);border-left:3px solid var(--category);box-shadow:none}
+:root[data-style=minimal] .event[data-event-kind=task]{--category:var(--ink-task)}
+:root[data-style=minimal] .event[data-event-kind=session]{--category:var(--ink-session)}
+:root[data-style=minimal] .event[data-event-kind=deadline]{--category:var(--ink-deadline)}
+:root[data-style=minimal] .event[data-event-kind=deadline]:is(.urgent,.danger){--category:var(--ink-urgent)}
+:root[data-style=minimal] .event[data-event-kind=private]{--category:var(--ink-private)}
+:root[data-style=minimal] .event[data-event-kind=external]{--category:var(--ink-external);border-left-color:var(--category)}
+:root[data-style=minimal] .event:is(.cal-task,.cal-deadline,.cal-private){background:var(--surface);color:var(--text);border:1px solid var(--line)}
+:root[data-style=minimal] .event.cal-deadline.urgent{color:var(--urgent)}
+:root[data-style=minimal] .event.slot-recurrent{background:var(--soft)!important;border-color:var(--line)}
+:root[data-style=minimal] :is(.filter-dot,.calendar-toolbar-v35 .filter-dot)[data-tone=task],:root[data-style=minimal] .week-indicator[data-kind=task]{background:var(--ink-task)}
+:root[data-style=minimal] :is(.filter-dot,.calendar-toolbar-v35 .filter-dot)[data-tone=session],:root[data-style=minimal] .week-indicator[data-kind=session],:root[data-style=minimal] .filter-dot.session{background:var(--ink-session)}
+:root[data-style=minimal] :is(.filter-dot,.calendar-toolbar-v35 .filter-dot)[data-tone=deadline],:root[data-style=minimal] .week-indicator[data-kind=deadline],:root[data-style=minimal] .filter-dot.deadline{background:var(--ink-deadline)}
+:root[data-style=minimal] :is(.filter-dot,.calendar-toolbar-v35 .filter-dot)[data-tone=private],:root[data-style=minimal] .week-indicator[data-kind=private],:root[data-style=minimal] .calendar-sync-mini i{background:var(--ink-private)}
+:root[data-style=minimal] :is(.filter-dot,.calendar-toolbar-v35 .filter-dot)[data-tone=external]{background:var(--ink-external)}
+:root[data-style=minimal] .private-symbol{background:var(--soft);color:var(--muted)}
+:root[data-style=minimal] :is(.cal-cell.selected,.week-month-day.in-week,[data-drop-date].dragover){background:var(--soft)}
+:root[data-style=minimal] :is(.week-board button.selected,.week-plan-panel .week-board button.selected){background:var(--surface);border:1px solid var(--text)}
+:root[data-style=minimal] .week-current-day .week-agenda-date{background:var(--soft);color:var(--text)}
+:root[data-style=minimal] .home-day.is-today i.has-items,:root[data-style=minimal] .week-mini .today.has-event .day-dot{background:var(--bg)}
+:root[data-style=minimal] .week-mini .has-event .day-dot{background:var(--text)}
+/* Fortschritt, Balken, Diagramme */
+:root[data-style=minimal] .bar,:root[data-style=minimal] .learning-wheel{--wheel-track:var(--line)}
+:root[data-style=minimal] .bar{background:var(--line)}
+:root[data-style=minimal] :is(.task-summary .bar>span,.review-progress .bar span,.review-segments i.complete,.bar>span,.bar span){background:var(--text)!important}
+:root[data-style=minimal] .learning-wheel{--wheel-fill:var(--text)}
+:root[data-style=minimal] .heat-cell{background:var(--soft)}:root[data-style=minimal] .heat-cell.h1{background:#d9d9d6}:root[data-style=minimal] .heat-cell.h2{background:#a8a8a6}:root[data-style=minimal] .heat-cell.h3{background:#6e6e70}:root[data-style=minimal] .heat-cell.h4{background:#2c2c2e}
+:root[data-style=minimal][data-theme=dark] .heat-cell.h1{background:#3a3a3c}:root[data-style=minimal][data-theme=dark] .heat-cell.h2{background:#5c5c5f}:root[data-style=minimal][data-theme=dark] .heat-cell.h3{background:#8e8e93}:root[data-style=minimal][data-theme=dark] .heat-cell.h4{background:#d1d1d6}
+:root[data-style=minimal] :is(.tree-new,.tree-learn,.tree-review,.engine-card-kind,.hero .eyebrow){color:var(--text)}
+:root[data-style=minimal] :is(.deck-count-new,.deck-count-due){background:var(--soft)}
+:root[data-style=minimal] :is(.status.working,.status.done){background:var(--soft)}
+:root[data-style=minimal] .dbd-select-trigger:is([data-tone=open],[data-tone=working],[data-tone=done]).is-status{background:var(--surface);border-color:var(--line);color:var(--text)}
+:root[data-style=minimal] .dbd-choice-dot[data-tone=open]{background:#a1a1a6}:root[data-style=minimal] .dbd-choice-dot[data-tone=working]{background:#c9a34a}:root[data-style=minimal] .dbd-choice-dot[data-tone=done]{background:#6f9a6f}
+:root[data-style=minimal] .dbd-choice-option[aria-selected=true],:root[data-style=minimal] .dbd-choice-option[aria-selected=true]:hover:not(:disabled){background:var(--soft)}
+:root[data-style=minimal] .completion-symbol,:root[data-style=minimal] .home-empty>span{background:var(--soft);color:var(--text)}
+/* Fokus-Timer */
+:root[data-style=minimal] .focus-ring{background:conic-gradient(var(--text) var(--focus-pct),var(--line) 0);padding:5px}
+:root[data-style=minimal] .focus-ring strong{font-weight:250;letter-spacing:-.05em}
+:root[data-style=minimal][data-theme=dark] .focus-ring>div{background:var(--surface)}
+:root[data-style=minimal] .focus-phase-tabs span{border-radius:8px}
+:root[data-style=minimal] .focus-phase-tabs span.on{background:var(--text);color:var(--bg)}
+:root[data-style=minimal] .focus-rounds span.done{background:var(--text);color:var(--bg)}
+:root[data-style=minimal] .focus-rounds span.current{border:2px solid var(--text);color:var(--text)}
+:root[data-style=minimal] .focus-float{box-shadow:0 6px 18px -8px #00000030}
+:root[data-style=minimal] .focus-float.ff-break{background:var(--soft);border-color:var(--line)}
+:root[data-style=minimal] .focus-float.ff-over{background:var(--surface);border-color:var(--urgent);color:var(--urgent)}
+:root[data-style=minimal] #immersive-focus[open],:root[data-style=minimal] #immersive-focus::backdrop{background:#0f0f10;color:#f2f2f2}
+:root[data-style=minimal] .immersive-clock{color:#e8e8e8}
+:root[data-style=minimal] #immersive-focus button{color:#c7c7cc;border-color:#3a3a3c;border-radius:8px}
+:root[data-style=minimal] #immersive-focus button:hover,:root[data-style=minimal] #immersive-focus button:focus-visible{background:#2c2c2e;color:#fff;border-color:#636366}
+:root[data-style=minimal] #immersive-focus .immersive-primary{background:#f2f2f2;color:#0f0f10;border-color:#f2f2f2}
+:root[data-style=minimal] #immersive-focus.is-break[open],:root[data-style=minimal] #immersive-focus.is-break::backdrop{background:#e9e9e7;color:#1d1d1f}
+:root[data-style=minimal] #immersive-focus.is-break .immersive-clock{color:#1d1d1f}
+:root[data-style=minimal] #immersive-focus.is-break button{color:#1d1d1f;border-color:#c7c7cc}
+:root[data-style=minimal] #immersive-focus.is-break .immersive-primary{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+:root[data-style=minimal] #immersive-focus.is-over #immersive-clock{color:#ff8a80}
+/* Prüfungs-KI und Lernen-Auswahl */
+:root[data-style=minimal] .mc-option{border-color:var(--line);background:var(--surface);color:var(--text)}
+:root[data-style=minimal] :is(.mc-option.selected,.exam-option.selected){border-color:var(--text);background:var(--soft);color:var(--text)}
+:root[data-style=minimal] .exam-option.selected .exam-check{background:var(--text);color:var(--bg)}
+:root[data-style=minimal] :is(.exam-style-choice.active,.exam-mode.active){border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+:root[data-style=minimal] :is(.exam-mode-icon,.voice-pulse,.doc-file-type,.doc-file-type.pdf,.chatgpt-badge){background:var(--soft);color:var(--text)}
+:root[data-style=minimal] :is(.exam-feedback-status,.exam-feedback-status.secure,.exam-feedback-status.revisit){background:var(--soft);color:var(--text)}
+:root[data-style=minimal] .exam-solution.correct,:root[data-style=minimal] .mc-option.correct{background:var(--surface);border-color:#6f9a6f}
+:root[data-style=minimal] .exam-solution.incorrect,:root[data-style=minimal] .mc-option.incorrect{background:var(--surface);border-color:var(--urgent)}
+:root[data-style=minimal] .mc-feedback{color:var(--urgent)}:root[data-style=minimal] .mc-feedback.good{color:#3d6b45}
+:root[data-style=minimal] .doc-dropzone.drag-over{background:var(--soft)}
+:root[data-style=minimal] .external-link{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+/* Notiz-Editor & Bildverdeckung */
+:root[data-style=minimal] :is(.ed-rich,.ed-source):focus{box-shadow:0 0 0 3px #0000000f}
+:root[data-style=minimal] :is(.io-tool.on,.io-mask-row.on){background:var(--soft);border-color:var(--text);color:var(--text)}
+:root[data-style=minimal] .io-shape{background:#d9d9d6;border-color:#3a3a3c;color:#1d1d1f}
+:root[data-style=minimal] .io-shape.translucent{background:#d9d9d688}
+:root[data-style=minimal] :is(.io-shape.selected,.io-selection-box,.io-shape.draft){border-color:#1d1d1f}
+:root[data-style=minimal] .io-handle{background:#1d1d1f;border-color:#fff}
+:root[data-style=minimal] .io-swatch{background:#d9d9d6;border-color:#3a3a3c}
+:root[data-style=minimal] .io-mask{background:#e3e3e0;border-color:#8e8e93}
+:root[data-style=minimal] .io-mask.target{background:#6e6e73;border-color:#1d1d1f}
+:root[data-style=minimal] :is(.io-mask.edit-mask,.io-mask.draft){border-color:#1d1d1f;background:#d9d9d699}
+:root[data-style=minimal] .io-dot{background:#1d1d1f}
+:root[data-style=minimal] #ed-draw:focus-visible,:root[data-style=minimal] #ed-draw.drop-active{box-shadow:0 0 0 3px #0000001a}
+/* Sonstiges */
+:root[data-style=minimal] .work-card{border-top:1px solid var(--line)!important}
+:root[data-style=minimal] :is(.module,.module-shell,.course-card,.folder-card,.workspace-hero,.thesis-head):not(.btn){background:var(--surface)!important;border:1px solid var(--line)}
+:root[data-style=minimal] :is(.module-shell .module-edit,.course-card .edit-line){background:var(--soft);border-top-color:var(--line)}
+
+:root[data-style=minimal] :is(.demo-dot,.tutorial-progress span.active,.zotero-state-dot.connected){background:var(--text)}
+:root[data-style=minimal] :is(.folder-card .folder-icon,.doc-icon){background:var(--soft)}
+:root[data-style=minimal] #toast button{background:var(--soft)}
 /* Auswahl in den Einstellungen */
 .style-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
 .style-options button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;font-size:13px;font-weight:550}
@@ -1916,7 +2029,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'edit-literature':editLiterature(id);break;
   case 'close-design':closeDesign();break;
   case 'theme':if(['light','dark','system'].includes(id)){state.theme=id;renderDesign();render()}break;
-  case 'style':if(['classic','minimal'].includes(id)){state.style=id;renderDesign();render();plannerPersist()}break;
+  case 'style':if(['classic','minimal'].includes(id)){state.style=id;refreshColorStyles();renderDesign();render();plannerPersist()}break;
   case 'palette':state.palette=id;renderDesign();plannerPersist();break;
   case 'font':state.font=id;renderDesign();plannerPersist();break;
   case 'reset-design':Object.assign(state,defaultDesign);renderDesign();render();break;
@@ -2001,7 +2114,7 @@ function colorEditValue(x){return x?.colorMode==='custom'?validColor(x.color):x?
 function saveRecordColor(x,v){x.colorMode=v==='inherit'?'inherit':'custom';x.color=v==='inherit'?validColor(x.color):validColor(v)}
 function colorDot(v,cls=''){return v?'<span class="choice-color-dot '+cls+'" style="background:'+colorHex(v)+'" aria-hidden="true"></span>':''}
 function assignmentDot(x){return colorDot(assignedColor(x),'assignment-dot')}
-function refreshColorStyles(){const el=document.getElementById?.('personal-color-styles');if(!el)return;const tokens=new Set(colors.map(c=>c[0]));for(const f of state.folders)tokens.add(validColor(f.color));for(const m of state.modules){tokens.add(validColor(m.color));for(const c of m.courses)tokens.add(courseColor(m,c))}for(const w of state.works)tokens.add(validColor(w.color||'rose'));for(const x of [...state.plans,...state.slots])tokens.add(recordColor(x));el.textContent=[...tokens].map(v=>'.'+v+'{background:'+colorTint(v)+';} .plan-color.'+v+',.home-color.'+v+'{background:'+colorHex(v)+';}').join('\n')}
+function refreshColorStyles(){const el=document.getElementById?.('personal-color-styles');if(!el)return;const tokens=new Set(colors.map(c=>c[0]));for(const f of state.folders)tokens.add(validColor(f.color));for(const m of state.modules){tokens.add(validColor(m.color));for(const c of m.courses)tokens.add(courseColor(m,c))}for(const w of state.works)tokens.add(validColor(w.color||'rose'));for(const x of [...state.plans,...state.slots])tokens.add(recordColor(x));const plain=state.style==='minimal';el.textContent=[...tokens].map(v=>'.'+v+'{background:'+(plain?'var(--soft)':colorTint(v))+';} .plan-color.'+v+',.home-color.'+v+'{background:'+colorHex(v)+';}').join('\n')}
 function colorField(label,name,value,inheritLabel=''){const v=value==='inherit'&&inheritLabel?'inherit':validColor(value),hex=colorHex(v),check=ico('check',14);return '<fieldset class="color-field" data-color-field><legend>'+e(label)+'</legend><input type="hidden" name="'+e(name)+'" value="'+v+'">'+(inheritLabel?'<button type="button" class="color-inherit" data-color-choice="inherit" aria-pressed="'+(v==='inherit')+'">'+e(inheritLabel)+check+'</button>':'')+'<div class="color-swatches">'+colors.map(([k,n,h])=>'<button type="button" class="color-swatch" data-color-choice="'+k+'" style="--swatch:'+h+'" title="'+e(n)+'" aria-label="'+e(n)+'" aria-pressed="'+(v===k)+'">'+check+'</button>').join('')+'</div><div class="color-custom-row"><label>Eigene Farbe <input type="color" data-color-picker value="'+hex+'" aria-label="Eigene Farbe auswählen"></label><input data-color-hex value="'+hex+'" aria-label="Hex-Farbcode" maxlength="7" spellcheck="false"><span data-color-custom-label>'+(!v.startsWith('hex-')?'':'Eigene Farbe gewählt')+'</span></div></fieldset>'}
 function setColorField(el,v){if(v!=='inherit'&&!colorToken(v))return false;v=v==='inherit'?v:colorToken(v);el.querySelector('input[type=hidden]').value=v;el.querySelectorAll('[data-color-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.colorChoice===v)));const h=colorHex(v);el.querySelector('[data-color-picker]').value=h;const code=el.querySelector('[data-color-hex]');code.value=h;code.removeAttribute('aria-invalid');el.querySelector('[data-color-custom-label]').textContent=v.startsWith('hex-')?'Eigene Farbe gewählt':'';return true}
 function installColorFields(){if(typeof document.addEventListener!=='function')return;document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-color-choice]');if(!b)return;ev.preventDefault();setColorField(b.closest('[data-color-field]'),b.dataset.colorChoice)});document.addEventListener('input',ev=>{const t=ev.target,el=t.closest?.('[data-color-field]');if(!el)return;if(t.matches('[data-color-picker]'))setColorField(el,t.value);if(t.matches('[data-color-hex]')){const v=t.value.trim();if(/^#[0-9a-f]{6}$/i.test(v)||/^[0-9a-f]{6}$/i.test(v))setColorField(el,v.startsWith('#')?v:'#'+v);else t.setAttribute('aria-invalid','true')}});document.addEventListener('focusout',ev=>{const t=ev.target;if(t.matches?.('[data-color-hex]')&&t.getAttribute('aria-invalid')==='true'){const el=t.closest('[data-color-field]');t.value=colorHex(el.querySelector('input[type=hidden]').value);t.removeAttribute('aria-invalid')}})}

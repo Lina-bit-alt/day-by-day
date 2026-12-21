@@ -350,6 +350,9 @@ Version 38.0 – eigene Lern-Engine
   Eigene Vorlagen-Stile bleiben unverändert.
 - Neuer Stil „Schlicht“ (Einstellungen → Stil): neutrale Flächen ohne Farbfüllungen,
   feine Linien, Systemschrift, ruhige Bewertungsknöpfe; hell und dunkel.
+  Gilt für alle Bereiche: Fokus-Timer und Vollbild-Fokus, Abgaben und Fristen
+  (nur „dringend“ in Rot), Kalender und Woche (feine Farbstriche statt Farbflächen),
+  Module, Arbeiten, Prüfungstraining, Bildverdeckung und Statistiken.
 - Beim Lernen: „Aussetzen“-Menü mit „Heute überspringen“ (−), „Karte aussetzen“ (A)
   und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
 - Bildverdeckung: auch aus Anki übernommene Notizen lassen sich jetzt bearbeiten.
