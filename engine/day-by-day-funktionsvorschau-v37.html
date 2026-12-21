@@ -1560,6 +1560,31 @@ dialog.cards-ai{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 32px
 .style-options small{font-weight:400;color:var(--muted);font-size:11.5px}
 :root[data-style=minimal] .design-options,:root[data-style=minimal] #font-options,:root[data-style=minimal] .design-only-classic{opacity:.45;pointer-events:none}
 </style>
+<style id="home-bg-v38">
+body.has-home-bg{background:transparent}
+body.has-home-bg::before{content:"";position:fixed;inset:-40px;z-index:-2;background:var(--home-bg-image) center/cover no-repeat;filter:var(--home-bg-blur,none);pointer-events:none}
+body.has-home-bg::after{content:"";position:fixed;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) var(--home-bg-veil,62%),transparent);pointer-events:none}
+html:has(body.has-home-bg){background:var(--bg)}
+body.has-home-bg .top-shell{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15)}
+body.has-home-bg footer{background:transparent}
+body.has-home-bg .home-header h1,body.has-home-bg .home-date-label,body.has-home-bg .home-motivation{text-shadow:0 1px 14px color-mix(in srgb,var(--bg) 85%,transparent)}
+.hbg-preview{height:200px;border-radius:14px;background:center/cover no-repeat;overflow:hidden;border:1px solid var(--line)}
+.hbg-veil{height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:10px;padding:18px;box-sizing:border-box}
+.hbg-greet{grid-column:1/-1;font-weight:600;font-size:22px;line-height:1.2;color:var(--text)}
+.hbg-card{border-radius:10px;background:var(--surface);border:1px solid var(--line);opacity:.95}
+.hbg-empty{height:200px;border-radius:14px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+.hbg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hbg-pick{cursor:pointer}
+.hbg-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.hbg-seg button{border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.hbg-seg button.on{background:var(--text);color:var(--bg)}
+.hbg-check{display:flex;gap:9px;align-items:center;margin-top:14px;font-size:13px;cursor:pointer}
+#modal:has(.hbg){width:min(520px,calc(100vw - 32px))}
+.hbg{margin-top:14px}
+.home-header-actions{display:flex;align-items:center;gap:8px}
+.home-header-actions [data-action=home-bg]{width:42px;height:42px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--muted)}
+.home-header-actions [data-action=home-bg]:hover{color:var(--text);background:var(--surface)}
+</style>
 <style id="logo-ring-v38">.logo .logo-ring{width:30px;height:30px;border-radius:0;object-fit:initial;overflow:visible}.lr-track{fill:none;stroke:color-mix(in srgb,var(--focus) 24%,transparent);stroke-width:3.4}.lr-arc{fill:none;stroke:var(--focus);stroke-width:3.4;stroke-linecap:round}.lr-dot{fill:var(--focus)}.logo:hover .lr-arc{stroke-dasharray:80;animation:lr-turn 1.2s ease}@keyframes lr-turn{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.logo:hover .lr-arc{animation:none}}</style>
 </head>
 <body>
@@ -1580,7 +1605,7 @@ dialog.cards-ai{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 32px
    <p class="eyebrow" style="margin-bottom:9px">Überschriften</p>
    <div class="font-options" id="font-options"></div>
    <button class="btn plain" type="button" data-action="reset-design" style="margin-top:9px">Design zurücksetzen</button>
-   <div class="settings-data"><h3>Updates</h3><div id="update-settings"></div></div><div class="settings-data"><h3>Navigation</h3><div id="view-options"></div></div><div class="settings-data"><h3>Kalender</h3><div id="settings-calendar"></div></div><div class="settings-data"><h3>Hilfe & Einstieg</h3><div class="guide-settings-actions" id="guide-settings"></div></div><div class="settings-data"><h3>Persönlich</h3><button type="button" class="btn light" data-action="edit-profile">Begrüßung personalisieren</button></div><div class="settings-data"><h3>Datensicherung</h3><button type="button" class="btn light" data-action="backup-settings">Sicherungsordner &amp; Automatik</button><button type="button" class="btn plain" data-action="backup-all">Jetzt sichern</button></div>
+   <div class="settings-data"><h3>Übersicht</h3><div id="home-bg-settings"></div></div><div class="settings-data"><h3>Updates</h3><div id="update-settings"></div></div><div class="settings-data"><h3>Navigation</h3><div id="view-options"></div></div><div class="settings-data"><h3>Kalender</h3><div id="settings-calendar"></div></div><div class="settings-data"><h3>Hilfe & Einstieg</h3><div class="guide-settings-actions" id="guide-settings"></div></div><div class="settings-data"><h3>Persönlich</h3><button type="button" class="btn light" data-action="edit-profile">Begrüßung personalisieren</button></div><div class="settings-data"><h3>Datensicherung</h3><button type="button" class="btn light" data-action="backup-settings">Sicherungsordner &amp; Automatik</button><button type="button" class="btn plain" data-action="backup-all">Jetzt sichern</button></div>
   </div>
  </div>
 </header>
@@ -1905,7 +1930,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&reviewUi.active&&
 let refreshChoices=()=>{};
 function captureRenderFocus(){const a=document.activeElement,root=$('#app'),nav=$('#nav');if(!a||!a.dataset||!(root?.contains?.(a)||nav?.contains?.(a)))return null;const control=a.classList?.contains?.('dbd-select-trigger')?a.parentNode?.querySelector('select')||a:a;const keys=['action','change','id','view','arg','course','plan','topic','step','record','mode','offset'];const attrs=Object.fromEntries(keys.filter(k=>control.dataset[k]!==undefined).map(k=>[k,control.dataset[k]]));if(!control.id&&!Object.keys(attrs).length)return null;return {id:control.id||'',tag:control.tagName,attrs,start:typeof a.selectionStart==='number'?a.selectionStart:null,end:typeof a.selectionEnd==='number'?a.selectionEnd:null}}
 function restoreRenderFocus(f){if(!f||modal.open)return;const found=Array.from(document.querySelectorAll('#app button,#app input,#app textarea,#app select,#nav button')).find(el=>el.tagName===f.tag&&(f.id?el.id===f.id:Object.keys(f.attrs).every(k=>el.dataset[k]===f.attrs[k])));if(!found)return;const a=found.classList?.contains?.('dbd-select-native')?found.parentNode?.querySelector('.dbd-select-trigger'):found;if(!a||a.disabled)return;a.focus?.({preventScroll:true});if(f.start!==null&&a.setSelectionRange)try{a.setSelectionRange(f.start,f.end)}catch{}}
-function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 38.0 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+(navs.find(n=>n[0]===navCurrent())||navs.find(n=>n[0]===state.view))[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
+function render(){applyAppearance();homeBgApply();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 38.0 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+(navs.find(n=>n[0]===navCurrent())||navs.find(n=>n[0]===state.view))[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
 const paletteInfo=[
  ['editorial','Editorial',['#f4f3ef','#ded6f5','#f2df82','#d4e5f3']],
  ['mist','Cloud',['#edf1f4','#d3d9ee','#f3e5b3','#c9e0ed']],
@@ -1916,6 +1941,7 @@ function effectiveTheme(){return state.theme==='dark'||state.theme==='system'&&t
 function applyAppearance(){document.documentElement.dataset.style=state.style==='minimal'?'minimal':'classic';document.documentElement.dataset.palette=state.palette;document.documentElement.dataset.font=state.font;document.documentElement.dataset.theme=effectiveTheme()}
 function renderDesign(){
  if($('#update-settings'))$('#update-settings').innerHTML=updateSettingsHTML();
+ if($('#home-bg-settings'))$('#home-bg-settings').innerHTML=homeBgSettingsHTML();
  applyAppearance();
  $('#style-options').innerHTML=[['classic','Klassisch','Farbwelten und Serifenschrift'],['minimal','Schlicht','Neutral, ruhig, Systemschrift']].map(([id,label,hint])=>'<button type="button" class="'+((state.style||'classic')===id?'active':'')+'" aria-pressed="'+((state.style||'classic')===id)+'" data-action="style" data-id="'+id+'"><span class="style-sample '+id+'"></span>'+label+'<small>'+hint+'</small></button>').join('');
  $('#theme-options').innerHTML=[['light','Hell'],['dark','Dunkel'],['system','System']].map(([id,label])=>btn(label,'theme','data-id="'+id+'"',state.theme===id?'primary':'light')).join('');
@@ -2040,6 +2066,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'engine-hold':engineHold(id);break;
   case 'engine-add-review':engineAddFromReview();break;
   case 'update-check':void updateCheck(true);break;
+  case 'home-bg':closeDesign();homeBgDialog();break;
   case 'update-later':if(updateUi.data){state.updateDismissed=updateUi.data.latest;plannerPersist();render()}break;
   case 'update-notes':updateNotes();break;
   case 'update-auto':state.updateAuto=!state.updateAuto;plannerPersist();renderDesign();if(state.updateAuto)void updateCheck(false);break;
@@ -4023,12 +4050,57 @@ function homeExam(){
  const r=homeUi.exam;
  return '<section class="home-learning-card home-exam"><div class="home-learn-top"><span class="home-learn-icon">'+ico('mic',22)+'</span><h3>Prüfungstraining</h3></div>'+(r?'<div class="home-exam-resume"><strong>'+e(examName(r.mode))+'</strong><span>'+e(getModule(r.module_id)?.name||'Modul')+' · '+r.done+' von '+r.total+' Fragen</span>'+bar(Math.round(r.done/r.total*100))+'</div>'+btn('Runde fortsetzen','home-exam-resume','data-id="'+e(r.id)+'" data-arg="'+e(r.module_id)+'"','light','arrow'):'<p class="home-small-copy">Übe mit deinen Skripten und Folien: Multiple Choice, offene Fragen oder Prüfungsgespräch.</p>'+btn('Modul auswählen','home-exam-choose','','light','arrow'))+'</section>'
 }
+// ---- Eigenes Hintergrundbild der Startseite (V38). Bild als Datei im Datenordner, Einstellungen im Planer.
+const homeBgUi={url:'',loaded:false,loading:false};
+const HOME_BG_VEILS={light:['Leicht',38],medium:['Mittel',62],strong:['Stark',82]};
+function homeBgState(){const b=state.homeBg&&typeof state.homeBg==='object'?state.homeBg:{};return {on:!!b.on,veil:HOME_BG_VEILS[b.veil]?b.veil:'medium',blur:!!b.blur,v:Number(b.v)||0}}
+async function homeBgLoad(force=false){const b=homeBgState();if(!b.on||editorWindowMode||homeBgUi.loading||(homeBgUi.loaded&&!force))return;if(!engineToken){homeBgUi.loaded=true;return}
+ homeBgUi.loading=true;try{const r=await engineCall('home-bg-get');homeBgUi.url=r.image||'';homeBgUi.loaded=true}catch{}finally{homeBgUi.loading=false}homeBgApply()}
+function homeBgApply(){const b=homeBgState(),on=b.on&&!!homeBgUi.url&&state.view==='home'&&!editorWindowMode,body=document.body;if(!body)return;
+ body.classList.toggle('has-home-bg',on);
+ if(on){body.style.setProperty('--home-bg-image','url("'+homeBgUi.url+'")');body.style.setProperty('--home-bg-veil',HOME_BG_VEILS[b.veil][1]+'%');body.style.setProperty('--home-bg-blur',b.blur?'blur(14px)':'none')}
+ else body.style.removeProperty('--home-bg-image');
+ if(b.on&&!homeBgUi.loaded&&!homeBgUi.loading)void homeBgLoad()}
+async function homeBgPrepare(file){
+ if(!file||!/^image\//.test(file.type||'')&&!/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(file.name||''))throw Error('Bitte eine Bilddatei auswählen.');
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>fail(Error('Dieses Bild kann nicht gelesen werden. Bitte als JPEG oder PNG speichern.'));i.src=url});
+  const max=2560,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+  let q=.86,blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));
+  while(blob&&blob.size>6*1024*1024&&q>.5){q-=.12;blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
+  if(!blob)throw Error('Das Bild konnte nicht umgewandelt werden.');
+  return {blob,dataUrl:c.toDataURL('image/jpeg',Math.min(q,.8))}}
+ finally{URL.revokeObjectURL(url)}}
+function homeBgDialog(){
+ if(modal.open){toast('Schließe zuerst das geöffnete Fenster.');return}
+ const b=homeBgState();let draft={...b,url:homeBgUi.url,blob:null,removed:false};
+ const draw=()=>{const prev=draft.url&&!draft.removed?'<div class="hbg-preview" style="background-image:url(&quot;'+e(draft.url)+'&quot;)"><div class="hbg-veil" style="background:color-mix(in srgb,var(--bg) '+HOME_BG_VEILS[draft.veil][1]+'%,transparent);'+(draft.blur?'backdrop-filter:blur(6px);':'')+'"><span class="hbg-greet">Guten Abend.</span><span class="hbg-card"></span><span class="hbg-card"></span></div></div>':'<div class="hbg-empty">'+ico('image',26)+'<span>Noch kein Bild gewählt</span></div>';
+  modal.innerHTML='<div class="form-head"><h2>Hintergrund der Übersicht</h2>'+iconBtn('close','close-modal','Schließen')+'</div><div class="hbg">'+prev+
+  '<div class="hbg-actions"><label class="btn light hbg-pick">'+ico('upload',15)+(draft.url&&!draft.removed?'Anderes Bild wählen':'Bild wählen')+'<input type="file" accept="image/*" id="hbg-file" hidden></label>'+(draft.url&&!draft.removed?'<button type="button" class="btn plain" id="hbg-remove">Bild entfernen</button>':'')+'</div>'+
+  '<p class="eyebrow" style="margin:16px 0 8px">Überblendung</p><div class="hbg-seg" role="radiogroup" aria-label="Überblendung">'+Object.entries(HOME_BG_VEILS).map(([k,[l]])=>'<button type="button" role="radio" aria-checked="'+(draft.veil===k)+'" class="'+(draft.veil===k?'on':'')+'" data-veil="'+k+'">'+l+'</button>').join('')+'</div><p class="subtle" style="font-size:12px;margin:6px 0 0">Stärker überblenden, wenn Schrift und Karten schlecht lesbar sind.</p>'+
+  '<label class="hbg-check"><input type="checkbox" class="check" id="hbg-blur" '+(draft.blur?'checked':'')+'><span>Weichzeichnen – ruhiger, Details treten zurück</span></label>'+
+  '<p class="subtle" id="hbg-status" role="status" style="font-size:12px;min-height:16px;margin:8px 0 0"></p></div><div class="form-actions"><button type="button" class="btn light" data-action="close-modal">Abbrechen</button><button type="button" class="btn primary" id="hbg-save">Übernehmen</button></div>';
+  const q=x=>modal.querySelector(x),status=t=>{const el=q('#hbg-status');if(el)el.textContent=t};
+  q('#hbg-file').onchange=async ev=>{const f=ev.target.files?.[0];if(!f)return;status('Bild wird vorbereitet …');try{const r=await homeBgPrepare(f);draft.blob=r.blob;draft.url=r.dataUrl;draft.removed=false;draw()}catch(err){status(err.message)}};
+  if(q('#hbg-remove'))q('#hbg-remove').onclick=()=>{draft.removed=true;draft.blob=null;draw()};
+  modal.querySelectorAll('[data-veil]').forEach(x=>x.onclick=()=>{draft.veil=x.dataset.veil;draw()});
+  q('#hbg-blur').onchange=ev=>{draft.blur=ev.target.checked;draw()};
+  q('#hbg-save').onclick=async()=>{const btnS=q('#hbg-save');btnS.disabled=true;status('Wird gespeichert …');modalBusy=true;
+   try{if(draft.removed){if(engineToken)await engineCall('home-bg-remove');homeBgUi.url='';state.homeBg={on:false,veil:draft.veil,blur:draft.blur,v:Date.now()}}
+    else if(draft.blob){if(engineToken)await engineCall('home-bg-upload',{},draft.blob);homeBgUi.url=draft.url;homeBgUi.loaded=true;state.homeBg={on:true,veil:draft.veil,blur:draft.blur,v:Date.now()}}
+    else state.homeBg={...homeBgState(),veil:draft.veil,blur:draft.blur};
+    modalBusy=false;plannerPersist();closeModal();render();toast(draft.removed?'Hintergrundbild entfernt.':'Hintergrund der Übersicht gespeichert.')}
+   catch(err){modalBusy=false;btnS.disabled=false;status(err.message)}};
+  };
+ draw();modal.showModal();rememberModal()}
+function homeBgSettingsHTML(){const b=homeBgState();return '<p class="subtle" style="margin:0 0 9px">'+(b.on?'Eigenes Hintergrundbild aktiv · Überblendung '+HOME_BG_VEILS[b.veil][0].toLowerCase()+(b.blur?' · weichgezeichnet':''):'Ein eigenes Bild als ruhiger Hintergrund der Übersicht.')+'</p>'+btn(b.on?'Hintergrund ändern':'Hintergrundbild wählen','home-bg','','light','image')}
 function home(){
  const d=homeData(),now=new Date();homeUi.now=now;const date=dateText(tkey,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),openRows=d.todayRows.filter(r=>!r.x.done),doneRows=d.todayRows.filter(r=>r.x.done);
  const ready=engineToken?ws.ready:true;
  const repeatOpen=d.repeat.filter(t=>!t.done);
  const weekPct=d.week.length?Math.round(d.done/d.week.length*100):0;
- return '<div class="home-dashboard">'+updateBanner()+'<header class="home-header"><div><p class="home-date-label">'+e(date)+'</p><h1>'+e(homeGreeting(now))+'</h1><p class="home-motivation">'+e(homeMessage(now))+'</p></div><div class="home-header-actions">'+btn('Eintrag planen','calendar-add-menu','data-arg="'+tkey+'"','primary','plus')+'</div></header>'+
+ return '<div class="home-dashboard">'+updateBanner()+'<header class="home-header"><div><p class="home-date-label">'+e(date)+'</p><h1>'+e(homeGreeting(now))+'</h1><p class="home-motivation">'+e(homeMessage(now))+'</p></div><div class="home-header-actions">'+iconBtn('image','home-bg','Hintergrund der Übersicht ändern')+btn('Eintrag planen','calendar-add-menu','data-arg="'+tkey+'"','primary','plus')+'</div></header>'+
  (ready&&!state.modules.length?'<section class="panel"><div class="panel-head"><div><h2>Deinen Workspace einrichten</h2><p class="subtle">Lege deine Module an und organisiere darin Veranstaltungen, Aufgaben und Lernpläne.</p></div><div class="hero-actions">'+btn('Modul anlegen','new-module','','primary','plus')+btn('Begrüßung anpassen','edit-profile','','light','edit')+'</div></div></section>':'')+
  '<section class="home-week-panel"><div class="home-week-caption"><strong>Diese Woche</strong><span>'+e(weekLabel())+'</span>'+btn('Kalender','go','data-view="calendar" data-arg="'+tkey+'"','plain','arrow')+'</div>'+homeWeekStrip()+'<div class="home-week-progress"><div><span class="subtle">Wochenaufgaben</span><strong>'+d.done+' <small>/ '+d.week.length+' erledigt</small></strong></div>'+bar(weekPct)+btn('Meine Woche','go','data-view="week"','plain','arrow')+'</div></section>'+
  '<div class="home-main-grid"><section class="home-panel home-day-panel"><div class="home-panel-title"><div><h2>Heute</h2><p>'+d.todayOpen+' '+(d.todayOpen===1?'offene Aufgabe / Lerneinheit':'offene Aufgaben / Lerneinheiten')+(d.todayDone?' · '+d.todayDone+' erledigt':'')+'</p></div>'+iconBtn('plus','calendar-add-menu','Eintrag für heute planen','data-arg="'+tkey+'"')+'</div>'+
@@ -4218,7 +4290,7 @@ function plannerUndoAction(redo=false){
 }
 window.dayByDayUndoAction=plannerUndoAction;
 document.addEventListener('keydown',ev=>{if((ev.metaKey||ev.ctrlKey)&&!ev.altKey&&String(ev.key).toLowerCase()==='z'&&plannerUndoAction(ev.shiftKey)){ev.preventDefault();ev.stopPropagation()}});
-const plannerFields=['calendarFilter','hiddenCalendar','deckAssignments','focusTimer','tasks','deadlines','sessions','plans','slots','questions','notes','absences','thesis','works','focus','profileName','palette','font','theme','style','hiddenViews','weekStart','seedNotice','onboardingComplete','updateAuto','updateDismissed'];
+const plannerFields=['homeBg','calendarFilter','hiddenCalendar','deckAssignments','focusTimer','tasks','deadlines','sessions','plans','slots','questions','notes','absences','thesis','works','focus','profileName','palette','font','theme','style','hiddenViews','weekStart','seedNotice','onboardingComplete','updateAuto','updateDismissed'];
 const plannerState={ready:false,loading:false,started:false,error:'',revision:0,last:'',pending:false,timer:null};
 state.weekStart=dateKey(monday);state.seedNotice=false;state.onboardingComplete=false;state.focusTimer=focusTimerDefault();state.deckAssignments={};state.hiddenCalendar=[];
 function plannerSnapshot(){

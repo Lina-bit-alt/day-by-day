@@ -62,6 +62,9 @@ def full_backup(engine, planner, docs, exams, folder=None, prefix="Day-by-Day-Si
                         with sqlite3.connect(snapshot) as copy:
                             store.db.backup(copy)
                         archive.write(snapshot, "AnkiEngine/" + fn)
+                    home_bg = root / "startseite-hintergrund.jpg"
+                    if home_bg.is_file() and not home_bg.is_symlink():
+                        archive.write(home_bg, "AnkiEngine/startseite-hintergrund.jpg")
                     collection = root / "collection.anki2"
                     if own:
                         snapshot = temp / "lernstand.sqlite3"
