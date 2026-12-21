@@ -158,7 +158,7 @@ class Engine:
         return {"decks":out,"version":version("anki"),"fsrs":bool(self.col.decks.get_deck_configs_for_update(self.col.decks.current()["id"]).fsrs),"database":str(self.path),"active_deck":str(self.deck["id"]) if self.deck else None}
     def start(self,did):
         d=self.exists(did);self.col.decks.select(int(did));self.ensure_fsrs();self.deck=d;self.pending=None;self.session_id=secrets.token_urlsafe(20);self.answers=0
-        self.extend_scope_reviews(int(did))
+        self.extend_scope_reviews(int(did));self.answered=[]
         return self.next()
     def extend_scope_reviews(self,did):
         # A parent deck limit alone does not lift its children's daily limits.
@@ -178,10 +178,10 @@ class Engine:
         return max(int(node.review_count),sum_due(node)) if node else 0
     def state_counts(self,q):
         return {"new":int(q.new_count),"learning":int(q.learning_count),"review":max(int(q.review_count),self.scope_due_reviews())}
-    def next(self):
+    def next(self,prefer=None):
         if self.deck is None:raise ValueError("Bitte zuerst einen Stapel öffnen.")
         if self.pending is not None:return self.pending[3]
-        q=self.col.sched.get_queued_cards(fetch_limit=1)
+        q=self.col.sched.get_queued_cards(fetch_limit=200 if prefer else 1)
         if not q.cards:
             info=self.col.sched.congratulations_info()
             # Exhausting the daily review limit is not completion. Continue
@@ -194,7 +194,7 @@ class Engine:
                 review=max(self.scope_due_reviews(),int(q.review_count),int(info.review_remaining));learning=max(int(q.learning_count),int(info.learn_remaining));new=int(q.new_count)
                 status="review_open" if review else "waiting" if learning else "new_open" if new else "complete"
                 return {"status":status,"deck":self.deck["name"],"deck_id":str(self.deck["id"]),"counts":{"new":new,"learning":learning,"review":review},"wait_seconds":int(info.secs_until_next_learn),"new_limit_reached":bool(info.new_remaining),"buried":bool(info.have_sched_buried or info.have_user_buried),"answers":self.answers}
-        queued=q.cards[0];card=self.col.get_card(queued.card.id);card.start_timer()
+        queued=next((c for c in q.cards if prefer and int(c.card.id)==int(prefer)),q.cards[0]);card=self.col.get_card(queued.card.id);card.start_timer()
         note=card.note();template=note.note_type().get("tmpls",[]);tm=template[card.ord] if card.ord<len(template) else {}
         token=secrets.token_urlsafe(24)
         fields=dict(note.items())
@@ -212,11 +212,26 @@ class Engine:
         answer=self.col.sched.build_answer(card=card,states=states,rating=GRADES[rating-1])
         self.col.sched.answer_card(answer)
         self.pending=None;self.answers+=1
+        if not hasattr(self,'answered'):self.answered=[]
+        self.answered.append(int(card.id))
         try:return self.next()
         except Exception as exc:
             return {"status":"card_error","deck":self.deck["name"],"deck_id":str(self.deck["id"]),"answers":self.answers,"counts":{"new":0,"learning":0,"review":self.scope_due_reviews()},"message":"Bewertung gespeichert. Nächste Karte konnte nicht geladen werden: "+str(exc)}
+    def undo_answer(self):
+        # Letzte Bewertung dieser Sitzung mit Ankis eigenem Rückgängig zurücknehmen und die Karte erneut zeigen.
+        if self.deck is None:raise ValueError("Bitte zuerst einen Stapel öffnen.")
+        stack=getattr(self,'answered',[])
+        if not stack:raise ValueError("In dieser Lernrunde gibt es keine bewertete Karte zum Zurückgehen.")
+        status=self.col.undo_status()
+        if not status.undo:raise ValueError("Die letzte Bewertung kann nicht mehr zurückgenommen werden.")
+        if status.undo!=self.col.tr.actions_answer_card():raise ValueError("Seit der letzten Bewertung wurde etwas anderes geändert (z. B. die Karte bearbeitet). Zurückgehen ist deshalb nicht möglich.")
+        self.col.undo()
+        last=stack.pop();self.pending=None;self.answers=max(0,self.answers-1)
+        data=self.next(prefer=last)
+        if data.get("status")=="card" and str(data["card"]["id"])==str(last):data["undone"]=True
+        return data
     def pause(self):
-        self.pending=None;self.deck=None;self.session_id=None
+        self.pending=None;self.deck=None;self.session_id=None;self.answered=[]
         return self.deck_list()
     def backup(self):
         folder=self.path/"backups";folder.mkdir(exist_ok=True)
@@ -626,6 +641,9 @@ def serve(args):
                 content=(ROOT/"day-by-day-funktionsvorschau-v37.html").read_text().replace(" · Vorschau</span>"," · lokal</span>",1)
                 content=content.replace("<head>","<head><meta name=\"day-by-day-engine-token\" content=\""+token+"\">",1)
                 return self.send_bytes(content.encode(),ct="text/html; charset=utf-8",extra={"Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"})
+            if path=="/vendor/mathjax.js":
+                f=ROOT/"vendor"/"mathjax-tex-svg.js"
+                if f.is_file():return self.send_bytes(f.read_bytes(),ct="application/javascript; charset=utf-8",extra={"Cache-Control":"max-age=86400"})
             prefix=f"/media/{engine.media_token}/"
             if path.startswith(prefix):
                 name=unquote(path[len(prefix):])
@@ -662,7 +680,7 @@ def serve(args):
                 if path=="/api/import":result=engine.import_package(body)
                 else:
                     d=json.loads(body or b"{}")
-                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection")),"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-chatgpt-signin":lambda:exams.chatgpt_signin(),"/api/exam-chatgpt-cancel":lambda:exams.chatgpt_cancel(),"/api/exam-chatgpt-signout":lambda:exams.chatgpt_signout(),"/api/exam-chatgpt-model":lambda:exams.chatgpt_model(d.get("model")),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent"),d.get("merge") is True),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/deck-dissolve":lambda:engine.dissolve_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
+                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection"),d.get("style") or "apa"),"/api/zotero-styles":lambda:{"styles":[{"id":k,"label":v} for k,v in __import__("zotero_bridge").STYLES.items()]},"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-chatgpt-signin":lambda:exams.chatgpt_signin(),"/api/exam-chatgpt-cancel":lambda:exams.chatgpt_cancel(),"/api/exam-chatgpt-signout":lambda:exams.chatgpt_signout(),"/api/exam-chatgpt-model":lambda:exams.chatgpt_model(d.get("model")),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/undo-answer":lambda:engine.undo_answer(),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent"),d.get("merge") is True),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/deck-dissolve":lambda:engine.dissolve_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
                     if path not in ops:return self.json({"error":"Nicht gefunden."},404)
                     result=ops[path]()
                 self.json(result)

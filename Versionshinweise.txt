@@ -1,5 +1,20 @@
-DAY BY DAY – VERSION 37.2
+DAY BY DAY – VERSION 37.3
 =========================
+- Formeln: Anki-Formeln \(…\) und \[…\] werden in allen Karten dargestellt
+  (MathJax ist in der App enthalten, auch offline). Im Karteneditor gibt es
+  zwei Formel-Buttons (∑ im Text, ∑⏎ als eigene Zeile).
+- Lernen: „Vorherige Karte“ (oder ⌘Z) nimmt die letzte Bewertung zurück und
+  zeigt die Karte erneut – zum Ansehen, Bearbeiten oder neu Bewerten.
+- Bildverdeckung: eigener Button „Bildverdeckung“ in der Stapelübersicht.
+- Fokusansicht beim Lernen ruhiger: Zähler und Stapelpfad ausgeblendet,
+  Bedienleiste gedimmt, Karte im Mittelpunkt.
+- Fokus-Timer: Läuft er, zeigt eine kleine Uhr die Restzeit in allen
+  anderen Bereichen, beim Lernen oben in der Mitte.
+- Zotero: Zitierstil wählbar (APA 7, DGPs, Harvard, Chicago, MLA,
+  DIN 1505-2, IEEE, Vancouver oder ein anderer installierter Zotero-Stil).
+
+VERSION 37.2
+------------
 - Lernen bleibt jetzt im Hauptfenster (Fokusansicht) statt in einem eigenen
   Fenster. Pausieren beendet das Vollbild nicht mehr, und die Leertaste deckt
   die Antwort zuverlässig auf.

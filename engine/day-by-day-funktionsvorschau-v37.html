@@ -1235,7 +1235,26 @@ h1,h2,h3,.home-header h1,.hero h1,.module-title,.module-open h3,.logo,.completio
 .calendar-toolbar-v35 #calendar-sync-month{margin:0;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.calendar-toolbar-v35 .calendar-hidden-tools{margin:0;display:block}
 @media(max-width:600px){.calendar-toolbar-v35{padding:10px}.calendar-month-nav h2{font-size:23px;margin-right:5px}.calendar-heading h1{font-size:35px}.calendar-toolbar-v35 .calendar-filter button{padding-inline:8px}.calendar-source-tools .calendar-sync-mini{white-space:normal}}
 
-.chatgpt-connection{align-items:center}.chatgpt-copy{flex:1;min-width:220px}.chatgpt-badge{display:inline-block;background:#dce7d1;color:#2f4a2a;border-radius:999px;padding:1px 9px;font-weight:600}.chatgpt-button{background:#000;color:#fff;border-color:#000}.chatgpt-model{margin-top:8px;max-width:320px}.chatgpt-connection a{color:inherit;text-decoration:underline;text-underline-offset:2px}</style>
+.chatgpt-connection{align-items:center}.chatgpt-copy{flex:1;min-width:220px}.chatgpt-badge{display:inline-block;background:#dce7d1;color:#2f4a2a;border-radius:999px;padding:1px 9px;font-weight:600}.chatgpt-button{background:#000;color:#fff;border-color:#000}.chatgpt-model{margin-top:8px;max-width:320px}.chatgpt-connection a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Mini-Uhr des Fokus-Timers */
+.focus-float{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 26px #37252a24;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.focus-float[hidden]{display:none}
+.focus-float strong{font-variant-numeric:tabular-nums;font-size:15px;letter-spacing:.02em}
+.focus-float .ff-phase{color:var(--muted)}
+.focus-float.ff-break{background:#dce7d1;border-color:#c8d8bb}
+.focus-float:hover{border-color:var(--text)}
+body.review-focus .focus-float{top:12px;bottom:auto;right:auto;left:50%;transform:translateX(-50%);opacity:.8;padding:6px 13px}
+/* Ruhigere Fokusansicht beim Lernen */
+body.review-focus .session-counts{display:none}
+body.review-focus .review-head{opacity:.38;transition:opacity .2s}
+body.review-focus .review-head:hover,body.review-focus .review-head:focus-within{opacity:1}
+body.review-focus .review-head>.review-deck-path{visibility:hidden}
+body.review-focus .review-frame{background:transparent;border-color:transparent;box-shadow:none;max-width:1040px;width:100%;margin:0 auto}
+body.review-focus .engine-queue-head{opacity:.45}
+body.review-focus .anki-rating{max-width:1040px;width:100%;margin:0 auto;opacity:.92}
+body.review-focus .review-actions{max-width:1040px;width:100%;margin:0 auto}
+.zotero-style{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:4px 0 2px}.zotero-style select{width:auto;min-width:170px;padding:5px 30px 5px 10px;font-size:13px}
+</style>
 <style id="personal-color-styles"></style>
 <style>
 /* V37 — understated disclosures and guided entry. */
@@ -1317,6 +1336,9 @@ h1,h2,h3,.home-header h1,.hero h1,.module-title,.module-open h3,.logo,.completio
 "use strict";
 const $=q=>document.querySelector(q);
 const icons={
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="9" width="6" height="4" fill="currentColor" stroke="none"/><path d="M3 17l5-4 4 3 3-2 6 4"/>',
+ sigma:'<path d="M18 5H6l6 7-6 7h12"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
  mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>',
  volume:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
@@ -1598,7 +1620,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&reviewUi.active&&
 let refreshChoices=()=>{};
 function captureRenderFocus(){const a=document.activeElement,root=$('#app'),nav=$('#nav');if(!a||!a.dataset||!(root?.contains?.(a)||nav?.contains?.(a)))return null;const control=a.classList?.contains?.('dbd-select-trigger')?a.parentNode?.querySelector('select')||a:a;const keys=['action','change','id','view','arg','course','plan','topic','step','record','mode','offset'];const attrs=Object.fromEntries(keys.filter(k=>control.dataset[k]!==undefined).map(k=>[k,control.dataset[k]]));if(!control.id&&!Object.keys(attrs).length)return null;return {id:control.id||'',tag:control.tagName,attrs,start:typeof a.selectionStart==='number'?a.selectionStart:null,end:typeof a.selectionEnd==='number'?a.selectionEnd:null}}
 function restoreRenderFocus(f){if(!f||modal.open)return;const found=Array.from(document.querySelectorAll('#app button,#app input,#app textarea,#app select,#nav button')).find(el=>el.tagName===f.tag&&(f.id?el.id===f.id:Object.keys(f.attrs).every(k=>el.dataset[k]===f.attrs[k])));if(!found)return;const a=found.classList?.contains?.('dbd-select-native')?found.parentNode?.querySelector('.dbd-select-trigger'):found;if(!a||a.disabled)return;a.focus?.({preventScroll:true});if(f.start!==null&&a.setSelectionRange)try{a.setSelectionRange(f.start,f.end)}catch{}}
-function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 37.2 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+navs.find(n=>n[0]===state.view)[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
+function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 37.3 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+navs.find(n=>n[0]===state.view)[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
 const paletteInfo=[
  ['editorial','Editorial',['#f4f3ef','#ded6f5','#f2df82','#d4e5f3']],
  ['mist','Cloud',['#edf1f4','#d3d9ee','#f3e5b3','#c9e0ed']],
@@ -1726,6 +1748,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'engine-rate':engineRate(Number(id));break;
   case 'engine-choice':engineChoice(Number(id));break;
   case 'engine-pause':enginePause();break;
+  case 'engine-undo':engineUndo();break;
   case 'engine-create-deck':engineCreateDeck(arg||'');break;
   case 'engine-rename-deck':engineRenameDeck(id);break;
   case 'engine-delete-deck':engineDeleteDeck(id);break;
@@ -1746,6 +1769,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'engine-import':engineImport();break;
   case 'engine-export':engineExport();break;
   case 'engine-add':engineAdd(id);break;
+  case 'engine-add-io':edOpen('','',false,'io');break;
   case 'engine-settings':engineSettings(id);break;
   case 'engine-history':engineHistory(id);break;
   case 'engine-cards':engineCards(id);break;
@@ -2039,7 +2063,7 @@ function zoteroStatus(){
 function zoteroPanelBody(){
  const z=zoteroSaved(),active=!!z?.active,savedAt=z?.syncedAt?new Date(z.syncedAt).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'',count=zoteroCount();
  const actions='<div class="zotero-actions">'+btn(z?(active?'Sammlung wechseln':'Sammlung verbinden'):'Zotero verbinden','zotero-choose','','primary','folder')+(active?btn('Aktualisieren','zotero-refresh','','light','repeat')+btn('Verbindung trennen','zotero-disconnect','','plain'):'')+'</div>';
- return '<div class="zotero-top"><div><h2>Literaturverzeichnis</h2><p class="subtle">APA 7 · '+(z?e(z.name)+' · '+count+' '+(count===1?'Quelle':'Quellen'):'Zotero-Sammlung')+'</p></div>'+actions+'</div><div class="zotero-state"><span class="zotero-state-dot '+(zoteroUi.checked&&!zoteroUi.error&&active?'connected':'')+'"></span><span role="status">'+e(zoteroStatus())+(savedAt?' · Stand: '+e(savedAt):'')+'</span></div>'+(zoteroUi.error?'<p class="zotero-error" role="alert">'+e(zoteroUi.error)+'</p>':'')+(!z?'<div class="zotero-empty"><span class="zotero-folder">'+ico('folder',24)+'</span><h3>Deine Zotero-Sammlung verbinden</h3><p>Lege in Zotero eine Sammlung für deine wissenschaftliche Arbeit an und speichere dort deine Literatur. Öffne Zotero und erlaube unter Einstellungen → Erweitert den Zugriff durch andere Apps auf diesem Computer.</p><p class="subtle">Day by Day übernimmt die ausgewählte Sammlung direkt im APA-7-Stil. Keine Anmeldung oder zusätzlicher API-Schlüssel nötig.</p></div>':count?'<div class="zotero-export">'+btn('Literaturverzeichnis kopieren','zotero-copy','','light','note')+btn('HTML exportieren','zotero-export','','plain')+'</div><div class="apa-bibliography" id="zotero-entries">'+zoteroEntriesHTML(z.entries)+'</div><p class="subtle">APA-7-Formatierung: Zotero. Bitte prüfe die Metadaten deiner Quellen in Zotero.</p>':'<p class="empty">In dieser Sammlung befinden sich noch keine bibliografischen Quellen. Füge Papers in Zotero hinzu.</p>');
+ return '<div class="zotero-top"><div><h2>Literaturverzeichnis</h2>'+zoteroStyleSelect()+'<p class="subtle">'+e(zoteroStyleLabel(zoteroStyle()))+' · '+(z?e(z.name)+' · '+count+' '+(count===1?'Quelle':'Quellen'):'Zotero-Sammlung')+'</p></div>'+actions+'</div><div class="zotero-state"><span class="zotero-state-dot '+(zoteroUi.checked&&!zoteroUi.error&&active?'connected':'')+'"></span><span role="status">'+e(zoteroStatus())+(savedAt?' · Stand: '+e(savedAt):'')+'</span></div>'+(zoteroUi.error?'<p class="zotero-error" role="alert">'+e(zoteroUi.error)+'</p>':'')+(!z?'<div class="zotero-empty"><span class="zotero-folder">'+ico('folder',24)+'</span><h3>Deine Zotero-Sammlung verbinden</h3><p>Lege in Zotero eine Sammlung für deine wissenschaftliche Arbeit an und speichere dort deine Literatur. Öffne Zotero und erlaube unter Einstellungen → Erweitert den Zugriff durch andere Apps auf diesem Computer.</p><p class="subtle">Day by Day übernimmt die ausgewählte Sammlung direkt im gewählten Zitierstil. Keine Anmeldung oder zusätzlicher API-Schlüssel nötig.</p></div>':count?'<div class="zotero-export">'+btn('Literaturverzeichnis kopieren','zotero-copy','','light','note')+btn('HTML exportieren','zotero-export','','plain')+'</div><div class="apa-bibliography" id="zotero-entries">'+zoteroEntriesHTML(z.entries)+'</div><p class="subtle">Formatierung im Stil '+e(zoteroStyleLabel(zoteroStyle()))+': Zotero. Bitte prüfe die Metadaten deiner Quellen in Zotero.</p>':'<p class="empty">In dieser Sammlung befinden sich noch keine bibliografischen Quellen. Füge Papers in Zotero hinzu.</p>');
 }
 function manualLiteraturePanel(){
  const items=state.thesis.literature||[];
@@ -2047,13 +2071,25 @@ function manualLiteraturePanel(){
 }
 function literaturePanel(){return '<section class="panel zotero-panel"><div id="zotero-panel">'+zoteroPanelBody()+'</div>'+manualLiteraturePanel()+'</section>'}
 function zoteroRenderRegion(){if(!zoteroVisible())return;const el=$('#zotero-panel');if(el)el.innerHTML=zoteroPanelBody()}
-function validateZoteroResult(data,key){
- if(!data||data.collection!==key||typeof data.name!=='string'||data.style!=='apa'||data.locale!=='de-DE'||!Array.isArray(data.entries)||!data.entries.every(row=>Array.isArray(row)&&row.length&&row.every(run=>run&&typeof run.text==='string')))throw new Error('Zotero lieferte eine ungültige Literaturangabe. Der bisherige Stand bleibt erhalten.');
- return {collection:key,name:data.name,entries:data.entries.map(row=>row.map(run=>({text:run.text,italic:run.italic===true,bold:run.bold===true,vertical:['sup','sub'].includes(run.vertical)?run.vertical:''}))),active:true,style:'apa',locale:'de-DE'};
+const zoteroStyles=[['apa','APA 7'],['deutsche-gesellschaft-fur-psychologie','DGPs (Psychologie)'],['harvard-cite-them-right','Harvard'],['chicago-author-date','Chicago (Autor-Jahr)'],['modern-language-association','MLA'],['din-1505-2','DIN 1505-2'],['ieee','IEEE'],['vancouver','Vancouver']];
+function zoteroStyle(){const z=zoteroSaved();return (z&&z.style)||zoteroUi.style||'apa'}
+function zoteroStyleLabel(id){return (zoteroStyles.find(x=>x[0]===id)||[id,id])[1]}
+function zoteroStyleSelect(){const cur=zoteroStyle(),known=zoteroStyles.some(x=>x[0]===cur);return '<label class="zotero-style">Zitierstil <select class="field" data-change="zotero-style" '+(zoteroUi.busy?'disabled':'')+'>'+zoteroStyles.map(([id,l])=>'<option value="'+e(id)+'" '+(id===cur?'selected':'')+'>'+e(l)+'</option>').join('')+(known?'':'<option value="'+e(cur)+'" selected>'+e(cur)+'</option>')+'<option value="__custom">Anderer Zotero-Stil …</option></select></label>'}
+function zoteroSetStyle(id){
+ const z=zoteroSaved();zoteroUi.style=id;
+ if(z){z.style=id;plannerPersist();if(z.active){zoteroUi.lastCheck=0;void zoteroRefresh(true);return}}
+ zoteroRenderRegion()
+}
+function zoteroCustomStyle(){
+ showModal('Anderen Zitierstil verwenden','<p class="inline-explain">Gib die Stil-ID aus dem Zotero-Stilverzeichnis ein (z. B. <code>springer-basic-author-date</code>). Der Stil muss in Zotero installiert sein: Einstellungen → Zitieren → „+“ bzw. „Weitere Stile …“.</p>'+field('Stil-ID','styleid',zoteroStyleLabel(zoteroStyle())===zoteroStyle()?zoteroStyle():''),v=>{const id=String(v.styleid||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9-]{1,90}$/.test(id)){toast('Bitte eine gültige Stil-ID eingeben (Kleinbuchstaben, Ziffern, Bindestriche).');return false}zoteroSetStyle(id);return true})
+}
+function validateZoteroResult(data,key,style='apa'){
+ if(!data||data.collection!==key||typeof data.name!=='string'||data.style!==style||data.locale!=='de-DE'||!Array.isArray(data.entries)||!data.entries.every(row=>Array.isArray(row)&&row.length&&row.every(run=>run&&typeof run.text==='string')))throw new Error('Zotero lieferte eine ungültige Literaturangabe. Der bisherige Stand bleibt erhalten.');
+ return {collection:key,name:data.name,entries:data.entries.map(row=>row.map(run=>({text:run.text,italic:run.italic===true,bold:run.bold===true,vertical:['sup','sub'].includes(run.vertical)?run.vertical:''}))),active:true,style,locale:'de-DE'};
 }
 async function zoteroSyncSelected(key){
- const target=getWork(state.currentWorkId);if(!target)throw new Error('Öffne zuerst eine Arbeit.');const result=validateZoteroResult(await engineCall('zotero-bibliography',{collection:key}),key),old=target.zotero;if(!getWork(target.id))return false;
- const unchanged=old?.active&&old.collection===result.collection&&old.name===result.name&&JSON.stringify(old.entries)===JSON.stringify(result.entries);
+ const style=zoteroStyle(),target=getWork(state.currentWorkId);if(!target)throw new Error('Öffne zuerst eine Arbeit.');const result=validateZoteroResult(await engineCall('zotero-bibliography',{collection:key,style}),key,style),old=target.zotero;if(!getWork(target.id))return false;
+ const unchanged=old?.active&&old.collection===result.collection&&old.name===result.name&&(old.style||'apa')===result.style&&JSON.stringify(old.entries)===JSON.stringify(result.entries);
  if(!unchanged){target.zotero={...result,syncedAt:Date.now()};plannerPersist()}
  zoteroUi.checked=true;zoteroUi.error='';zoteroUi.lastCheck=Date.now();return !unchanged;
 }
@@ -2109,7 +2145,7 @@ async function zoteroCopy(){
 }
 function zoteroExport(){
  const entries=zoteroSaved()?.entries;if(!entries?.length)return;
- const file=new Blob([zoteroDocument(entries)],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Literaturverzeichnis-APA7.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)
+ const file=new Blob([zoteroDocument(entries)],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Literaturverzeichnis-'+zoteroStyleLabel(zoteroStyle()).replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'')+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)
 }
 
 function editLiterature(id){let l=state.thesis.literature.find(x=>x.id===id),exists=!!l;if(!l)l={id:uid(),title:'',authors:'',year:'',url:'',status:'Zu lesen',citation:'',notes:''};showModal(exists?'Quelle bearbeiten':'Literatur hinzufügen',field('Titel','title',l.title)+field('Autor:innen','authors',l.authors,'text',false)+'<div class="form-grid">'+field('Jahr','year',l.year,'text',false)+selectField('Lesestatus','status',l.status,litStatuses.map(x=>[x,x]))+'</div>'+field('Link oder DOI-URL','url',l.url,'text',false)+'<label class="field-label">Literaturangabe (z. B. APA 7)<textarea name="citation" class="field">'+e(l.citation)+'</textarea></label><label class="field-label">Notizen / Kernaussage<textarea name="notes" class="field">'+e(l.notes)+'</textarea></label>',v=>{if(!v.title.trim())return false;if(v.url.trim()){const raw=v.url.trim(),link=safeWebURL(raw)||(/^10\.\d{4,9}\/.+/.test(raw)?safeWebURL('https://doi.org/'+raw):'');if(!link){toast('Bitte eine gültige Webadresse oder DOI eingeben.');return false}v.url=link}Object.assign(l,v);if(!exists)state.thesis.literature.push(l)},exists?()=>state.thesis.literature=state.thesis.literature.filter(x=>x.id!==l.id):null)}
@@ -2560,15 +2596,49 @@ function engineLoad(){return engineWork(async()=>{const data=await engineCall('l
 function engineStart(id){nativeState.browser=null;return engineWork(async()=>{nativeState.session=await engineCall('start',{deck_id:id});nativeState.revealed=false;nativeState.selected=[];nativeState.typed='';nativeState.typedDiff=null;nativeState.message='';window.scrollTo(0,0)})}
 function engineNext(){return engineWork(async()=>{nativeState.session=await engineCall('next');nativeState.revealed=false;nativeState.selected=[];nativeState.typed='';nativeState.typedDiff=null})}
 function engineRate(i){if(!nativeState.revealed||nativeState.session?.status!=='card')return;return engineWork(async()=>{const token=nativeState.session.token;nativeState.session=await engineCall('answer',{token,rating:Number(i)});nativeState.revealed=false;nativeState.selected=[];nativeState.typed='';nativeState.typedDiff=null})}
+function engineUndo(){if(!nativeState.session||nativeState.busy||modal.open)return;return engineWork(async()=>{nativeState.session=await engineCall('undo-answer');nativeState.revealed=false;nativeState.selected=[];nativeState.typed='';nativeState.typedDiff=null;nativeState.message=nativeState.session?.undone?'Letzte Bewertung zurückgenommen – die Karte kannst du jetzt erneut bewerten oder bearbeiten.':'';window.scrollTo(0,0)})}
+document.addEventListener('keydown',ev=>{if(!(ev.metaKey||ev.ctrlKey)||ev.shiftKey||ev.altKey||String(ev.key).toLowerCase()!=='z')return;if(!engineToken||state.view!=='study'||!nativeState.session||modal.open||ev.target.closest?.('input,textarea,select,[contenteditable]'))return;ev.preventDefault();engineUndo()},true);
 function enginePause(){return engineWork(async()=>{engineAcceptList(await engineCall('pause'));nativeState.session=null;nativeState.revealed=false;nativeState.selected=[];nativeState.typed='';nativeState.typedDiff=null})}
 function engineRevealOld(){if(nativeState.busy||nativeState.revealed||nativeState.session?.status!=='card')return;const el=$('#native-typed');if(el)nativeState.typed=el.value;nativeState.revealed=true;render()}
 function engineChoice(index){if(nativeState.revealed||nativeState.busy)return;const s=new Set(nativeState.selected);if(s.has(index))s.delete(index);else{if(nativeState.session?.card&&engineCardKind(nativeState.session.card).single)s.clear();s.add(index)}nativeState.selected=[...s];render()}
 function engineBanner(){return engineToken?'<section class="panel engine-notice"><div class="panel-head"><div><h2>Deine Anki-Sammlung</h2><p class="subtle">Originale Engine · lokal gespeicherte Karten und Lernverlauf</p></div>'+btn('Anki öffnen','engine-show','','primary','arrow')+'</div></section>':'<section class="panel engine-notice"><div class="panel-head"><div><h2>Karteikarten</h2><p class="subtle">HTML-Vorschau · originalen Anki-Lernstand in der separaten lokalen Engine-Version verwenden.</p></div>'+btn('Neuen Karteneditor ausprobieren','engine-add','','primary','plus')+'</div></section>'}
 function engineCounters(n){return '<div class="session-counts"><div class="session-count"><span class="subtle">Neue Karten</span><strong class="new-number">'+Number(n.new||0)+'</strong></div><div class="session-count"><span class="subtle">Lernschritte</span><strong class="learn-number">'+Number(n.learning||0)+'</strong></div><div class="session-count"><span class="subtle">Wiederholung</span><strong class="review-number">'+Number(n.review||0)+'</strong></div></div>'}
 function engineStatus(){return (nativeState.busy?'<p class="subtle engine-status" role="status">Anki verarbeitet …</p>':'')+(nativeState.error?'<p class="import-report" role="alert">'+e(nativeState.error)+'</p>':'')+(nativeState.message?'<p class="import-report" role="status">'+e(nativeState.message)+'</p>':'')}
+// --- Formeln (MathJax, lokal mitgeliefert) ---
+// Anki-Formeln \(…\) und \[…\] werden im Hauptfenster in SVG-Bilder umgewandelt; die Karte selbst bleibt skriptfrei.
+const mathCache=new Map();let mathLoading=null,mathFailed=false;
+function mathPresent(h){return /\\\(|\\\[/.test(String(h||''))}
+function mathReady(){return !!window.MathJax?.tex2svg}
+function mathLoad(){
+ if(mathReady()||mathFailed)return Promise.resolve();if(mathLoading)return mathLoading;
+ window.MathJax={tex:{packages:{'[+]':['ams','boldsymbol','newcommand','mhchem','cancel','color']}},svg:{fontCache:'none'},startup:{typeset:false}};
+ mathLoading=new Promise(res=>{const sc=document.createElement('script');sc.src='/vendor/mathjax.js';sc.async=true;sc.onload=()=>Promise.resolve(window.MathJax?.startup?.promise).then(res,res);sc.onerror=()=>{mathFailed=true;res()};document.head.appendChild(sc)});
+ return mathLoading
+}
+function mathTex(raw){const t=document.createElement('textarea');t.innerHTML=String(raw).replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,'');return t.value.trim()}
+function mathImg(tex,display){
+ const key=(display?'D':'I')+tex;if(mathCache.has(key))return mathCache.get(key);
+ let out;
+ try{
+  const svg=window.MathJax.tex2svg(tex,{display}).querySelector('svg');if(!svg||svg.querySelector('[data-mjx-error]'))throw Error('tex');
+  const w=svg.getAttribute('width')||'',h=svg.getAttribute('height')||'',va=(svg.getAttribute('style')||'').match(/vertical-align:\s*([-\d.]+ex)/)?.[1]||'0';
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const xml=new XMLSerializer().serializeToString(svg).replace(/currentColor/g,'#242126');
+  const src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(xml)));
+  const img='<img class="mjx" alt="'+e(tex)+'" src="'+src+'" style="width:'+e(w)+';height:'+e(h)+';vertical-align:'+e(va)+';max-width:none">';
+  out=display?'<div class="mjx-block" style="text-align:center;margin:.6em 0;overflow-x:auto">'+img+'</div>':img;
+ }catch(_){out='<code title="Formel konnte nicht dargestellt werden">'+e(tex)+'</code>'}
+ if(mathCache.size>800)mathCache.clear();mathCache.set(key,out);return out
+}
+function mathRender(html){
+ if(!mathPresent(html))return html;
+ if(!mathReady()){if(!mathFailed)mathLoad().then(()=>{if(mathReady())render()});return html}
+ return String(html).replace(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g,(m,block,inline)=>{const tex=mathTex(block??inline);return tex?mathImg(tex,block!==undefined):m})
+}
 function engineFrame(content){
+ content=mathRender(content);
  const origin=location.origin;
- const body='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src '+origin+'; media-src '+origin+'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri '+origin+'"><base href="'+origin+'/"><style>html,body{margin:0;padding:16px;box-sizing:border-box;font:18px -apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.55;color:#242126;background:transparent;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}audio{max-width:100%}table{max-width:100%}pre{white-space:pre-wrap}</style></head><body class="card">'+content+'<style>body.card :is(ul,ol,li),body.card li :is(div,p,span,b,strong,i,em,u,s,small,big,blockquote,code,pre,font,center,mark,abbr,ins,del,h1,h2,h3,h4,h5,h6){text-align:left!important}body.card :is(ul,ol){list-style-position:outside!important}body.card li{overflow-wrap:anywhere}</style></body></html>';
+ const body='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src '+origin+' data:; media-src '+origin+'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri '+origin+'"><base href="'+origin+'/"><style>html,body{margin:0;padding:16px;box-sizing:border-box;font:18px -apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.55;color:#242126;background:transparent;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}audio{max-width:100%}table{max-width:100%}pre{white-space:pre-wrap}</style></head><body class="card">'+content+'<style>body.card :is(ul,ol,li),body.card li :is(div,p,span,b,strong,i,em,u,s,small,big,blockquote,code,pre,font,center,mark,abbr,ins,del,h1,h2,h3,h4,h5,h6){text-align:left!important}body.card :is(ul,ol){list-style-position:outside!important}body.card li{overflow-wrap:anywhere}</style></body></html>';
  return '<iframe sandbox="" class="engine-frame" title="Anki-Karteninhalt" referrerpolicy="no-referrer" srcdoc="'+e(body)+'"></iframe>'
 }
 function engineCardKindOld(c){
@@ -2596,7 +2666,7 @@ function engineReviewViewOld(){
  }
  const c=r.card,special=engineCardKind(c),rev=nativeState.revealed,kindLabel={new:'Neue Karte',learning:'Lernschritt',review:'Wiederholung'}[r.kind]||'Karte';
  const body=special.kind==='mc'?engineMC(c,special):special.kind==='io'?'<h2 class="card-question">Was befindet sich hinter der markierten Fläche?</h2>'+engineIO(c,special,rev):engineFrame(rev?c.answer:c.question)+(special.kind==='typed'?(rev?'<p class="mc-feedback '+(nativeState.typed.trim().toLowerCase()===special.answer.trim().toLowerCase()?'good':'')+'">Deine Antwort: '+e(nativeState.typed||'–')+' · Lösung: '+e(special.answer)+'</p>':'<label class="field-label engine-typed">Deine Antwort<input class="field" id="native-typed" autocomplete="off"></label>'):'');
- return '<div class="review"><div class="review-head">'+btn('Pausieren','engine-pause','','light','left')+'<span class="subtle">'+e(r.deck)+' · '+r.answers+' Antworten</span>'+btn('Karte bearbeiten','engine-review-edit','data-id="'+e(c.id)+'"','light','edit')+btn('Verlauf','engine-history','data-id="'+e(c.id)+'"','light')+'</div>'+engineStatus()+engineCounters(n)+'<div class="review-frame '+(rev?'revealed engine-answer':'')+'"><div class="engine-queue-head"><span class="eyebrow">'+e(kindLabel)+' · '+e(c.type)+'</span><span class="subtle">Anki · FSRS</span></div>'+body+'</div>'+(rev?'<div class="anki-rating">'+grades.map((g,i)=>'<button type="button" class="rating-button '+['rose','yellow','blue','green'][i]+'" data-action="engine-rate" data-id="'+(i+1)+'" '+(nativeState.busy?'disabled':'')+'><strong>'+gradeNames[i]+'</strong><span>'+e(c.intervals[i]||'')+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+'</div>':'<div class="review-actions"><button type="button" class="btn primary" data-action="engine-reveal" '+(nativeState.busy?'disabled':'')+'>Antwort aufdecken '+(special.kind==='typed'?'':'<kbd class="keyhint">Leertaste</kbd>')+'</button></div>')+'</div>'
+ return '<div class="review"><div class="review-head">'+btn('Pausieren','engine-pause','','light','left')+(r.answers>0?btn('Vorherige Karte','engine-undo','title="Letzte Bewertung zurücknehmen und Karte erneut zeigen (⌘Z)"','light','repeat'):'')+'<span class="subtle review-deck-path">'+e(String(r.deck).split('::').join(' / '))+' · '+r.answers+' Antworten</span>'+btn('Karte bearbeiten','engine-review-edit','data-id="'+e(c.id)+'"','light','edit')+btn('Verlauf','engine-history','data-id="'+e(c.id)+'"','light')+'</div>'+engineStatus()+engineCounters(n)+'<div class="review-frame '+(rev?'revealed engine-answer':'')+'"><div class="engine-queue-head"><span class="eyebrow">'+e(kindLabel)+' · '+e(c.type)+'</span><span class="subtle">Anki · FSRS</span></div>'+body+'</div>'+(rev?'<div class="anki-rating">'+grades.map((g,i)=>'<button type="button" class="rating-button '+['rose','yellow','blue','green'][i]+'" data-action="engine-rate" data-id="'+(i+1)+'" '+(nativeState.busy?'disabled':'')+'><strong>'+gradeNames[i]+'</strong><span>'+e(c.intervals[i]||'')+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+'</div>':'<div class="review-actions"><button type="button" class="btn primary" data-action="engine-reveal" '+(nativeState.busy?'disabled':'')+'>Antwort aufdecken '+(special.kind==='typed'?'':'<kbd class="keyhint">Leertaste</kbd>')+'</button></div>')+'</div>'
 }
 function engineForm(title,fields,onSave){
  modal.innerHTML='<div class="form-head"><h2>'+e(title)+'</h2>'+iconBtn('close','close-modal','Schließen')+'</div><form>'+fields+'<p class="subtle" role="status" id="engine-form-status"></p><div class="form-actions"><button type="button" class="btn light" data-action="close-modal">Abbrechen</button><button type="submit" class="btn primary">Speichern</button></div></form>';
@@ -2835,7 +2905,7 @@ function engineView(){
  const assigned=moduleScope?nativeState.decks.filter(d=>{const a=state.deckAssignments[d.id];return a?.moduleId===moduleScope&&(!courseScope||a.courseId===courseScope)}).map(d=>deckTreeFind(roots,'native:'+d.name)).filter(Boolean):[];
  const matching=preferred?[scoped,deckTreeFind(roots,'native:'+nativeState.preferredPath),...assigned].filter(Boolean):roots;
  const shown=[...new Map(matching.map(n=>[n.key,n])).values()].filter(n=>!matching.some(q=>q.key!==n.key&&n.path.startsWith(q.path+'::')));
- return head('Deine Lernstapel','Originale Anki-Engine '+e(nativeState.version||'')+' · '+(nativeState.fsrs?'FSRS aktiv':'lokale Sammlung'),'<div class="hero-actions">'+btn('Lernpläne','engine-back','','light','left')+btn('Stapel','engine-create-deck','','light','plus')+btn('Neue Notiz','engine-add','','primary','plus')+btn('Sichern','engine-export','','light')+btn('Anki importieren','engine-import','','primary','upload')+'</div>')+learningSettingsHelp('engine')+engineStatus()+(preferred?'<section class="panel deck-context"><div><strong>'+e(preferred.split('::').join(' / '))+'</strong><p class="subtle">'+(shown.length?'Passende Anki-Stapel':nativeState.preferredDeckId?'Der verknüpfte Stapel wurde nicht gefunden. Prüfe die Zuordnung auf der Modulseite.':'Noch kein passender Stapel gefunden. Verknüpfe einen vorhandenen Stapel auf der Modulseite oder lege einen neuen an.')+'</p></div><div class="hero-actions">'+btn('Alle Stapel','engine-all-decks','','light')+btn('Unterstapel anlegen','engine-create-deck','data-arg="'+e(preferred)+'"','primary','plus')+'</div></section>':'')+(nativeState.loaded?deckTreeMarkup(shown):'<section class="panel"><p class="empty">Die lokale Anki-Sammlung wird geladen.</p>'+btn('Erneut laden','engine-load','','light')+'</section>')
+ return head('Deine Lernstapel','Originale Anki-Engine '+e(nativeState.version||'')+' · '+(nativeState.fsrs?'FSRS aktiv':'lokale Sammlung'),'<div class="hero-actions">'+btn('Lernpläne','engine-back','','light','left')+btn('Stapel','engine-create-deck','','light','plus')+btn('Neue Notiz','engine-add','','primary','plus')+btn('Bildverdeckung','engine-add-io','','light','image')+btn('Sichern','engine-export','','light')+btn('Anki importieren','engine-import','','primary','upload')+'</div>')+learningSettingsHelp('engine')+engineStatus()+(preferred?'<section class="panel deck-context"><div><strong>'+e(preferred.split('::').join(' / '))+'</strong><p class="subtle">'+(shown.length?'Passende Anki-Stapel':nativeState.preferredDeckId?'Der verknüpfte Stapel wurde nicht gefunden. Prüfe die Zuordnung auf der Modulseite.':'Noch kein passender Stapel gefunden. Verknüpfe einen vorhandenen Stapel auf der Modulseite oder lege einen neuen an.')+'</p></div><div class="hero-actions">'+btn('Alle Stapel','engine-all-decks','','light')+btn('Unterstapel anlegen','engine-create-deck','data-arg="'+e(preferred)+'"','primary','plus')+'</div></section>':'')+(nativeState.loaded?deckTreeMarkup(shown):'<section class="panel"><p class="empty">Die lokale Anki-Sammlung wird geladen.</p>'+btn('Erneut laden','engine-load','','light')+'</section>')
 }
 
 function engineReveal(){
@@ -2912,7 +2982,7 @@ function engineReviewView(){
  const typed= special.kind==='typed'?(rev?(nativeState.typedDiff?'<h3>Antwortvergleich von Anki</h3>'+engineFrame('<style>.typeGood{background:#dcecd6}.typeBad{background:#f9d1d3}.typeMissed{background:#f1e4b7}</style>'+nativeState.typedDiff.diff).replace('class="engine-frame"','class="engine-frame compact"'):''):'<label class="field-label engine-typed">Deine Antwort<input class="field" id="native-typed" value="'+e(nativeState.typed)+'" autocomplete="off"></label>'):'';
  const notice=c.scripted&&special.kind==='html'?'<p class="subtle">Importierte interaktive Vorlage: Skripte sind deaktiviert. Manche Bedienelemente können fehlen; bitte Inhalt vor der Bewertung prüfen.</p>':'';
  const body=special.kind==='mc'?engineMC(c,special):['io','legacy-io'].includes(special.kind)?'<h2 class="card-question">Was befindet sich hinter der markierten Fläche?</h2>'+engineIO(c,special,rev):engineFrame(rev?c.answer:c.question)+typed;
- return '<div class="review"><div class="review-head">'+btn('Pausieren','engine-pause','','light','left')+'<span class="subtle">'+e(r.deck)+' · '+r.answers+' Antworten</span>'+btn('Karte bearbeiten','engine-review-edit','data-id="'+e(c.id)+'"','light','edit')+btn('Verlauf','engine-history','data-id="'+e(c.id)+'"','light')+'</div>'+engineStatus()+engineCounters(n)+'<div class="review-frame '+(rev?'revealed engine-answer':'')+'"><div class="engine-queue-head"><span class="eyebrow">'+e(kindLabel)+' · '+e(c.type)+'</span><span class="subtle">Anki · FSRS</span></div>'+notice+body+'</div>'+(rev?'<div class="anki-rating">'+grades.map((g,i)=>'<button type="button" class="rating-button '+['rose','yellow','blue','green'][i]+'" data-action="engine-rate" data-id="'+(i+1)+'" '+(nativeState.busy?'disabled':'')+'><strong>'+gradeNames[i]+'</strong><span>'+e(c.intervals[i]||'')+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+'</div>':'<div class="review-actions"><button type="button" class="btn primary" data-action="engine-reveal" '+(nativeState.busy?'disabled':'')+'>Antwort aufdecken '+(special.kind==='typed'?'':'<kbd class="keyhint">Leertaste</kbd>')+'</button></div>')+'</div>'
+ return '<div class="review"><div class="review-head">'+btn('Pausieren','engine-pause','','light','left')+(r.answers>0?btn('Vorherige Karte','engine-undo','title="Letzte Bewertung zurücknehmen und Karte erneut zeigen (⌘Z)"','light','repeat'):'')+'<span class="subtle review-deck-path">'+e(String(r.deck).split('::').join(' / '))+' · '+r.answers+' Antworten</span>'+btn('Karte bearbeiten','engine-review-edit','data-id="'+e(c.id)+'"','light','edit')+btn('Verlauf','engine-history','data-id="'+e(c.id)+'"','light')+'</div>'+engineStatus()+engineCounters(n)+'<div class="review-frame '+(rev?'revealed engine-answer':'')+'"><div class="engine-queue-head"><span class="eyebrow">'+e(kindLabel)+' · '+e(c.type)+'</span><span class="subtle">Anki · FSRS</span></div>'+notice+body+'</div>'+(rev?'<div class="anki-rating">'+grades.map((g,i)=>'<button type="button" class="rating-button '+['rose','yellow','blue','green'][i]+'" data-action="engine-rate" data-id="'+(i+1)+'" '+(nativeState.busy?'disabled':'')+'><strong>'+gradeNames[i]+'</strong><span>'+e(c.intervals[i]||'')+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+'</div>':'<div class="review-actions"><button type="button" class="btn primary" data-action="engine-reveal" '+(nativeState.busy?'disabled':'')+'>Antwort aufdecken '+(special.kind==='typed'?'':'<kbd class="keyhint">Leertaste</kbd>')+'</button></div>')+'</div>'
 }
 function engineImport(){
  if(nativeState.session){toast('Bitte die Lernsitzung zuerst pausieren.');return}
@@ -3298,6 +3368,7 @@ document.addEventListener('change',ev=>{
  if(a==='exam-doc'){if(examUi.busy){el.checked=examUi.docs.includes(el.dataset.id);return}if(el.checked){if(examUi.docs.length>=5){el.checked=false;toast('Maximal fünf Dokumente pro Runde.');return}if(!examUi.docs.includes(el.dataset.id))examUi.docs.push(el.dataset.id)}else examUi.docs=examUi.docs.filter(i=>i!==el.dataset.id);examUi.consent=false;render()}
  if(a==='exam-count'){examUi.count=Number(el.value);render()}
  if(a==='exam-method'){examUi.method=el.value;render()}
+ if(a==='zotero-style'){if(el.value==='__custom'){el.value=zoteroStyle();zoteroCustomStyle()}else zoteroSetStyle(el.value);return}
  if(a==='exam-plan-model'){examWork(async()=>{examUi.settings=await engineCall('exam-chatgpt-model',{model:el.value})});return}
  if(a==='exam-consent'){if(examUi.busy){el.checked=examUi.consent;return}examUi.consent=el.checked;examUi.error='';render()}
  if(a==='exam-answer-consent')examUi.consentAnswer=el.checked
@@ -3717,11 +3788,23 @@ function focusAdvance(completed=true){
  if(completed)toast(t.phase==='work'?'Die Pause ist vorbei. Bereit für die nächste Runde?':'Gut gemacht! Zeit für eine Pause.');
  focusChanged()
 }
+// Kleine Uhr am Rand, solange der Fokus-Timer läuft und man in einem anderen Bereich arbeitet.
+function focusFloatSync(){
+ const t=state.focusTimer;let el=document.getElementById('focus-float');
+ const show=!!(t&&t.running&&state.view!=='timer'&&!document.querySelector('#immersive-focus[open]'));
+ if(!show){if(el)el.hidden=true;return}
+ if(!el){el=document.createElement('button');el.id='focus-float';el.type='button';el.className='focus-float';
+  el.onclick=()=>{if(nativeState?.session||reviewUi.active){toast('Der Timer läuft weiter. Zum Fokus-Bereich nach dem Pausieren der Lernrunde.');return}document.querySelector('#nav [data-view="timer"]')?.click()};
+  document.body.appendChild(el)}
+ const r=focusRemaining(t),txt=focusClock(r),phase=focusPhase(t);
+ if(el.dataset.v!==phase+txt){el.dataset.v=phase+txt;el.innerHTML=ico('timer',15)+'<span class="ff-phase">'+e(phase)+'</span><strong>'+txt+'</strong>';el.setAttribute('aria-label',phase+': noch '+txt+'. Zum Fokus-Timer')}
+ el.classList.toggle('ff-break',t.phase!=='work');el.hidden=false
+}
 function focusTick(){
  const t=state.focusTimer;if(!t)return;
  if(t.running&&focusRemaining(t)<=0){focusAdvance(true);return}
  const clock=$('#focus-clock'),indicator=$('#focus-indicator'),r=focusRemaining(t);
- if(clock)clock.textContent=focusClock(r);if(indicator)indicator.textContent=t.running?focusClock(r):'';focusImmersiveSync();
+ if(clock)clock.textContent=focusClock(r);if(indicator)indicator.textContent=t.running?focusClock(r):'';focusImmersiveSync();focusFloatSync();
  const ring=$('#focus-ring');if(ring)ring.style.setProperty('--focus-pct',String(Math.max(0,Math.min(100,r/(t[t.phase]*60000)*100)))+'%');
 }
 function focusConfig(){
@@ -3999,6 +4082,12 @@ function edCapture(){if(!ed)return;const sel=window.getSelection?.(),active=docu
 function edTarget(){return modal.querySelector('[data-ed-field="'+ed.active+'"]')||modal.querySelector('[data-ed-field]')}
 function edRestore(el){if(!el)return false;el.focus();if(el.isContentEditable){const s=window.getSelection();if(ed.range&&el.contains(ed.range.commonAncestorContainer)){s.removeAllRanges();s.addRange(ed.range)}else{const r=document.createRange();r.selectNodeContents(el);r.collapse(false);s.removeAllRanges();s.addRange(r)}}return true}
 function edCmd(cmd,arg=null){const el=edTarget();if(!el||!el.isContentEditable){edStatus('Bitte zuerst ein formatiertes Textfeld auswählen.',true);return}edRestore(el);document.execCommand(cmd,false,arg);edSync(el);edCapture()}
+function edMath(block){
+ const el=edTarget();if(!el){edStatus('Bitte zuerst in ein Textfeld klicken.',true);return}
+ edRestore(el);const sel=el.tagName==='TEXTAREA'?el.value.slice(el.selectionStart,el.selectionEnd):String(window.getSelection?.()||'');
+ const open=block?'\\[':'\\(',close=block?'\\]':'\\)',tex=sel.trim()||'x^2';
+ edInsert(e(open+tex+close));edStatus('Formel eingefügt – LaTeX-Schreibweise, z. B. \\mu, \\Sigma, \\frac{a}{b}. Die Vorschau zeigt sie gerendert.')
+}
 function edInsert(markup,plain){const el=edTarget();if(!el)return;if(el.dataset.edPlain==='true'){edStatus('Bitte für Medien eines der formatierten Textfelder verwenden.',true);return}edRestore(el);if(el.tagName==='TEXTAREA'){el.setRangeText(markup,el.selectionStart,el.selectionEnd,'end');edSync(el)}else{document.execCommand('insertHTML',false,markup);edSync(el);edCapture()}}
 function edCloze(same=false){
  const el=edTarget();if(!el){edStatus('Bitte Text markieren.',true);return}
@@ -4015,7 +4104,7 @@ function edRender(){
  modal.classList.add('anki-studio');modal.classList.toggle('io-studio',io);ed.ioObserver?.disconnect();
  modal.innerHTML='<section class="ed-studio"><header class="ed-header"><div><h2>'+ (ed.card?'Notiz bearbeiten':'Neue Notiz')+'</h2><p class="subtle">'+(ed.demo?'Interaktive HTML-Vorschau · keine Datenbankspeicherung':ed.card?e(ed.siblings)+' zugehörige Karte(n) · Lernstand bleibt bei bestehenden Karten erhalten':'Originale Anki-Notiz · Karten werden aus deiner Vorlage erzeugt')+'</p></div><button type="button" class="ed-close" id="ed-close" aria-label="Schließen">×</button></header>'+
  '<div class="ed-selects"><label>Notiztyp<select id="ed-type" '+(ed.card?'disabled':'')+'>'+edSelect(ed.catalog.types,ed.type,edLabel)+'</select></label><label>Stapel<select id="ed-deck" '+(ed.card?'disabled':'')+'>'+edSelect(ed.catalog.decks,ed.deck,d=>d.name.split('::').join(' / '))+'</select></label></div>'+
- (io?edIOPanel():t.special==='io'?'<p class="io-error" style="padding:0 25px">Diese importierte Bildvorlage enthält zusätzliche Anki-Maskeneigenschaften. Die Originaldaten bleiben unverändert; hier können die Textfelder bearbeitet werden.</p>':'')+ '<div class="ed-grid"><div class="ed-writing"><div class="ed-toolbar" role="toolbar" aria-label="Textformatierung">'+edTool('Fett','bold','<b>B</b>')+edTool('Kursiv','italic','<i>I</i>')+edTool('Unterstrichen','underline','<u>U</u>')+edTool('Durchstreichen','strikeThrough','<s>S</s>')+edTool('Tiefgestellt','subscript','x<sub>2</sub>')+edTool('Hochgestellt','superscript','x<sup>2</sup>')+'<select id="ed-size" class="ed-font-size" aria-label="Schriftgröße"><option value="">Größe</option><option value="2">Klein</option><option value="3">Normal</option><option value="5">Groß</option><option value="7">Sehr groß</option></select><span class="ed-sep"></span>'+edTool('Aufzählung','insertUnorderedList','☷')+edTool('Nummerierung','insertOrderedList','1.≡')+edTool('Einrücken','indent','→')+edTool('Ausrücken','outdent','←')+edTool('Linksbündig','justifyLeft','≔')+edTool('Zentriert','justifyCenter','≡')+edTool('Rechtsbündig','justifyRight','≕')+'<span class="ed-sep"></span><label class="ed-color" title="Textfarbe">A<input type="color" id="ed-color" aria-label="Textfarbe" value="#9b3938"></label><label class="ed-color ed-highlight" title="Hintergrundfarbe">A<input type="color" id="ed-highlight" aria-label="Hintergrundfarbe" value="#f4e3a8"></label>'+edTool('Formatierung entfernen','removeFormat','Tx')+edTool('Rückgängig','undo','↶')+edTool('Wiederholen','redo','↷')+'<span class="ed-sep"></span><button type="button" class="ed-tool" id="ed-attach" title="Medien einfügen" aria-label="Medien einfügen">'+ico('upload',16)+'</button><input id="ed-file" type="file" hidden multiple accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif,audio/*,video/*">'+(t.special==='cloze'?'<button type="button" class="ed-tool ed-cloze" id="ed-cloze" title="Neue Lücke">[···] +</button><button type="button" class="ed-tool ed-cloze" id="ed-same" title="Gleiche Lückennummer">[···] =</button>':'')+'</div>'+
+ (io?edIOPanel():t.special==='io'?'<p class="io-error" style="padding:0 25px">Diese importierte Bildvorlage enthält zusätzliche Anki-Maskeneigenschaften. Die Originaldaten bleiben unverändert; hier können die Textfelder bearbeitet werden.</p>':'')+ '<div class="ed-grid"><div class="ed-writing"><div class="ed-toolbar" role="toolbar" aria-label="Textformatierung">'+edTool('Fett','bold','<b>B</b>')+edTool('Kursiv','italic','<i>I</i>')+edTool('Unterstrichen','underline','<u>U</u>')+edTool('Durchstreichen','strikeThrough','<s>S</s>')+edTool('Tiefgestellt','subscript','x<sub>2</sub>')+edTool('Hochgestellt','superscript','x<sup>2</sup>')+'<select id="ed-size" class="ed-font-size" aria-label="Schriftgröße"><option value="">Größe</option><option value="2">Klein</option><option value="3">Normal</option><option value="5">Groß</option><option value="7">Sehr groß</option></select><span class="ed-sep"></span>'+edTool('Aufzählung','insertUnorderedList','☷')+edTool('Nummerierung','insertOrderedList','1.≡')+edTool('Einrücken','indent','→')+edTool('Ausrücken','outdent','←')+edTool('Linksbündig','justifyLeft','≔')+edTool('Zentriert','justifyCenter','≡')+edTool('Rechtsbündig','justifyRight','≕')+'<span class="ed-sep"></span><label class="ed-color" title="Textfarbe">A<input type="color" id="ed-color" aria-label="Textfarbe" value="#9b3938"></label><label class="ed-color ed-highlight" title="Hintergrundfarbe">A<input type="color" id="ed-highlight" aria-label="Hintergrundfarbe" value="#f4e3a8"></label>'+edTool('Formel im Text \\(…\\)','math-inline','∑')+edTool('Formel als eigene Zeile \\[…\\]','math-block','∑⏎')+edTool('Formatierung entfernen','removeFormat','Tx')+edTool('Rückgängig','undo','↶')+edTool('Wiederholen','redo','↷')+'<span class="ed-sep"></span><button type="button" class="ed-tool" id="ed-attach" title="Medien einfügen" aria-label="Medien einfügen">'+ico('upload',16)+'</button><input id="ed-file" type="file" hidden multiple accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif,audio/*,video/*">'+(t.special==='cloze'?'<button type="button" class="ed-tool ed-cloze" id="ed-cloze" title="Neue Lücke">[···] +</button><button type="button" class="ed-tool ed-cloze" id="ed-same" title="Gleiche Lückennummer">[···] =</button>':'')+'</div>'+
 
  t.fields.map((f,i)=>{if((io||ed.reviewToken)&&['Occlusion','Image'].includes(f.name))return '';const plain=t.special==='mc'&&['Options','Correct'].includes(f.name)&&!ed.sources.has(f.name),raw=ed.sources.has(f.name)||(!io&&t.special==='io'&&['Occlusion','Image'].includes(f.name)),hint=f.name==='Add Reverse'?'Ein beliebiges Zeichen erzeugt die zweite Karte.':f.name==='Options'&&t.special==='mc'?'Eine Antwort pro Zeile.':f.name==='Correct'&&t.special==='mc'?'Beispiel: 1, 3':f.name==='Text'&&t.special==='cloze'?'Text markieren, dann [···] + wählen.':'';
  return '<div class="ed-field"><div class="ed-field-head"><label for="ed-f'+i+'">'+e(edFieldNames[f.name]||f.name)+'</label><div><button type="button" class="ed-small '+(ed.pins.has(f.name)?'on':'')+'" data-ed-pin="'+i+'" title="Feld nach Hinzufügen beibehalten" aria-pressed="'+ed.pins.has(f.name)+'">'+(ed.pins.has(f.name)?'Fixiert':'Fixieren')+'</button><button type="button" class="ed-small '+(raw?'on':'')+'" data-ed-source="'+i+'" title="HTML-Quelltext">&lt;/&gt;</button></div></div>'+(plain?'<textarea class="ed-rich ed-plain" id="ed-f'+i+'" data-ed-field="'+i+'" data-ed-plain="true">'+e(edRaw(f.name).split(/<br\s*\/?\s*>|\n/i).map(x=>cardParts(x).text).join('\n'))+'</textarea>':raw?'<textarea class="ed-source" id="ed-f'+i+'" data-ed-field="'+i+'" spellcheck="false">'+e(edRaw(f.name))+'</textarea>':'<div role="textbox" aria-multiline="true" aria-label="'+e(edFieldNames[f.name]||f.name)+'" id="ed-f'+i+'" class="ed-rich" data-ed-field="'+i+'" contenteditable="true" spellcheck="true" '+(f.rtl?'dir="rtl"':'')+'>'+edSafe(edRaw(f.name))+'</div>')+(hint?'<small>'+e(hint)+'</small>':'')+'</div>'}).join('')+
@@ -4027,7 +4116,7 @@ function edRender(){
  q('#ed-deck').addEventListener('change',ev=>ed.deck=ev.target.value);
  q('#ed-tags').addEventListener('input',ev=>{ed.tags=ev.target.value;ed.dirty=true});
  modal.querySelectorAll('[data-ed-field]').forEach(el=>{el.addEventListener('input',()=>{edSync(el);edCapture()});el.addEventListener('focus',()=>{ed.active=Number(el.dataset.edField);edCapture()});el.addEventListener('mouseup',edCapture);el.addEventListener('keyup',edCapture);el.addEventListener('dragover',ev=>{if(Array.from(ev.dataTransfer?.types||[]).includes('Files'))ev.preventDefault()});el.addEventListener('drop',ev=>{const files=Array.from(ev.dataTransfer?.files||[]);if(files.length){ev.preventDefault();ed.active=Number(el.dataset.edField);ed.range=null;edUpload(files)}});el.addEventListener('paste',async ev=>{if(el.tagName==='TEXTAREA')return;ev.preventDefault();edCapture();const files=Array.from(ev.clipboardData?.files||[]);if(files.length){await edUpload(files);return}const h=ev.clipboardData?.getData('text/html');const text=ev.clipboardData?.getData('text/plain')||'';edInsert(h?edSafe(h):e(text).replace(/\r?\n/g,'<br>'))})});
- modal.querySelectorAll('[data-ed-cmd]').forEach(b=>{b.addEventListener('mousedown',ev=>ev.preventDefault());b.addEventListener('click',()=>edCmd(b.dataset.edCmd))});
+ modal.querySelectorAll('[data-ed-cmd]').forEach(b=>{b.addEventListener('mousedown',ev=>ev.preventDefault());b.addEventListener('click',()=>b.dataset.edCmd.startsWith('math-')?edMath(b.dataset.edCmd==='math-block'):edCmd(b.dataset.edCmd))});
  q('#ed-size').addEventListener('change',ev=>{if(ev.target.value)edCmd('fontSize',ev.target.value);ev.target.value=''});q('#ed-color').addEventListener('change',ev=>edCmd('foreColor',ev.target.value));q('#ed-highlight').addEventListener('change',ev=>edCmd('hiliteColor',ev.target.value));
  q('#ed-attach').addEventListener('mousedown',ev=>ev.preventDefault());q('#ed-attach').onclick=()=>q('#ed-file').click();q('#ed-file').onchange=ev=>edUpload(Array.from(ev.target.files));
  for(const [id,same] of [['#ed-cloze',false],['#ed-same',true]])if(q(id)){q(id).onmousedown=ev=>ev.preventDefault();q(id).onclick=()=>edCloze(same)}
@@ -4037,13 +4126,13 @@ function edRender(){
  q('#ed-preview-button').onclick=edPreview;if(q('#ed-demo-preview'))q('#ed-demo-preview').onclick=edPreview;if(q('#ed-save'))q('#ed-save').onclick=edSave;
  if(io)edIOInit();if(ed.preview)edShowPreview();refreshChoices(modal);
 }
-async function edOpen(deckId='',cardId='',review=false){
+async function edOpen(deckId='',cardId='',review=false,special=''){
  if(review&&(nativeState.busy||nativeState.session?.status!=='card'||String(nativeState.session.card.id)!==String(cardId)))return;
  if(nativeState.session&&!review){toast('Bitte die Lernsitzung zuerst pausieren.');return}
  if(ed?.busy)return;
  try{
   const catalog=engineToken?await engineCall(review?'review-editor-catalog':'editor-catalog'):edDemoCatalog(),note=cardId?await engineCall('editor-read',{card_id:cardId}):null;
-  const type=note?.type_id||(catalog.types.some(t=>t.id===edLast?.type)?edLast.type:catalog.types.find(t=>t.kind===1&&t.special==='standard')?.id||catalog.default_type),t=catalog.types.find(x=>x.id===type);
+  const type=note?.type_id||(special&&catalog.types.find(t=>t.special===special)?.id)||(catalog.types.some(t=>t.id===edLast?.type)?edLast.type:catalog.types.find(t=>t.kind===1&&t.special==='standard')?.id||catalog.default_type),t=catalog.types.find(x=>x.id===type);
   if(!t)throw Error('Notiztyp nicht gefunden.');
   const deck=note?.deck_id||([deckId,edLast?.deck,catalog.default_deck].find(id=>catalog.decks.some(d=>d.id===id))||catalog.decks[0]?.id||'');
   ed={catalog,type,deck,card:cardId,reviewToken:review?nativeState.session.token:'',fields:note?.fields||edFields(t),tags:note?.tags||'',siblings:note?.siblings||0,media:note?.media||{},pins:new Set(t.fields.filter(f=>f.sticky).map(f=>f.name)),sources:new Set(),drafts:{},active:0,range:null,preview:null,demo:!engineToken,dirty:false,busy:false,io:null,blobs:[]};

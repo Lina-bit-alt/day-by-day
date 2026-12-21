@@ -46,7 +46,7 @@ if [[ ! -x "$RUNTIME" ]]; then
     mkdir -p "$APP_HOME/AnkiEngine-runtime"
     "$PY" -m venv "$APP_HOME/AnkiEngine-runtime/venv"
 fi
-if ! "$RUNTIME" -c 'from importlib.metadata import version; import anki; assert version("anki")=="26.11"' 2>/dev/null; then
+if ! "$RUNTIME" -c 'from importlib.metadata import version; import anki, jwt, cryptography; assert version("anki")=="26.11"' 2>/dev/null; then
     echo "Installiere die benötigte Anki-Bibliothek in der vorhandenen Python-Umgebung …"
     "$RUNTIME" -m pip install -r "$SOURCE/engine/requirements.txt"
 fi
@@ -65,9 +65,11 @@ mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources/engine"
 cp "$SOURCE/Info.plist" "$BUNDLE/Contents/Info.plist"
 cp "$SOURCE/DayByDay.icns" "$BUNDLE/Contents/Resources/DayByDay.icns"
 cp "$SOURCE/Day-by-Day-Demo.html" "$BUNDLE/Contents/Resources/Day-by-Day-Demo.html"
-for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py backup_bundle.py backup_manager.py restore_backup.py requirements.txt LICENSE.txt day-by-day-funktionsvorschau-v37.html; do
+for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py chatgpt_plan.py backup_bundle.py backup_manager.py restore_backup.py requirements.txt LICENSE.txt day-by-day-funktionsvorschau-v37.html; do
     cp "$SOURCE/engine/$f" "$BUNDLE/Contents/Resources/engine/$f"
 done
+mkdir -p "$BUNDLE/Contents/Resources/engine/vendor"
+cp "$SOURCE/engine/vendor/mathjax-tex-svg.js" "$SOURCE/engine/vendor/MATHJAX-LICENSE.txt" "$BUNDLE/Contents/Resources/engine/vendor/"
 /usr/bin/plutil -lint "$BUNDLE/Contents/Info.plist"
 echo "Erstelle das native macOS-Fenster …"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"

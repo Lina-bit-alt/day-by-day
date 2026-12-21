@@ -12,6 +12,22 @@ KEY = re.compile(r"^[A-Z0-9]{8}$")
 TYPE = re.compile(r"^[A-Za-z][A-Za-z0-9]*$")
 NONREFERENCES = {"attachment", "note", "annotation"}
 MAX_ITEMS = 1000
+# Zitierstile (IDs aus dem Zotero Style Repository). Eigene Stil-IDs sind ebenfalls erlaubt,
+# wenn der Stil in Zotero installiert ist.
+STYLES = {
+    "apa": "APA 7",
+    "deutsche-gesellschaft-fur-psychologie": "DGPs (Psychologie)",
+    "harvard-cite-them-right": "Harvard",
+    "chicago-author-date": "Chicago (Autor-Jahr)",
+    "modern-language-association": "MLA",
+    "din-1505-2": "DIN 1505-2",
+    "ieee": "IEEE",
+    "vancouver": "Vancouver",
+}
+STYLE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,90}$")
+
+def style_label(style):
+    return STYLES.get(style, style)
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -135,9 +151,12 @@ def parse_bibliography(markup):
     if parser.entry is not None: raise ValueError("Zotero lieferte eine unvollständige Bibliografie.")
     return parser.entries
 
-def bibliography(key, fetch=request_zotero):
+def bibliography(key, style="apa", fetch=request_zotero):
     if not isinstance(key, str) or not KEY.fullmatch(key):
         raise ValueError("Bitte eine gültige Zotero-Sammlung auswählen.")
+    style = style or "apa"
+    if not isinstance(style, str) or not STYLE_ID.fullmatch(style):
+        raise ValueError("Bitte einen gültigen Zitierstil wählen.")
     meta = read_json("/collections/" + key, {"format": "json"}, fetch)
     if not isinstance(meta,dict): raise ValueError("Ungültige Zotero-Sammlung.")
     name = (meta.get("data") or {}).get("name")
@@ -153,16 +172,18 @@ def bibliography(key, fetch=request_zotero):
         if typ not in NONREFERENCES:
             types.add(typ); count += 1
     if not count:
-        return {"collection": key, "name": name, "entries": [], "style": "apa", "locale": "de-DE"}
+        return {"collection": key, "name": name, "entries": [], "style": style, "label": style_label(style), "locale": "de-DE"}
     try:
         # Whole collection in one CSL request: Zotero sorts and disambiguates references together.
-        markup = fetch(path, {"format": "bib", "style": "apa", "locale": "de-DE",
+        markup = fetch(path, {"format": "bib", "style": style, "locale": "de-DE",
                               "linkwrap": "0", "itemType": " || ".join(sorted(types))})
         entries = parse_bibliography(markup)
     except ValueError as exc:
         if count > 150:
-            raise ValueError("Zotero konnte die APA-7-Liste mit mehr als 150 Quellen nicht erzeugen. Bitte eine kleinere Sammlung wählen; die bisherige Liste bleibt erhalten.") from exc
+            raise ValueError("Zotero konnte die Liste im Stil „%s“ mit mehr als 150 Quellen nicht erzeugen. Bitte eine kleinere Sammlung wählen; die bisherige Liste bleibt erhalten." % style_label(style)) from exc
+        if style != "apa" and "HTTP" in str(exc):
+            raise ValueError("Zotero konnte den Zitierstil „%s“ nicht verwenden. Installiere ihn in Zotero unter Einstellungen → Zitieren → „+“ bzw. „Weitere Stile …“ und aktualisiere dann erneut." % style_label(style)) from exc
         raise
     if len(entries) != count:
         raise ValueError(f"Zotero lieferte {len(entries)} von {count} erwarteten Quellen. Die bisherige Liste bleibt erhalten; bitte erneut synchronisieren"+(" oder eine kleinere Sammlung wählen." if count>150 else "."))
-    return {"collection": key, "name": name, "entries": entries, "style": "apa", "locale": "de-DE"}
+    return {"collection": key, "name": name, "entries": entries, "style": style, "label": style_label(style), "locale": "de-DE"}
