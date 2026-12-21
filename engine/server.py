@@ -30,6 +30,42 @@ from voice import MAX_AUDIO
 from zotero_bridge import bibliography as zotero_bibliography, collections as zotero_collections
 
 ROOT=Path(__file__).resolve().parent
+
+# ---- Update-Prüfung (V38): fragt höchstens alle 6 Stunden die neueste GitHub-Veröffentlichung ab.
+UPDATE_REPO="Lina-bit-alt/day-by-day"
+_update_cache={"at":0,"data":None}
+def app_version():
+    import plistlib
+    for plist in (ROOT.parent.parent/"Info.plist",ROOT.parent/"Info.plist"):
+        try:
+            with open(plist,"rb") as f:v=str(plistlib.load(f).get("CFBundleShortVersionString","")).strip()
+            if re.fullmatch(r"\d+(\.\d+){0,3}",v):return v
+        except Exception:pass
+    return ""
+def _vtuple(v):
+    m=re.fullmatch(r"v?(\d+(?:\.\d+){0,3})",str(v or "").strip())
+    return tuple(int(x) for x in m.group(1).split(".")) if m else ()
+def update_check(force=False,fetch=None):
+    now=time.time();current=app_version()
+    if not force and _update_cache["data"] and now-_update_cache["at"]<6*3600:
+        return {**_update_cache["data"],"current":current,"newer":_vtuple(_update_cache["data"].get("latest"))>_vtuple(current)}
+    def default_fetch():
+        import urllib.request
+        req=urllib.request.Request(f"https://api.github.com/repos/{UPDATE_REPO}/releases/latest",headers={"Accept":"application/vnd.github+json","User-Agent":"DayByDay-Updatecheck"})
+        with urllib.request.urlopen(req,timeout=8) as r:return json.loads(r.read(1024*1024))
+    try:rel=(fetch or default_fetch)()
+    except Exception:raise ValueError("Die Update-Prüfung hat GitHub gerade nicht erreicht. Bitte später erneut versuchen.") from None
+    tag=str(rel.get("tag_name",""));latest=tag[1:] if tag.startswith("v") else tag
+    if not _vtuple(latest):raise ValueError("Die neueste Veröffentlichung hat keine lesbare Versionsnummer.")
+    page=str(rel.get("html_url",""))
+    if not page.startswith(f"https://github.com/{UPDATE_REPO}/releases/"):page=f"https://github.com/{UPDATE_REPO}/releases/latest"
+    dmg=""
+    for a in rel.get("assets") or []:
+        url=str(a.get("browser_download_url",""));name=str(a.get("name",""))
+        if name.lower().endswith(".dmg") and url.startswith(f"https://github.com/{UPDATE_REPO}/releases/download/"):dmg=url;break
+    data={"latest":latest,"name":str(rel.get("name") or ("Day by Day "+latest))[:120],"notes":str(rel.get("body") or "")[:6000],"published":str(rel.get("published_at") or "")[:40],"page":page,"dmg":dmg,"checked":int(now*1000)}
+    _update_cache.update(at=now,data=data)
+    return {**data,"current":current,"newer":_vtuple(latest)>_vtuple(current)}
 MAX_IMPORT=512*1024*1024
 GRADES=(CardAnswer.AGAIN,CardAnswer.HARD,CardAnswer.GOOD,CardAnswer.EASY)
 MEDIA={"png","jpg","jpeg","gif","webp","bmp","avif","svg","mp3","wav","ogg","oga","opus","m4a","aac","mp4","m4v","webm","mov","flac"}
@@ -742,7 +778,7 @@ def serve(args):
                 if path=="/api/import":result=engine.import_package(body)
                 else:
                     d=json.loads(body or b"{}")
-                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection"),d.get("style") or "apa"),"/api/zotero-styles":lambda:{"styles":[{"id":k,"label":v} for k,v in __import__("zotero_bridge").STYLES.items()]},"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-chatgpt-signin":lambda:exams.chatgpt_signin(),"/api/exam-chatgpt-cancel":lambda:exams.chatgpt_cancel(),"/api/exam-chatgpt-signout":lambda:exams.chatgpt_signout(),"/api/exam-chatgpt-model":lambda:exams.chatgpt_model(d.get("model")),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/undo-answer":lambda:engine.undo_answer(),"/api/review-hold":lambda:engine.review_hold(d["token"],d.get("action")),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent"),d.get("merge") is True),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/deck-dissolve":lambda:engine.dissolve_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
+                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection"),d.get("style") or "apa"),"/api/zotero-styles":lambda:{"styles":[{"id":k,"label":v} for k,v in __import__("zotero_bridge").STYLES.items()]},"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-chatgpt-signin":lambda:exams.chatgpt_signin(),"/api/exam-chatgpt-cancel":lambda:exams.chatgpt_cancel(),"/api/exam-chatgpt-signout":lambda:exams.chatgpt_signout(),"/api/exam-chatgpt-model":lambda:exams.chatgpt_model(d.get("model")),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/update-check":lambda:update_check(bool(d.get("force"))),"/api/cards-suggest":lambda:exams.cards_suggest(d),"/api/cards-prompt":lambda:exams.card_prompt(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/undo-answer":lambda:engine.undo_answer(),"/api/review-hold":lambda:engine.review_hold(d["token"],d.get("action")),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent"),d.get("merge") is True),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/deck-dissolve":lambda:engine.dissolve_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
                     if path not in ops:return self.json({"error":"Nicht gefunden."},404)
                     result=ops[path]()
                 self.json(result)

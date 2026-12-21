@@ -355,6 +355,16 @@ Version 38.0 – eigene Lern-Engine
   Module, Arbeiten, Prüfungstraining, Bildverdeckung und Statistiken.
 - Beim Lernen: „Aussetzen“-Menü mit „Heute überspringen“ (−), „Karte aussetzen“ (A)
   und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
+- Navigation: fünf Bereiche statt elf Menüpunkte – Übersicht, Module (mit Fehlzeiten),
+  Planung (Meine Woche, Kalender, Stundenplan, Abgaben), Lernen (Lernpläne, Fokus) und
+  Schreiben (Arbeiten, Freie Seiten). Jeder Bereich merkt sich die zuletzt geöffnete Ansicht.
+- Karten aus Folien: Bei jedem Dokument (PDF, PowerPoint, Word, Text) und unter Lernen
+  „Aus Folien“ schlägt die KI Karteikarten vor – optional nur für bestimmte Seiten und mit
+  Schwerpunkt. Vorschläge lassen sich prüfen, ändern und abwählen; übernommen wird nur das
+  Ausgewählte (Schlagwort „aus-Folien“, Doppelte werden übersprungen). Ohne KI-Verbindung:
+  Prompt kopieren und die Antwort eines KI-Chats einfügen.
+- Updates: Day by Day sucht automatisch nach neuen Versionen auf GitHub und zeigt sie mit
+  Versionshinweisen und Download an (abschaltbar unter Einstellungen → Updates).
 - Karten hinzufügen: großer, aufgeräumter Editor mit großen Feldern; „Hinzufügen“ (⌘↩)
   speichert und hält den Editor offen für die nächste Karte, mit Zähler; Vorschau ein-/ausblendbar.
 - „Eigenes Fenster“: Der Editor öffnet sich als eigenes Mac-Fenster – z. B. in Split View

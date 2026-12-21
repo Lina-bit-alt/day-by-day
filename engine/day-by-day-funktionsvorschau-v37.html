@@ -1348,6 +1348,47 @@ body.editor-window dialog#modal::backdrop{background:var(--surface)}
 .anki-studio.ed-window .ed-header h2{font-size:19px}
 .engine-add-review{gap:6px}
 </style>
+<style id="nav-v38">
+.nav{flex-direction:column;align-items:stretch;gap:0}
+.nav .nav-main{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.nav .nav-sub{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.nav .nav-sub button{padding:6px 11px;font-size:12.5px;border-radius:8px;background:transparent;color:var(--muted);box-shadow:none}
+.nav .nav-sub button svg{opacity:.75}
+.nav .nav-sub button:hover{color:var(--text);background:var(--soft)}
+.nav .nav-sub button.active{color:var(--text);background:var(--soft);font-weight:650}
+:root[data-style=minimal] .nav .nav-sub button.active{background:transparent;box-shadow:inset 0 -2px 0 var(--text);border-radius:0}
+</style>
+<style id="cards-ai-v38">
+dialog.cards-ai{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border-radius:16px;overflow:hidden}
+.cai{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.cai-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.cai-head h2{margin:0;font-size:22px}.cai-head p{margin:3px 0 0;font-size:12.5px}
+.cai-body{padding:16px 22px;overflow:auto;display:grid;gap:12px}
+.cai-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cai-foot-deck{flex:1;min-width:200px}.cai-foot-deck select{width:100%}
+.cai-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.cai-offline{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px}.cai-offline ol{margin:6px 0 10px;padding-left:20px}.cai-offline textarea{margin-top:8px;font:12px ui-monospace,Menlo,monospace;width:100%}
+.cai-busy{display:flex;align-items:center;gap:16px;padding:40px 10px}.cai-spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--text);animation:cai-spin 1s linear infinite;flex:none}@keyframes cai-spin{to{transform:rotate(360deg)}}
+.cai-review-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.cai-review-head p{margin:0}
+.cai-list{display:grid;gap:10px}
+.cai-card{display:grid;grid-template-columns:auto 1fr;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.cai-card.off{opacity:.5}
+.cai-check{padding-top:22px}
+.cai-fields{display:grid;gap:8px;min-width:0}.cai-fields label{display:grid;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600}
+.cai-fields textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px/1.5 var(--sans);color:var(--text);background:var(--bg);resize:vertical}
+.cai-loc{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11.5px}
+.cai-error{margin:0;color:var(--urgent);font-size:12.5px}
+</style>
+<style id="update-v38">
+.update-banner{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.update-banner>div:not(.update-actions){flex:1;display:grid;gap:2px;font-size:13px}
+.update-dot{width:9px;height:9px;border-radius:50%;background:var(--text);flex:none}
+.update-actions{display:flex;gap:6px;flex-wrap:wrap}
+.update-auto{display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 8px}
+.update-notes pre{white-space:pre-wrap;font:13px/1.55 var(--sans);background:var(--soft);border-radius:10px;padding:12px 14px;max-height:40vh;overflow:auto;margin:0}
+.update-steps-title{font-size:15px;margin:16px 0 6px}.update-steps{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.6}
+@media (max-width:700px){.update-banner{flex-wrap:wrap}}
+</style>
 <style id="style-minimal">
 /* V38 — Stil „Schlicht“: neutrale Flächen, keine Pastellfüllungen, kleine Radien, keine Schatten, Systemschrift. */
 :root[data-style=minimal]{--bg:#fbfbfa;--surface:#ffffff;--text:#1d1d1f;--muted:#6e6e73;--line:#e8e8e6;--soft:#f3f3f1;--black:#1d1d1f;--black-hover:#3a3a3c;--focus:#1d1d1f;
@@ -1527,7 +1568,7 @@ body.editor-window dialog#modal::backdrop{background:var(--surface)}
    <p class="eyebrow" style="margin-bottom:9px">Überschriften</p>
    <div class="font-options" id="font-options"></div>
    <button class="btn plain" type="button" data-action="reset-design" style="margin-top:9px">Design zurücksetzen</button>
-   <div class="settings-data"><h3>Navigation</h3><div id="view-options"></div></div><div class="settings-data"><h3>Kalender</h3><div id="settings-calendar"></div></div><div class="settings-data"><h3>Hilfe & Einstieg</h3><div class="guide-settings-actions" id="guide-settings"></div></div><div class="settings-data"><h3>Persönlich</h3><button type="button" class="btn light" data-action="edit-profile">Begrüßung personalisieren</button></div><div class="settings-data"><h3>Datensicherung</h3><button type="button" class="btn light" data-action="backup-settings">Sicherungsordner &amp; Automatik</button><button type="button" class="btn plain" data-action="backup-all">Jetzt sichern</button></div>
+   <div class="settings-data"><h3>Updates</h3><div id="update-settings"></div></div><div class="settings-data"><h3>Navigation</h3><div id="view-options"></div></div><div class="settings-data"><h3>Kalender</h3><div id="settings-calendar"></div></div><div class="settings-data"><h3>Hilfe & Einstieg</h3><div class="guide-settings-actions" id="guide-settings"></div></div><div class="settings-data"><h3>Persönlich</h3><button type="button" class="btn light" data-action="edit-profile">Begrüßung personalisieren</button></div><div class="settings-data"><h3>Datensicherung</h3><button type="button" class="btn light" data-action="backup-settings">Sicherungsordner &amp; Automatik</button><button type="button" class="btn plain" data-action="backup-all">Jetzt sichern</button></div>
   </div>
  </div>
 </header>
@@ -1550,6 +1591,7 @@ body.editor-window dialog#modal::backdrop{background:var(--surface)}
 "use strict";
 const $=q=>document.querySelector(q);
 const icons={
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
  window:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M12 4.5v15"/>',
  pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
@@ -1598,7 +1640,7 @@ const weekdays=['Mo','Di','Mi','Do','Fr','Sa','So'];
 let monday=plus(today,-(today.getDay()+6)%7);
 const navs=[['home','home','Übersicht'],['modules','folder','Module'],['week','week','Meine Woche'],['calendar','calendar','Kalender'],['schedule','clock','Stundenplan'],['study','book','Lernpläne'],['timer','clock','Fokus'],['thesis','note','Arbeiten'],['deadlines','flag','Abgaben'],['absence','absence','Fehlzeiten'],['notes','note','Freie Seiten']];
 let state={
- view:'home',palette:'rose',font:'baskerville',style:'classic',weekDay:tkey,month:new Date(today.getFullYear(),today.getMonth(),1,12),selectedDay:tkey,plan:'',studyMode:'plans',focus:'',profileName:'',noteId:'',
+ view:'home',palette:'rose',font:'baskerville',style:'classic',updateAuto:true,updateDismissed:'',weekDay:tkey,month:new Date(today.getFullYear(),today.getMonth(),1,12),selectedDay:tkey,plan:'',studyMode:'plans',focus:'',profileName:'',noteId:'',
  tasks:[],questions:[],deadlines:[],plans:[],sessions:[],slots:[],absences:[],notes:[],
  review:null
 };
@@ -1633,7 +1675,19 @@ function navigate(view,arg){
  state.view=view;closeDesign();render();window.scrollTo({top:0,behavior:'instant'});if(view==='home'&&engineToken)homeRefresh();
 }
 function repaintShell(){const t=document.querySelector('.top-shell');if(!t)return;t.style.willChange='transform';void t.offsetHeight;requestAnimationFrame(()=>{t.style.willChange='';void t.offsetHeight})}
-function renderNav(){if(renderNav.last!==state.view){if(renderNav.last!==undefined)requestAnimationFrame(repaintShell);renderNav.last=state.view}$('#nav').innerHTML=navs.filter(([id])=>id==='home'||!state.hiddenViews.includes(id)).map(([id,ic,title])=>'<button type="button" class="'+(id===state.view?'active':'')+'" data-action="go" data-view="'+id+'" '+(id===state.view?'aria-current="page"':'')+'>'+ico(ic,16)+e(title)+(id==='timer'&&state.focusTimer?.running?'<span class="focus-nav-time" id="focus-indicator">'+focusClock(focusRemaining())+'</span>':'')+'</button>').join('')}
+// V38: fünf Hauptbereiche statt elf Menüpunkte; die Unterleiste zeigt die Ansichten des aktiven Bereichs.
+const navGroups=[['home','home','Übersicht',['home']],['modules','folder','Module',['modules','absence']],['plan','calendar','Planung',['week','calendar','schedule','deadlines']],['learn','book','Lernen',['study','timer']],['write','note','Schreiben',['thesis','notes']]];
+const navLastInGroup={};
+function navGroupOf(view){return navGroups.find(g=>g[3].includes(view))||navGroups[0]}
+function renderNav(){if(renderNav.last!==state.view){if(renderNav.last!==undefined)requestAnimationFrame(repaintShell);renderNav.last=state.view}
+ const visible=id=>id==='home'||!state.hiddenViews.includes(id),title=id=>navs.find(n=>n[0]===id)?.[2]||id,icon=id=>navs.find(n=>n[0]===id)?.[1]||'note';
+ const active=navGroupOf(state.view);navLastInGroup[active[0]]=state.view;
+ const timerBadge=state.focusTimer?.running?'<span class="focus-nav-time" id="focus-indicator">'+focusClock(focusRemaining())+'</span>':'';
+ const main=navGroups.map(g=>{const views=g[3].filter(visible);if(!views.length)return '';const target=views.includes(navLastInGroup[g[0]])?navLastInGroup[g[0]]:views[0],on=g===active;
+  return '<button type="button" class="'+(on?'active':'')+'" data-action="go" data-view="'+target+'" data-group="'+g[0]+'" '+(on?'aria-current="page"':'')+'>'+ico(g[1],16)+e(g[2])+(g[3].includes('timer')?timerBadge:'')+'</button>'}).join('');
+ const subViews=active[3].filter(visible);
+ const sub=subViews.length>1?'<div class="nav-sub" role="tablist" aria-label="'+e(active[2])+'">'+subViews.map(id=>'<button type="button" role="tab" class="'+(id===state.view?'active':'')+'" aria-selected="'+(id===state.view)+'" data-action="go" data-view="'+id+'">'+ico(icon(id),14)+e(title(id))+'</button>').join('')+'</div>':'';
+ $('#nav').innerHTML='<div class="nav-main">'+main+'</div>'+sub}
 function head(title,desc,action='',over=''){return '<header class="view-head"><div>'+(over?'<p class="eyebrow">'+e(over)+'</p>':'')+'<h1>'+e(title)+'</h1><p>'+e(desc)+'</p></div>'+action+'</header>'}
 function panelHead(title,action=''){return '<div class="panel-head"><h2>'+e(title)+'</h2>'+action+'</div>'}
 function moduleCard(p){const g=progress(p);return '<button class="module '+recordColor(p)+'" data-action="go" data-view="study" data-arg="'+p.id+'" aria-label="'+e(p.name)+' öffnen"><div class="module-title">'+e(p.name)+'</div><span class="topic-count muted">'+p.topics.length+' Themen · '+p.cards.length+' Karteikarten</span><div class="module-bottom"><span>'+g.count+' von '+g.total+' Lernschritten</span><strong>'+g.pct+' %</strong></div><div class="module-foot">'+bar(g.pct)+'<span class="module-link">'+ico('arrow',17)+'</span></div></button>'}
@@ -1847,6 +1901,7 @@ const fontInfo=[['baskerville','Baskerville','Baskerville, Georgia, serif'],['ge
 function effectiveTheme(){return state.theme==='dark'||state.theme==='system'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 function applyAppearance(){document.documentElement.dataset.style=state.style==='minimal'?'minimal':'classic';document.documentElement.dataset.palette=state.palette;document.documentElement.dataset.font=state.font;document.documentElement.dataset.theme=effectiveTheme()}
 function renderDesign(){
+ if($('#update-settings'))$('#update-settings').innerHTML=updateSettingsHTML();
  applyAppearance();
  $('#style-options').innerHTML=[['classic','Klassisch','Farbwelten und Serifenschrift'],['minimal','Schlicht','Neutral, ruhig, Systemschrift']].map(([id,label,hint])=>'<button type="button" class="'+((state.style||'classic')===id?'active':'')+'" aria-pressed="'+((state.style||'classic')===id)+'" data-action="style" data-id="'+id+'"><span class="style-sample '+id+'"></span>'+label+'<small>'+hint+'</small></button>').join('');
  $('#theme-options').innerHTML=[['light','Hell'],['dark','Dunkel'],['system','System']].map(([id,label])=>btn(label,'theme','data-id="'+id+'"',state.theme===id?'primary':'light')).join('');
@@ -1866,7 +1921,7 @@ function modalFormSnapshot(){const f=modal.querySelector?.('form');if(!f||typeof
 function rememberModal(){modalBaseline=modalFormSnapshot()}
 function modalHasDraft(){const now=modalFormSnapshot();return modal.open&&modalBaseline!==null&&now!==null&&now!==modalBaseline}
 function requestModalClose(){if(modal.classList.contains('tutorial-dialog')){tutorialFinish();return}if(modalBusy){toast('Bitte warte, bis gespeichert wurde.');return}if(ed&&modal.classList.contains?.('anki-studio')){edCloseRequest();return}if(modalHasDraft()&&!window.confirm('Ungespeicherte Eingaben verwerfen?'))return;closeModal()}
-function closeModal(){modal.classList.remove('tutorial-dialog');modal.removeAttribute?.('aria-labelledby');modalBaseline=null;modalBusy=false;if(modal.classList.contains?.('anki-studio'))edCleanup();if(modal.open)modal.close();modal.innerHTML='';docReleasePreview()}
+function closeModal(){modal.classList.remove('tutorial-dialog','cards-ai');modal.removeAttribute?.('aria-labelledby');modalBaseline=null;modalBusy=false;if(modal.classList.contains?.('anki-studio'))edCleanup();if(modal.open)modal.close();modal.innerHTML='';docReleasePreview()}
 function workspaceReferences(){return {folders:state.folders.slice(),modules:state.modules.map(m=>({object:m,courses:m.courses.slice()}))}}
 function restoreWorkspace(before,refs){const restore=(obj,record)=>{for(const k of Object.keys(obj))if(!Object.prototype.hasOwnProperty.call(record,k))delete obj[k];Object.assign(obj,record);return obj};state.folders=before.folders.map(f=>restore(refs.folders.find(x=>x.id===f.id)||{},f));state.modules=before.modules.map(m=>{const ref=refs.modules.find(x=>x.object.id===m.id),obj=restore(ref?.object||{},m);obj.courses=m.courses.map(c=>restore(ref?.courses.find(x=>x.id===c.id)||{},c));return obj})}
 function showModal(title,fields,onSave,onDelete){
@@ -1970,6 +2025,10 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'engine-undo':engineUndo();break;
   case 'engine-hold':engineHold(id);break;
   case 'engine-add-review':engineAddFromReview();break;
+  case 'update-check':void updateCheck(true);break;
+  case 'update-later':if(updateUi.data){state.updateDismissed=updateUi.data.latest;plannerPersist();render()}break;
+  case 'update-notes':updateNotes();break;
+  case 'update-auto':state.updateAuto=!state.updateAuto;plannerPersist();renderDesign();if(state.updateAuto)void updateCheck(false);break;
   case 'engine-create-deck':engineCreateDeck(arg||'');break;
   case 'engine-rename-deck':engineRenameDeck(id);break;
   case 'engine-delete-deck':engineDeleteDeck(id);break;
@@ -2010,7 +2069,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'new-course':editCourse(id);break;
   case 'edit-course':editCourse(id,course);break;
   case 'module-tab':if(id==='exams'){examEnter();break}state.moduleTab=id;render();break;
-  case 'doc-exam':examEnter(id);break;
+  case 'doc-cards':cardsAiOpen(id);break;case 'cards-from-docs':cardsAiOpen('');break;case 'doc-exam':examEnter(id);break;
   case 'exam-simulation':examEnter('','exam');break;
   case 'exam-style':if(!examUi.busy){examUi.style=id;examUi.error='';render()}break;
   case 'exam-mode':if(!examUi.busy){examUi.mode=id;examUi.count=5;examUi.error='';render()}break;
@@ -3186,7 +3245,7 @@ function engineView(){
  const assigned=moduleScope?nativeState.decks.filter(d=>{const a=state.deckAssignments[d.id];return a?.moduleId===moduleScope&&(!courseScope||a.courseId===courseScope)}).map(d=>deckTreeFind(roots,'native:'+d.name)).filter(Boolean):[];
  const matching=preferred?[scoped,deckTreeFind(roots,'native:'+nativeState.preferredPath),...assigned].filter(Boolean):roots;
  const shown=[...new Map(matching.map(n=>[n.key,n])).values()].filter(n=>!matching.some(q=>q.key!==n.key&&n.path.startsWith(q.path+'::')));
- return head('Deine Lernstapel',(nativeState.ownEngine?'Eigene Lern-Engine':'Originale Anki-Engine '+e(nativeState.version||''))+' · '+(nativeState.fsrs?'FSRS aktiv':'lokale Sammlung'),'<div class="hero-actions">'+btn('Lernpläne','engine-back','','light','left')+btn('Stapel','engine-create-deck','','light','plus')+btn('Neue Notiz','engine-add','','primary','plus')+btn('Bildverdeckung','engine-add-io','','light','image')+btn('Sichern','engine-export','','light')+btn('Anki importieren','engine-import','','primary','upload')+'</div>')+learningSettingsHelp('engine')+engineStatus()+(preferred?'<section class="panel deck-context"><div><strong>'+e(preferred.split('::').join(' / '))+'</strong><p class="subtle">'+(shown.length?'Passende Anki-Stapel':nativeState.preferredDeckId?'Der verknüpfte Stapel wurde nicht gefunden. Prüfe die Zuordnung auf der Modulseite.':'Noch kein passender Stapel gefunden. Verknüpfe einen vorhandenen Stapel auf der Modulseite oder lege einen neuen an.')+'</p></div><div class="hero-actions">'+btn('Alle Stapel','engine-all-decks','','light')+btn('Unterstapel anlegen','engine-create-deck','data-arg="'+e(preferred)+'"','primary','plus')+'</div></section>':'')+(nativeState.loaded?deckTreeMarkup(shown):'<section class="panel"><p class="empty">Die lokale Anki-Sammlung wird geladen.</p>'+btn('Erneut laden','engine-load','','light')+'</section>')
+ return head('Deine Lernstapel',(nativeState.ownEngine?'Eigene Lern-Engine':'Originale Anki-Engine '+e(nativeState.version||''))+' · '+(nativeState.fsrs?'FSRS aktiv':'lokale Sammlung'),'<div class="hero-actions">'+btn('Lernpläne','engine-back','','light','left')+btn('Stapel','engine-create-deck','','light','plus')+btn('Aus Folien','cards-from-docs','','light','spark')+btn('Neue Notiz','engine-add','','primary','plus')+btn('Bildverdeckung','engine-add-io','','light','image')+btn('Sichern','engine-export','','light')+btn('Anki importieren','engine-import','','primary','upload')+'</div>')+learningSettingsHelp('engine')+engineStatus()+(preferred?'<section class="panel deck-context"><div><strong>'+e(preferred.split('::').join(' / '))+'</strong><p class="subtle">'+(shown.length?'Passende Anki-Stapel':nativeState.preferredDeckId?'Der verknüpfte Stapel wurde nicht gefunden. Prüfe die Zuordnung auf der Modulseite.':'Noch kein passender Stapel gefunden. Verknüpfe einen vorhandenen Stapel auf der Modulseite oder lege einen neuen an.')+'</p></div><div class="hero-actions">'+btn('Alle Stapel','engine-all-decks','','light')+btn('Unterstapel anlegen','engine-create-deck','data-arg="'+e(preferred)+'"','primary','plus')+'</div></section>':'')+(nativeState.loaded?deckTreeMarkup(shown):'<section class="panel"><p class="empty">Die lokale Anki-Sammlung wird geladen.</p>'+btn('Erneut laden','engine-load','','light')+'</section>')
 }
 
 function engineReveal(){
@@ -3324,7 +3383,7 @@ function docTypeLabel(d){return docExt(d).toUpperCase()}
 function docRows(m,c){
  const docs=documentScope(m,c).filter(d=>(docsUi.filter==='all'||d.category===docsUi.filter)&&(!docsUi.search||[d.title,d.filename,d.category,getCourse(m.id,d.course_id)?.name||''].join(' ').toLocaleLowerCase('de-DE').includes(docsUi.search.toLocaleLowerCase('de-DE'))));
  if(!docs.length)return '<p class="empty">'+(documentScope(m,c).length?'Keine passenden Dokumente.':'Hier sind noch keine Dokumente. Lade deine erste Datei hoch.')+'</p>';
- return docs.map(d=>'<article class="doc-row"><button type="button" class="doc-open" data-action="doc-open" data-id="'+e(d.id)+'"><span class="doc-file-type '+(docExt(d)==='pdf'?'pdf':'')+'">'+e(docTypeLabel(d))+'</span><div class="doc-label"><strong>'+e(d.title)+'</strong><span class="subtle">'+e(d.filename)+' · '+docSize(d.size)+'</span><span class="doc-meta">'+e(d.category)+(c?'':' · '+e(getCourse(m.id,d.course_id)?.name||'Allgemein'))+' · '+e(new Date(d.created).toLocaleDateString('de-DE'))+'</span></div></button><div class="doc-actions">'+btn('Abfragen','doc-exam','data-id="'+e(d.id)+'"','light','spark')+iconBtn('arrow','doc-download','Datei herunterladen','data-id="'+e(d.id)+'"')+iconBtn('edit','doc-edit','Dokument bearbeiten / verschieben','data-id="'+e(d.id)+'"')+iconBtn('trash','doc-remove','Dokument löschen','data-id="'+e(d.id)+'"',true)+'</div></article>').join('')
+ return docs.map(d=>'<article class="doc-row"><button type="button" class="doc-open" data-action="doc-open" data-id="'+e(d.id)+'"><span class="doc-file-type '+(docExt(d)==='pdf'?'pdf':'')+'">'+e(docTypeLabel(d))+'</span><div class="doc-label"><strong>'+e(d.title)+'</strong><span class="subtle">'+e(d.filename)+' · '+docSize(d.size)+'</span><span class="doc-meta">'+e(d.category)+(c?'':' · '+e(getCourse(m.id,d.course_id)?.name||'Allgemein'))+' · '+e(new Date(d.created).toLocaleDateString('de-DE'))+'</span></div></button><div class="doc-actions">'+btn('Abfragen','doc-exam','data-id="'+e(d.id)+'"','light','spark')+(['pdf','docx','pptx','txt','md'].includes(docExt(d))?btn('Karten','doc-cards','data-id="'+e(d.id)+'"','light','cards'):'')+iconBtn('arrow','doc-download','Datei herunterladen','data-id="'+e(d.id)+'"')+iconBtn('edit','doc-edit','Dokument bearbeiten / verschieben','data-id="'+e(d.id)+'"')+iconBtn('trash','doc-remove','Dokument löschen','data-id="'+e(d.id)+'"',true)+'</div></article>').join('')
 }
 function docListRefresh(){const m=getModule(state.currentModule),c=getCourse(state.currentModule,state.currentCourse),el=$('#doc-list');if(m&&el)el.innerHTML=docRows(m,c)}
 function documentTab(m,c){
@@ -3378,7 +3437,7 @@ async function docOpen(id,download=false){
   if(ext==='pdf')preview='<iframe class="doc-preview" title="PDF-Vorschau" src="'+e(url)+'" sandbox=""></iframe><p class="subtle">Falls dein Browser die PDF-Vorschau nicht unterstützt, lade die Originaldatei herunter.</p>';
   else if(['png','jpg','jpeg','gif','webp'].includes(ext))preview='<img class="doc-preview-image" alt="'+e(d.title)+'" src="'+e(url)+'">';
   else if(['txt','md','csv'].includes(ext))preview='<pre class="doc-text-preview">'+e(await blob.slice(0,200000).text())+'</pre>'+(blob.size>200000?'<p class="subtle">Vorschau gekürzt. Die Originaldatei ist vollständig gespeichert.</p>':'');
-  modal.innerHTML='<div class="form-head"><h2>'+e(d.title)+'</h2>'+iconBtn('close','close-modal','Schließen')+'</div><p class="subtle">'+e(d.filename)+' · '+docSize(d.size)+'</p>'+preview+'<div class="form-actions">'+btn('Abfragen','doc-exam','data-id="'+e(d.id)+'"','light','spark')+(ext==='pdf'?'<a class="btn light" href="'+e(url)+'" target="_blank" rel="noopener noreferrer">Im Browser öffnen</a>':'')+'<a class="btn primary" href="'+e(url)+'" download="'+e(d.filename)+'">Herunterladen</a><button type="button" class="btn light" data-action="close-modal">Schließen</button></div>';
+  modal.innerHTML='<div class="form-head"><h2>'+e(d.title)+'</h2>'+iconBtn('close','close-modal','Schließen')+'</div><p class="subtle">'+e(d.filename)+' · '+docSize(d.size)+'</p>'+preview+'<div class="form-actions">'+btn('Abfragen','doc-exam','data-id="'+e(d.id)+'"','light','spark')+(['pdf','docx','pptx','txt','md'].includes(docExt(d))?btn('Karten','doc-cards','data-id="'+e(d.id)+'"','light','cards'):'')+(ext==='pdf'?'<a class="btn light" href="'+e(url)+'" target="_blank" rel="noopener noreferrer">Im Browser öffnen</a>':'')+'<a class="btn primary" href="'+e(url)+'" download="'+e(d.filename)+'">Herunterladen</a><button type="button" class="btn light" data-action="close-modal">Schließen</button></div>';
   modal.classList.add('doc-preview-modal');if(!modal.open)(refreshChoices(modal),modal.showModal(),rememberModal())
  }catch(err){toast(err.message)}
 }
@@ -3955,7 +4014,7 @@ function home(){
  const ready=engineToken?ws.ready:true;
  const repeatOpen=d.repeat.filter(t=>!t.done);
  const weekPct=d.week.length?Math.round(d.done/d.week.length*100):0;
- return '<div class="home-dashboard"><header class="home-header"><div><p class="home-date-label">'+e(date)+'</p><h1>'+e(homeGreeting(now))+'</h1><p class="home-motivation">'+e(homeMessage(now))+'</p></div><div class="home-header-actions">'+btn('Eintrag planen','calendar-add-menu','data-arg="'+tkey+'"','primary','plus')+'</div></header>'+
+ return '<div class="home-dashboard">'+updateBanner()+'<header class="home-header"><div><p class="home-date-label">'+e(date)+'</p><h1>'+e(homeGreeting(now))+'</h1><p class="home-motivation">'+e(homeMessage(now))+'</p></div><div class="home-header-actions">'+btn('Eintrag planen','calendar-add-menu','data-arg="'+tkey+'"','primary','plus')+'</div></header>'+
  (ready&&!state.modules.length?'<section class="panel"><div class="panel-head"><div><h2>Deinen Workspace einrichten</h2><p class="subtle">Lege deine Module an und organisiere darin Veranstaltungen, Aufgaben und Lernpläne.</p></div><div class="hero-actions">'+btn('Modul anlegen','new-module','','primary','plus')+btn('Begrüßung anpassen','edit-profile','','light','edit')+'</div></div></section>':'')+
  '<section class="home-week-panel"><div class="home-week-caption"><strong>Diese Woche</strong><span>'+e(weekLabel())+'</span>'+btn('Kalender','go','data-view="calendar" data-arg="'+tkey+'"','plain','arrow')+'</div>'+homeWeekStrip()+'<div class="home-week-progress"><div><span class="subtle">Wochenaufgaben</span><strong>'+d.done+' <small>/ '+d.week.length+' erledigt</small></strong></div>'+bar(weekPct)+btn('Meine Woche','go','data-view="week"','plain','arrow')+'</div></section>'+
  '<div class="home-main-grid"><section class="home-panel home-day-panel"><div class="home-panel-title"><div><h2>Heute</h2><p>'+d.todayOpen+' '+(d.todayOpen===1?'offene Aufgabe / Lerneinheit':'offene Aufgaben / Lerneinheiten')+(d.todayDone?' · '+d.todayDone+' erledigt':'')+'</p></div>'+iconBtn('plus','calendar-add-menu','Eintrag für heute planen','data-arg="'+tkey+'"')+'</div>'+
@@ -4145,7 +4204,7 @@ function plannerUndoAction(redo=false){
 }
 window.dayByDayUndoAction=plannerUndoAction;
 document.addEventListener('keydown',ev=>{if((ev.metaKey||ev.ctrlKey)&&!ev.altKey&&String(ev.key).toLowerCase()==='z'&&plannerUndoAction(ev.shiftKey)){ev.preventDefault();ev.stopPropagation()}});
-const plannerFields=['calendarFilter','hiddenCalendar','deckAssignments','focusTimer','tasks','deadlines','sessions','plans','slots','questions','notes','absences','thesis','works','focus','profileName','palette','font','theme','style','hiddenViews','weekStart','seedNotice','onboardingComplete'];
+const plannerFields=['calendarFilter','hiddenCalendar','deckAssignments','focusTimer','tasks','deadlines','sessions','plans','slots','questions','notes','absences','thesis','works','focus','profileName','palette','font','theme','style','hiddenViews','weekStart','seedNotice','onboardingComplete','updateAuto','updateDismissed'];
 const plannerState={ready:false,loading:false,started:false,error:'',revision:0,last:'',pending:false,timer:null};
 state.weekStart=dateKey(monday);state.seedNotice=false;state.onboardingComplete=false;state.focusTimer=focusTimerDefault();state.deckAssignments={};state.hiddenCalendar=[];
 function plannerSnapshot(){
@@ -4623,6 +4682,111 @@ function editorWindowStart(){document.body.classList.add('editor-window');docume
  window.dayByDayEditorCloseRequested=()=>{if(ed?.busy)return 'busy';if(ed?.dirty&&!window.confirm('Ungespeicherte Notiz schließen?'))return 'stay';return 'close'};
  nativeState.ownEngine=true;void edOpen(deck,'',false,'',{windowMode:true})}
 window.dayByDayCardsAdded=async()=>{if(!engineToken||editorWindowMode)return;try{const data=await engineCall('list');engineAcceptList(data);if(!nativeState.session&&!modal.open)render();else if(nativeState.session)toast('Neue Karten gespeichert – sie zählen ab der nächsten Karte mit.')}catch{}};
+
+// ---- Karteikarten aus Folien (V38): Dokument → KI-Vorschläge → Durchsicht → Übernahme in einen Stapel
+const CARD_FORMATS=['pdf','docx','pptx','txt','md'];
+let cardsAi=null;
+function cardsAiDocs(){return (ws.documents||[]).filter(d=>CARD_FORMATS.includes(docExt(d)))}
+function cardsAiDocLabel(d){const m=state.modules.find(x=>x.id===d.module_id);return (m?m.name+' · ':'')+d.title}
+function cardsAiDeckFor(docId){const d=(ws.documents||[]).find(x=>x.id===docId);if(!d)return '';const m=state.modules.find(x=>x.id===d.module_id),c=m&&d.course_id?getCourse(m.id,d.course_id):null;const id=String(c?.ankiDeckId||m?.ankiDeckId||'');return (nativeState.decks||[]).some(x=>String(x.id)===id)?id:''}
+async function cardsAiOpen(docId){
+ if(!engineToken){toast('Karten aus Folien gibt es in der Mac-App.');return}
+ if(nativeState.session){toast('Bitte die Lernsitzung zuerst pausieren.');return}
+ if(modal.open){toast('Schließe zuerst das geöffnete Fenster.');return}
+ cardsAi={doc:docId||'',pages:'',count:10,focus:'',deck:'',consent:false,step:'setup',cards:[],error:'',settings:null,catalog:null,pkg:'',docTitle:''};
+ cardsAiRender();modal.showModal();rememberModal();
+ try{
+  const [st,list,cat]=await Promise.all([engineCall('exam-settings'),nativeState.loaded?Promise.resolve(null):engineCall('list'),engineCall('editor-catalog')]);
+  if(list)engineAcceptList(list);if(!cardsAi)return;
+  cardsAi.settings=st;cardsAi.catalog=cat;
+  if(!cardsAi.doc)cardsAi.doc=cardsAiDocs()[0]?.id||'';
+  cardsAi.deck=cardsAiDeckFor(cardsAi.doc)||String(edLast?.deck||cat.default_deck||(nativeState.decks||[]).find(d=>d.id)?.id||'');
+  cardsAiRender()
+ }catch(err){if(cardsAi){cardsAi.error=String(err.message||err);cardsAiRender()}}
+}
+function cardsAiBasicType(){const t=(cardsAi.catalog?.types||[]).filter(x=>x.special==='standard'&&(x.fields||[]).length===2&&(x.templates||[]).length===1);return t.find(x=>x.kind===1)||t.find(x=>/^(einfach|basic)$/i.test(x.name))||t.find(x=>!/tipp|type/i.test(x.name))||null}
+function cardsAiDeckSelect(){return '<select id="cai-deck" class="field" aria-label="Stapel">'+(nativeState.decks||[]).filter(d=>d.id).map(d=>'<option value="'+e(d.id)+'" '+(String(d.id)===cardsAi.deck?'selected':'')+'>'+e(d.name.split('::').join(' / '))+'</option>').join('')+'</select>'}
+function cardsAiRender(){
+ const c=cardsAi;if(!c)return;modal.classList.add('cards-ai');
+ const docs=cardsAiDocs(),st=c.settings,connected=!!st?.configured,prov=st?.provider==='chatgpt'?'ChatGPT':'OpenAI';
+ let body='';
+ if(c.step==='review'){
+  const n=c.cards.filter(x=>x.on).length;
+  body='<div class="cai-review-head"><p class="subtle">'+c.cards.length+' Vorschläge'+(c.docTitle?' aus „'+e(c.docTitle)+'“':'')+'. Prüfe und verbessere die Karten – übernommen wird nur, was angehakt ist.</p><button type="button" class="btn plain" id="cai-all">'+(n===c.cards.length?'Keine auswählen':'Alle auswählen')+'</button></div><div class="cai-list">'+
+  c.cards.map((x,i)=>'<article class="cai-card'+(x.on?'':' off')+'"><label class="cai-check"><input type="checkbox" class="check" data-cai-on="'+i+'" '+(x.on?'checked':'')+' aria-label="Karte '+(i+1)+' übernehmen"></label><div class="cai-fields"><label><span>Vorderseite</span><textarea data-cai-front="'+i+'" rows="2">'+e(x.front)+'</textarea></label><label><span>Rückseite</span><textarea data-cai-back="'+i+'" rows="3">'+e(x.back)+'</textarea></label>'+(x.location&&x.location!=='nicht eindeutig'?'<small class="cai-loc">'+ico('note',12)+e(x.location)+'</small>':'')+'</div></article>').join('')+'</div>';
+ }else if(c.step==='busy'){
+  body='<div class="cai-busy"><span class="cai-spinner" aria-hidden="true"></span><p><strong>'+e(prov)+' liest dein Dokument und schlägt Karten vor …</strong><br><span class="subtle">Das dauert meist 20 bis 60 Sekunden.</span></p></div>';
+ }else{
+  body=(docs.length?'':'<p class="inline-explain">Lade zuerst in einem Modul unter „Dokumente“ Folien oder ein Skript hoch (PDF, PowerPoint, Word, Text).</p>')+
+  '<label class="field-label">Dokument<select id="cai-doc" class="field">'+docs.map(d=>'<option value="'+e(d.id)+'" '+(d.id===c.doc?'selected':'')+'>'+e(cardsAiDocLabel(d))+'</option>').join('')+'</select></label>'+
+  '<div class="form-grid"><label class="field-label">Seiten oder Folien (optional)<input id="cai-pages" class="field" value="'+e(c.pages)+'" placeholder="z. B. 12–18 · leer = ganzes Dokument"></label><label class="field-label">Anzahl Karten<select id="cai-count" class="field">'+[5,10,15,20].map(n=>'<option value="'+n+'" '+(n===c.count?'selected':'')+'>'+n+' Karten</option>').join('')+'</select></label></div>'+
+  '<label class="field-label">Schwerpunkt (optional)<input id="cai-focus" class="field" maxlength="300" value="'+e(c.focus)+'" placeholder="z. B. Definitionen und Formeln zur Regression"></label>'+
+  '<label class="field-label">In Stapel übernehmen'+cardsAiDeckSelect()+'</label>'+
+  (!st?'<p class="subtle">KI-Verbindung wird geprüft …</p>':connected?'<label class="cai-consent"><input type="checkbox" class="check" id="cai-consent" '+(c.consent?'checked':'')+'><span>Das gewählte Dokument wird zur Erstellung der Karten an '+e(prov)+' übermittelt.</span></label>':
+   '<div class="cai-offline"><p><strong>Keine KI verbunden.</strong> Verbinde dein ChatGPT-Konto in einem Modul unter „Prüfungstraining“ – oder nutze den Weg über einen KI-Chat:</p><ol><li>Prompt kopieren und zusammen mit dem Dokument in einen KI-Chat geben.</li><li>Die JSON-Antwort hier einfügen.</li></ol><div class="cai-offline-row"><button type="button" class="btn light" id="cai-copy">'+ico('copy',14)+'Prompt kopieren</button></div><textarea id="cai-pkg" class="field" rows="4" placeholder="{&quot;cards&quot;: [ … ]}">'+e(c.pkg)+'</textarea></div>');
+ }
+ const foot=c.step==='review'?'<button type="button" class="btn light" id="cai-back">Zurück</button><div class="cai-foot-deck">'+cardsAiDeckSelect()+'</div><button type="button" class="btn primary" id="cai-save">'+c.cards.filter(x=>x.on).length+' Karten übernehmen</button>':
+  c.step==='busy'?'':'<button type="button" class="btn light" id="cai-close2">Abbrechen</button><button type="button" class="btn primary" id="cai-go" '+(docs.length?'':'disabled')+'>'+(connected||!st?ico('spark',15)+'Karten vorschlagen':'Antwort übernehmen')+'</button>';
+ modal.innerHTML='<section class="cai"><header class="cai-head"><div><h2>Karten aus Folien</h2><p class="subtle">'+(c.step==='review'?'Vorschläge prüfen':'KI schlägt Karteikarten aus deinen Unterlagen vor – du entscheidest, was übernommen wird.')+'</p></div><button type="button" class="ed-close" id="cai-close" aria-label="Schließen">×</button></header><div class="cai-body">'+(c.error?'<p class="cai-error" role="alert">'+e(c.error)+'</p>':'')+body+'</div>'+(foot?'<footer class="cai-foot">'+foot+'</footer>':'')+'</section>';
+ const q=x=>modal.querySelector(x);
+ const keep=()=>{if(q('#cai-doc'))c.doc=q('#cai-doc').value;if(q('#cai-pages'))c.pages=q('#cai-pages').value;if(q('#cai-count'))c.count=Number(q('#cai-count').value);if(q('#cai-focus'))c.focus=q('#cai-focus').value;if(q('#cai-consent'))c.consent=q('#cai-consent').checked;if(q('#cai-pkg'))c.pkg=q('#cai-pkg').value;if(q('#cai-deck'))c.deck=q('#cai-deck').value};
+ modal.querySelectorAll('input,select,textarea').forEach(x=>x.addEventListener('change',keep));
+ if(q('#cai-doc'))q('#cai-doc').addEventListener('change',()=>{const d=cardsAiDeckFor(c.doc);if(d&&d!==c.deck){c.deck=d;cardsAiRender()}});
+ const close=()=>{if(c.step==='busy')return;if(c.step==='review'&&c.cards.some(x=>x.on)&&!window.confirm('Vorschläge verwerfen?'))return;cardsAi=null;closeModal()};
+ q('#cai-close').onclick=close;if(q('#cai-close2'))q('#cai-close2').onclick=close;
+ if(q('#cai-copy'))q('#cai-copy').onclick=async()=>{keep();try{const r=await engineCall('cards-prompt',{document_id:c.doc,count:c.count,pages:c.pages,focus:c.focus});await navigator.clipboard.writeText(r.prompt);toast('Prompt kopiert – jetzt mit dem Dokument in deinen KI-Chat geben.')}catch(err){c.error=String(err.message||err);cardsAiRender()}};
+ if(q('#cai-go'))q('#cai-go').onclick=()=>{keep();void cardsAiSuggest(connected?'api':'import')};
+ if(q('#cai-back'))q('#cai-back').onclick=()=>{if(c.cards.some(x=>x.on)&&!window.confirm('Vorschläge verwerfen und neu beginnen?'))return;c.step='setup';c.cards=[];c.error='';cardsAiRender()};
+ if(q('#cai-all'))q('#cai-all').onclick=()=>{const all=c.cards.every(x=>x.on);c.cards.forEach(x=>x.on=!all);cardsAiRender()};
+ modal.querySelectorAll('[data-cai-on]').forEach(x=>x.onchange=()=>{c.cards[Number(x.dataset.caiOn)].on=x.checked;x.closest('.cai-card').classList.toggle('off',!x.checked);const sb=q('#cai-save');if(sb)sb.textContent=c.cards.filter(y=>y.on).length+' Karten übernehmen'});
+ modal.querySelectorAll('[data-cai-front]').forEach(x=>x.oninput=()=>c.cards[Number(x.dataset.caiFront)].front=x.value);
+ modal.querySelectorAll('[data-cai-back]').forEach(x=>x.oninput=()=>c.cards[Number(x.dataset.caiBack)].back=x.value);
+ if(q('#cai-save'))q('#cai-save').onclick=()=>{keep();void cardsAiSave()};
+ refreshChoices(modal);
+}
+async function cardsAiSuggest(method){
+ const c=cardsAi;if(!c)return;c.error='';
+ if(!c.doc){c.error='Bitte ein Dokument auswählen.';cardsAiRender();return}
+ if(method==='api'&&!c.consent){c.error='Bitte bestätige die Übermittlung des Dokuments.';cardsAiRender();return}
+ if(method==='import'&&!c.pkg.trim()){c.error='Bitte die JSON-Antwort aus dem KI-Chat einfügen – oder zuerst den Prompt kopieren.';cardsAiRender();return}
+ c.step='busy';modalBusy=true;cardsAiRender();
+ try{const r=await engineCall('cards-suggest',{document_id:c.doc,count:c.count,pages:c.pages,focus:c.focus,method,consent:c.consent,package:c.pkg});if(cardsAi!==c)return;c.cards=r.cards.map(x=>({...x,on:true}));c.docTitle=r.document?.title||'';c.step='review'}
+ catch(err){if(cardsAi!==c)return;c.step='setup';c.error=String(err.message||err)}
+ finally{modalBusy=false}
+ cardsAiRender()
+}
+async function cardsAiSave(){
+ const c=cardsAi,t=c&&cardsAiBasicType();if(!c||!t){toast('Kein passender Kartentyp gefunden.');return}
+ const pick=c.cards.filter(x=>x.on&&x.front.trim()&&x.back.trim());
+ if(!pick.length){c.error='Bitte mindestens eine Karte auswählen.';cardsAiRender();return}
+ if(!c.deck){c.error='Bitte einen Stapel wählen.';cardsAiRender();return}
+ const [f,b]=t.fields.map(x=>x.name),html=x=>e(x.trim()).replace(/\r?\n/g,'<br>');let ok=0,dup=0,last=null;c.error='';modalBusy=true;
+ const sb=modal.querySelector('#cai-save');if(sb){sb.disabled=true;sb.textContent='Wird übernommen …'}
+ try{for(const x of pick){const r=await engineCall('editor-save',{type_id:t.id,deck_id:c.deck,card_id:null,fields:{[f]:html(x.front),[b]:html(x.back)},tags:'aus-Folien'});if(r.saved){ok++;last=r;x.done=true}else{dup++;x.on=false}}}
+ catch(err){c.error=String(err.message||err)}
+ finally{modalBusy=false}
+ if(last)engineAcceptList(last);c.cards=c.cards.filter(x=>!x.done);
+ if(!c.error&&!c.cards.some(x=>x.on)){cardsAi=null;closeModal();render();toast(ok+' '+(ok===1?'Karte':'Karten')+' übernommen'+(dup?' · '+dup+' gab es schon':'')+' · Schlagwort „aus-Folien“');return}
+ if(dup&&!c.error)c.error=dup+' Karte(n) gab es schon – sie wurden übersprungen.';
+ cardsAiRender();if(ok)toast(ok+' Karten übernommen.')
+}
+
+// ---- Update-Prüfung (V38): neueste Veröffentlichung auf GitHub, höchstens alle 6 Stunden
+const updateUi={data:null,checking:false,error:''};
+async function updateCheck(force=false){if(!engineToken||editorWindowMode||updateUi.checking)return;if(!force&&!state.updateAuto)return;updateUi.checking=true;updateUi.error='';if(force)renderDesign();
+ try{updateUi.data=await engineCall('update-check',{force})}catch(err){updateUi.error=String(err.message||err)}finally{updateUi.checking=false}
+ renderDesign();if(state.view==='home'&&!modal.open)render();if(force&&updateUi.data&&!updateUi.data.newer)toast('Du hast die neueste Version ('+updateUi.data.current+').')}
+function updateDownloadHref(){const d=updateUi.data;return d?.dmg||d?.page||''}
+function updateBanner(){const d=updateUi.data;if(!d?.newer||state.updateDismissed===d.latest)return '';
+ return '<section class="update-banner" role="status"><span class="update-dot" aria-hidden="true"></span><div><strong>Day by Day '+e(d.latest)+' ist verfügbar</strong><span class="subtle">Du nutzt Version '+e(d.current||'?')+'. Deine Daten bleiben beim Aktualisieren erhalten.</span></div><div class="update-actions">'+btn('Was ist neu','update-notes','','plain')+'<a class="btn primary" href="'+e(updateDownloadHref())+'" target="_blank" rel="noopener noreferrer">'+ico('arrow',14)+'Herunterladen</a>'+btn('Später','update-later','','light')+'</div></section>'}
+function updateSettingsHTML(){const d=updateUi.data;const when=d?.checked?new Date(d.checked).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ return '<p class="subtle" style="margin:0 0 8px">Installierte Version: '+e(d?.current||'38.0')+(d?' · neueste: '+e(d.latest):'')+(when?' · geprüft '+e(when):'')+'</p>'+
+ (d?.newer?'<p style="margin:0 0 8px"><a class="btn primary" href="'+e(updateDownloadHref())+'" target="_blank" rel="noopener noreferrer">Version '+e(d.latest)+' herunterladen</a></p>':'')+
+ (updateUi.error?'<p class="cai-error" style="margin:0 0 8px">'+e(updateUi.error)+'</p>':'')+
+ '<label class="update-auto"><input type="checkbox" class="check" data-action="update-auto" '+(state.updateAuto?'checked':'')+'><span>Automatisch nach neuen Versionen suchen</span></label>'+
+ '<button type="button" class="btn light" data-action="update-check" '+(updateUi.checking?'disabled':'')+'>'+(updateUi.checking?'Wird geprüft …':'Jetzt prüfen')+'</button>'}
+function updateNotes(){const d=updateUi.data;if(!d)return;
+ showModal(d.name||('Day by Day '+d.latest),'<div class="update-notes">'+(d.notes?'<pre>'+e(d.notes)+'</pre>':'<p class="subtle">Für diese Version gibt es keine Versionshinweise.</p>')+'</div><h3 class="update-steps-title">So aktualisierst du</h3><ol class="update-steps"><li>Day by Day '+e(d.latest)+' herunterladen und die DMG-Datei öffnen.</li><li>Die App in den Ordner „Programme“ ziehen und „Ersetzen“ wählen.</li><li>Day by Day neu starten – Karten, Planer und Dokumente bleiben erhalten.</li></ol><p><a class="btn primary" href="'+e(updateDownloadHref())+'" target="_blank" rel="noopener noreferrer">Jetzt herunterladen</a></p>',()=>true);const fa=modal.querySelector('.form-actions');if(fa)fa.innerHTML='<button type="button" class="btn light" data-action="close-modal">Schließen</button>'}
 function engineAdd(id){return edOpen(id||'')}
 function engineAddFromReview(){const s=nativeState.session;if(!s||nativeState.busy||modal.open)return;if(!nativeState.ownEngine){toast('Bitte die Lernsitzung zuerst pausieren.');return}return edOpen(s.card?.deck_id||s.deck_id||'')}
 function engineEditCard(id){return edOpen('',id)}
@@ -4636,10 +4800,10 @@ modal.addEventListener('close',docReleasePreview);
 installImmersiveFocus();
 // A fresh demo lives exclusively in its own document, never in the native collection.
 const tutorialSteps=[
- {icon:'home',title:'Willkommen bei Day by Day.',body:'Dein Studium, deine Planung und dein Lernen an einem Ort. Du entscheidest, welche Bereiche du brauchst.',items:[['home','Übersicht','Sieh, was heute ansteht und welche Fristen näher rücken.'],['spark','Dein eigener Workspace','Passe in Einstellungen Begrüßung, Farben und Navigation an.']]},
+ {icon:'home',title:'Willkommen bei Day by Day.',body:'Dein Studium, deine Planung und dein Lernen an einem Ort. Oben findest du fünf Bereiche: Übersicht, Module, Planung, Lernen und Schreiben.',items:[['home','Übersicht','Sieh, was heute ansteht und welche Fristen näher rücken.'],['spark','Dein eigener Workspace','Passe in Einstellungen Begrüßung, Farben und Navigation an.']]},
  {icon:'folder',title:'Dein Studium organisieren.',body:'Lege unter Module zuerst deine Studienfächer an. Darin kannst du Veranstaltungen, Dokumente, Aufgaben und Lernpläne bündeln.',items:[['folder','Module & Ordner','Nutze Semesterordner und eigene Modulfarben.'],['note','Unterlagen & Arbeiten','Sammle Skripte und organisiere Haus- oder Abschlussarbeiten.']]},
- {icon:'calendar',title:'Plane deine Woche.',body:'Erstelle Aufgaben, Lernblöcke und Termine über das Plus. Verschiebe Einträge im Kalender per Drag & Drop und hake Erledigtes ab.',items:[['repeat','Wiederkehrende Aufgaben','Wöchentliche Aufgaben werden montags zurückgesetzt.'],['flag','Fristen & Fehlzeiten','Behalte Prüfungen, Abgaben und erlaubte Fehlzeiten im Blick.']]},
- {icon:'book',title:'Lernen in deinem Tempo.',body:'Erstelle Lernpläne mit eigenen Schritten, importiere oder erstelle Anki-Stapel und starte deinen Fokus-Timer.',items:[['cards','Karteikarten','In der Mac-App nutzt du die originale Anki-Engine.'],['clock','Fokus & Prüfungstraining','Lernintervalle einstellen; mit eigenen Unterlagen separat KI-Training starten.']]},
+ {icon:'calendar',title:'Plane deine Woche.',body:'Unter Planung findest du Meine Woche, Kalender, Stundenplan und Abgaben. Erstelle Aufgaben, Lernblöcke und Termine über das Plus und verschiebe Einträge per Drag & Drop.',items:[['repeat','Wiederkehrende Aufgaben','Wöchentliche Aufgaben werden montags zurückgesetzt.'],['flag','Fristen & Fehlzeiten','Behalte Prüfungen, Abgaben und erlaubte Fehlzeiten im Blick.']]},
+ {icon:'book',title:'Lernen in deinem Tempo.',body:'Unter Lernen findest du Lernpläne mit deinen Karteikarten und den Fokus-Timer.',items:[['cards','Karteikarten','Eigene Lern-Engine mit FSRS; Anki-Dateien lassen sich importieren und exportieren.'],['clock','Fokus & Prüfungstraining','Lernintervalle einstellen; mit eigenen Unterlagen separat KI-Training starten.']]},
  {icon:'check',title:'Alles bereit für deinen Start.',body:'Dein Planer und deine Karteikarten bleiben lokal auf deinem Mac. Wähle in den Einstellungen einen Sicherungsordner.',items:[['folder','Sichern & wiederherstellen','Eine Sicherungs-ZIP genügt für den Umzug auf einen anderen Mac.'],['book','Immer wieder nachlesen','Die Kurzanleitung findest du jederzeit unter Einstellungen.']]}
 ];
 function tutorialOpen(){
@@ -4821,7 +4985,7 @@ if(typeof setInterval==='function'&&!editorWindowMode)setInterval(focusTick,500)
 if(typeof setInterval==='function'&&!editorWindowMode&&calendarBridge())setInterval(()=>calendarRequest('refresh'),60000);
 if(typeof setInterval==='function'&&engineToken&&!editorWindowMode)setInterval(()=>{if(zoteroVisible())void zoteroRefresh(false)},60000);
 if(engineToken&&editorWindowMode){plannerInit().catch(()=>{}).then(editorWindowStart);}
-else if(engineToken){Promise.all([workspaceInit(),plannerInit()]).then(()=>{maybeShowTutorial();homeRefresh()});}
+else if(engineToken){Promise.all([workspaceInit(),plannerInit()]).then(()=>{maybeShowTutorial();homeRefresh();setTimeout(()=>void updateCheck(false),4000)});}
 </script>
 </body>
 </html>
