@@ -336,3 +336,15 @@ Karteikarten und MC-Abfrage mit Beispieldaten, Erledigt-Filter,
 Tutorial beim ersten Start / nach Neustart / alte Daten, separate
 Sicherung/Wiederherstellung mit Testdaten. Kein nativer macOS-Build
 oder vollständiger Anki-End-to-End-Test in dieser Umgebung.
+
+Version 38.0 – eigene Lern-Engine
+- Lernen ohne Anki-Bibliothek: eigene Engine mit FSRS 6, gleiche Regeln wie Anki
+  (Lernschritte, Streuung, Mindestabstände, Bildverdeckung, Lückentext, Eintippen).
+- Erster Start: bisherige Anki-Sammlung wird einmal vollständig übernommen
+  (Karten, Notizen, Lernverlauf, Medien, Optionen) und nachgezählt; vorher
+  Sicherheitskopie, die Anki-Datei bleibt unverändert. Prüfbericht wird angezeigt.
+- Ordner zeigen immer die Summe ihrer Unterstapel; „Alle lernen“ zeigt genau diese Karten.
+- Vollständige Sicherung und Wiederherstellung enthalten die neue Datenbank.
+- Geprüft gegen Anki: 19.352 Kartenzustände, 12.000 Antworten Feld für Feld,
+  2.000+ Kartendarstellungen, 3.010 Eingabevergleiche, 7.464 Beschriftungen,
+  90 simulierte Lerntage, 45 Funktionsprüfungen, Sicherung und Wiederherstellung.

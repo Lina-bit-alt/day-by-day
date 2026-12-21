@@ -3,7 +3,8 @@ from pathlib import Path
 import argparse,fcntl,json,os,sqlite3,stat,tempfile,uuid,zipfile,datetime,shutil,sys
 
 REQUIRED=("collection.anki2","planer.sqlite3","module-dokumente.sqlite3","pruefungstraining.sqlite3")
-TABLES={"collection.anki2":{"col","cards","notes","revlog"},"planer.sqlite3":{"planner"},
+OWN="lernstand/lernstand.sqlite3"
+TABLES={"collection.anki2":{"col","cards","notes","revlog"},OWN:{"meta","decks","notetypes","notes","cards","revlog"},"planer.sqlite3":{"planner"},
         "module-dokumente.sqlite3":{"module_workspace","documents"},"pruefungstraining.sqlite3":{"exams"}}
 
 def manifest(z):
@@ -24,11 +25,16 @@ def manifest(z):
     m=json.loads(z.read("Sicherung.json"))
     if not isinstance(m,dict) or m.get("format")!=1 or m.get("app")!="Day by Day":
         raise ValueError("Dies ist keine kompatible vollständige Day-by-Day-Sicherung.")
-    for name in REQUIRED:
+    names={i.filename for i in z.infolist()}
+    for name in required_for("AnkiEngine/"+OWN in names):
         try: info=z.getinfo("AnkiEngine/"+name)
         except KeyError:raise ValueError("Die Sicherung ist unvollständig: "+name)
         if info.is_dir() or info.file_size<100:raise ValueError("Die Sicherung ist unvollständig: "+name)
     return m
+
+def required_for(own):
+    """Mit eigener Lern-Engine ersetzt lernstand.sqlite3 die Anki-Sammlung als Pflichtdatei."""
+    return (OWN,)+REQUIRED[1:] if own else REQUIRED
 
 def inspect_archive(archive_path):
     with zipfile.ZipFile(archive_path) as z:
@@ -39,7 +45,7 @@ def inspect_archive(archive_path):
                 "bytes":Path(archive_path).stat().st_size,"files":len(z.infolist())}
 
 def validate_databases(stage):
-    for name in REQUIRED:
+    for name in required_for((stage/OWN).is_file()):
         db=stage/name
         if not db.is_file():raise ValueError("Sicherungsdatei fehlt: "+name)
         with sqlite3.connect(f"{db.as_uri()}?mode=ro",uri=True) as conn:
@@ -88,7 +94,7 @@ def previous_path(path,root):
     path=Path(path).absolute();root=Path(root).absolute()
     if path.parent!=root.parent or not path.name.startswith("AnkiEngine-vor-Wiederherstellung-") or path.is_symlink() or not path.is_dir():
         raise ValueError("Der vorherige Datenstand wurde nicht gefunden.")
-    if any((path/name).is_symlink() for name in REQUIRED):raise ValueError("Ungültige Datenbank im vorherigen Stand.")
+    if any((path/name).is_symlink() for name in REQUIRED+(OWN,)):raise ValueError("Ungültige Datenbank im vorherigen Stand.")
     return path
 
 def switch_previous(path,root):

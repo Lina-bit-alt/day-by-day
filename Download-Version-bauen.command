@@ -34,6 +34,7 @@ if ! xcrun --find swiftc >/dev/null 2>&1; then
 fi
 for f in main.swift Info.plist DayByDay.entitlements DayByDay.icns Day-by-Day-Demo.html \
          engine/server.py engine/requirements.txt engine/day-by-day-funktionsvorschau-v37.html engine/chatgpt_plan.py engine/vendor/mathjax-tex-svg.js \
+         engine/lernengine.py engine/lernkern.py engine/lernrender.py engine/lerneditor.py engine/anki_bruecke.py engine/export_anki.py engine/stock_notetypes.json \
          "So installierst du Day by Day.txt"; do
     [[ -f "$SRC/$f" ]] || { echo "Datei fehlt: $f – bitte das Paket vollständig entpacken."; exit 1; }
 done
@@ -106,6 +107,7 @@ cp "$SRC/Info.plist" "$BUNDLE/Contents/Info.plist"
 cp "$SRC/DayByDay.icns" "$SRC/Day-by-Day-Demo.html" "$BUNDLE/Contents/Resources/"
 for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py chatgpt_plan.py \
          backup_bundle.py backup_manager.py restore_backup.py requirements.txt LICENSE.txt \
+         lernengine.py lernkern.py lernrender.py lerneditor.py anki_bruecke.py export_anki.py stock_notetypes.json \
          day-by-day-funktionsvorschau-v37.html; do
     cp "$SRC/engine/$f" "$BUNDLE/Contents/Resources/engine/$f"
 done

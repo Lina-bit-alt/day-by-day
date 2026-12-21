@@ -45,7 +45,8 @@ def full_backup(engine, planner, docs, exams, folder=None, prefix="Day-by-Day-Si
     try:
         # The HTTP server is single-threaded. Flush and close Anki while copying.
         # Other local SQLite files are copied using SQLite's snapshot API.
-        media = Path(engine.col.media.dir()).resolve()
+        own = hasattr(engine, "store")  # eigene Lern-Engine: lernstand/ statt collection.anki2
+        media = (root / "collection.media").resolve() if own else Path(engine.col.media.dir()).resolve()
         engine.col.close()
         try:
             with tempfile.TemporaryDirectory(prefix="daybyday-snapshot-") as temp:
@@ -62,10 +63,25 @@ def full_backup(engine, planner, docs, exams, folder=None, prefix="Day-by-Day-Si
                             store.db.backup(copy)
                         archive.write(snapshot, "AnkiEngine/" + fn)
                     collection = root / "collection.anki2"
-                    if not collection.is_file():
+                    if own:
+                        snapshot = temp / "lernstand.sqlite3"
+                        source = sqlite3.connect(root / "lernstand" / "lernstand.sqlite3")
+                        with sqlite3.connect(snapshot) as copy:
+                            source.backup(copy)
+                        source.close()
+                        archive.write(snapshot, "AnkiEngine/lernstand/lernstand.sqlite3")
+                        for extra in (root / "lernstand").glob("*.json"):
+                            archive.write(extra, "AnkiEngine/lernstand/" + extra.name)
+                        own_media = root / "lernstand" / "medien"
+                        for path in (own_media.iterdir() if own_media.is_dir() else []):
+                            if path.is_symlink():
+                                raise ValueError("Eine Mediendatei ist eine symbolische Verknüpfung.")
+                            if path.is_file():
+                                archive.write(path, "AnkiEngine/lernstand/medien/" + path.name)
+                    if not collection.is_file() and not own:
                         raise ValueError("Die originale Anki-Sammlung fehlt.")
                     # Copy collection + its companion media database (if present).
-                    files = [collection]
+                    files = [collection] if collection.is_file() else []
                     files.extend(p for p in root.glob("collection.media.db*") if p.is_file())
                     files.extend(p for p in root.glob("collection.anki2-*") if p.is_file())
                     files.extend(p for p in root.glob("imported-apkg-*.json") if p.is_file())
@@ -73,7 +89,7 @@ def full_backup(engine, planner, docs, exams, folder=None, prefix="Day-by-Day-Si
                         if path.is_symlink():
                             raise ValueError("Eine Sammlungsdatei ist eine symbolische Verknüpfung.")
                         archive.write(path, "AnkiEngine/" + path.name)
-                    if media.is_dir():
+                    if media.is_dir() and (not own or collection.is_file()):
                         if media.parent != root:
                             raise ValueError("Der Anki-Medienordner liegt außerhalb der Sammlung.")
                         for path in media.iterdir():

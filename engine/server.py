@@ -599,6 +599,60 @@ def import_bundled_deck(engine, package):
     tmp.replace(marker)
     return result
 
+def open_engine(data):
+    """Eigene Lern-Engine (Standard). Beim ersten Start wird die bisherige Anki-Sammlung
+    einmalig übernommen; die Anki-Datei selbst bleibt unverändert liegen.
+    Notfall: Datei lernstand/ANKI-MODUS anlegen -> wieder mit der Anki-Sammlung lernen."""
+    from lernengine import LernEngine, create_empty_store
+    from lerneditor import LernNoteEditor
+    own=data/"lernstand"/"lernstand.sqlite3"
+    if (data/"lernstand"/"ANKI-MODUS").exists() and (data/"collection.anki2").exists():
+        engine=Engine(data);return engine,NoteEditor(engine,SafeCard)
+    if not own.exists():
+        data.mkdir(parents=True,exist_ok=True)
+        if (data/"collection.anki2").exists():
+            from anki_bruecke import migrate
+            lock=(data/".day-by-day-engine.lock").open("a+")
+            try:
+                fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RuntimeError("Day by Day läuft bereits. Bitte das bestehende Fenster verwenden.")
+            try:
+                # Sicherheitskopie der Anki-Sammlung vor der Übernahme
+                safe=data/"backups"/("vor-uebernahme-"+time.strftime("%Y-%m-%d-%H%M%S"));safe.mkdir(parents=True,exist_ok=True)
+                for f in data.glob("collection.anki2*"):shutil.copy2(f,safe/f.name)
+                staging=data/"lernstand-uebernahme"
+                shutil.rmtree(staging,ignore_errors=True)
+                report=migrate(data,staging)
+                report["geprueft"]=verify_migration(data,staging/"lernstand")
+                if not all(report["geprueft"].values()):
+                    raise RuntimeError("Die Übernahme der Anki-Sammlung war nicht vollständig. Es wurde nichts verändert: "+json.dumps(report["geprueft"]))
+                (staging/"lernstand"/"uebernahme.json").write_text(json.dumps(report,ensure_ascii=False,indent=1),encoding="utf-8")
+                (staging/"lernstand").rename(data/"lernstand");shutil.rmtree(staging,ignore_errors=True)
+            finally:
+                lock.close()
+        else:
+            create_empty_store(data)
+    engine=LernEngine(data);engine.sanitizer_cls=SafeCard
+    return engine,LernNoteEditor(engine,SafeCard)
+
+def verify_migration(data,folder):
+    """Zählt Karten, Notizen, Verlauf und Medien in beiden Datenbeständen nach."""
+    import sqlite3 as sq
+    a=sq.connect(f"file:{data/'collection.anki2'}?mode=ro",uri=True);b=sq.connect(folder/"lernstand.sqlite3")
+    try:
+        out={}
+        for name,qa,qb in (("Karten","select count(),coalesce(sum(id),0),coalesce(sum(due+ivl+reps+lapses),0) from cards","select count(),coalesce(sum(id),0),coalesce(sum(due+ivl+reps+lapses),0) from cards"),
+                           ("Notizen","select count(),coalesce(sum(id),0) from notes","select count(),coalesce(sum(id),0) from notes"),
+                           ("Verlauf","select count(),coalesce(sum(id),0),coalesce(sum(ease+ivl),0) from revlog","select count(),coalesce(sum(id),0),coalesce(sum(ease+ivl),0) from revlog")):
+            out[name]=a.execute(qa).fetchone()==b.execute(qb).fetchone()
+        media_a=sorted(p.name for p in (data/"collection.media").iterdir()) if (data/"collection.media").is_dir() else []
+        media_b=sorted(p.name for p in (folder/"medien").iterdir())
+        out["Medien"]=media_a==media_b
+        return out
+    finally:
+        a.close();b.close()
+
 def serve(args):
     import os, time
     if args.parent_pid is not None:
@@ -611,8 +665,7 @@ def serve(args):
                     os.kill(os.getpid(),signal.SIGINT)
                     return
         threading.Thread(target=watch_parent,daemon=True,name="native-parent-watchdog").start()
-    engine=Engine(Path(args.data).expanduser())
-    editor=NoteEditor(engine,SafeCard)
+    engine,editor=open_engine(Path(args.data).expanduser())
     docs=DocumentsStore(engine.path/"module-dokumente.sqlite3")
     from chatgpt_plan import ChatGPTPlan
     exams=ExamStore(engine.path/"pruefungstraining.sqlite3",docs,plan=ChatGPTPlan(engine.path))
