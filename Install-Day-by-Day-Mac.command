@@ -6,7 +6,7 @@ APP_HOME="$HOME/Library/Application Support/Day by Day Neustart"
 RUNTIME="$APP_HOME/AnkiEngine-runtime/venv/bin/python"
 DEST="$HOME/Applications"
 APP="$DEST/Day by Day Neustart.app"
-VERSION="37.0"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$(cd "$(dirname "$0")" && pwd)/Info.plist" 2>/dev/null || echo 38.0)"
 BUILD=""
 finish_error() {
     code=$?

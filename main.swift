@@ -554,7 +554,6 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = main.configuration.websiteDataStore
-        config.processPool = main.configuration.processPool
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.userContentController.add(self, name: "dayByDayEditorWindow")
         config.userContentController.add(self, name: "dayByDayImagePaste")
