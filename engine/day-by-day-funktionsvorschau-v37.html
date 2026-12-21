@@ -1262,6 +1262,7 @@ body.review-focus .review-actions{max-width:1040px;width:100%;margin:0 auto}
 .review-mini-counts .mini-count.current{border-bottom-color:currentColor}
 body.review-focus .review-mini-counts{display:inline-flex}
 .engine-queue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.task-date-row{display:flex;align-items:flex-end;gap:8px}.task-date-row>label{flex:1}.task-date-clear{margin-bottom:2px}.task-date-clear[hidden],.task-date-hint[hidden]{display:none}.task-date-hint{margin-top:4px}
 </style>
 <style id="personal-color-styles"></style>
 <style>
@@ -2032,7 +2033,20 @@ function editPlanSteps(id){
 }
 function editTopic(id,index){const p=state.plans.find(x=>x.id===id),t=p?.topics[index];if(!t)return;showModal('Lernthema bearbeiten',field('Thema','title',t.name),v=>{if(!v.title.trim())return false;t.name=v.title.trim()},()=>{if(!window.confirm('Thema „'+t.name+'“ und seine Lernschritte entfernen?'))return false;p.topics.splice(index,1);for(const card of p.cards){if(card.topic===index)card.topic=null;else if(Number.isInteger(card.topic)&&card.topic>index)card.topic--}})}
 function newTopic(id){const p=state.plans.find(x=>x.id===id);if(!p)return;showModal('Neues Lernthema',field('Thema','title',''),v=>{if(!v.title.trim())return false;p.topics.push({name:v.title.trim(),done:p.steps.map(()=>false)})})}
-function editAssignedTask(id,a,date){let t=state.tasks.find(x=>x.id===id),exists=!!t;const assignment=a||contextDefault();if(!t)t={id:uid(),title:'',date:date||(state.view==='calendar'?state.selectedDay:state.view==='week'?state.weekDay:tkey),repeat:assignment==='general'&&state.view!=='calendar'&&(state.view!=='week'||weekIsCurrent()),done:false,...parseAssignment(assignment)};showModal(exists?'Aufgabe bearbeiten':'Neue Aufgabe',field('Aufgabe','title',t.title)+selectField('Zuordnung','assignment',assignmentOf(t),assignmentOptions())+field('Datum','date',t.date,'date')+'<label style="display:flex;align-items:center;gap:8px"><input class="check" type="checkbox" name="repeat" value="yes" '+(t.repeat?'checked':'')+'> Jeden Montag zurücksetzen</label>',f=>{if(!f.title.trim())return false;Object.assign(t,{title:f.title.trim(),date:f.date,repeat:f.repeat==='yes',...parseAssignment(f.assignment)});if(!exists)state.tasks.push(t);calendarReveal('task',f.date)},exists?()=>state.tasks=state.tasks.filter(x=>x.id!==t.id):null)}
+function editAssignedTask(id,a,date){let t=state.tasks.find(x=>x.id===id),exists=!!t;const assignment=a||contextDefault();
+ if(!t){const repeat=!date&&assignment==='general'&&state.view!=='calendar'&&(state.view!=='week'||weekIsCurrent());
+  // Wöchentliche Aufgaben bekommen kein automatisches Datum: ohne Datum erscheinen sie jede Woche in der Aufgabenliste, aber nicht im Kalender.
+  t={id:uid(),title:'',date:repeat?'':(date||(state.view==='calendar'?state.selectedDay:state.view==='week'?state.weekDay:tkey)),repeat,done:false,...parseAssignment(assignment)}}
+ const dateHint='<p class="inline-explain task-date-hint">Wöchentliche Aufgaben ohne Datum erscheinen ab jedem Montag in deiner Aufgabenliste, aber nicht im Kalender. Mit Datum stehen sie jede Woche an diesem Wochentag im Kalender.</p>';
+ const form=showModal(exists?'Aufgabe bearbeiten':'Neue Aufgabe',field('Aufgabe','title',t.title)+selectField('Zuordnung','assignment',assignmentOf(t),assignmentOptions())+'<label style="display:flex;align-items:center;gap:8px"><input class="check" type="checkbox" name="repeat" value="yes" '+(t.repeat?'checked':'')+'> Wöchentliche Aufgabe (jeden Montag zurücksetzen)</label>'+'<div class="task-date-row">'+field('Datum','date',validDay(t.date)?t.date:'','date',false)+'<button type="button" class="btn plain task-date-clear" data-task-date-clear>Kein Datum</button></div>'+dateHint,
+  f=>{if(!f.title.trim())return false;const repeat=f.repeat==='yes',d=validDay(f.date)?f.date:'';if(!d&&!repeat){toast('Bitte ein Datum wählen – nur wöchentliche Aufgaben können ohne Datum sein.');return false}Object.assign(t,{title:f.title.trim(),date:d,repeat,...parseAssignment(f.assignment)});if(!exists)state.tasks.push(t);if(d)calendarReveal('task',d)},exists?()=>state.tasks=state.tasks.filter(x=>x.id!==t.id):null);
+ taskDateFormInit()}
+function taskDateFormInit(){
+ const f=modal.querySelector('form')||modal;const rep=f.querySelector('input[name=repeat]'),date=f.querySelector('input[name=date]'),clear=f.querySelector('[data-task-date-clear]'),hint=f.querySelector('.task-date-hint');if(!rep||!date)return;
+ const sync=()=>{const on=rep.checked;if(clear)clear.hidden=!on||!date.value;if(hint)hint.hidden=!on;if(on&&!date.value)date.setAttribute('aria-label','Datum (optional)');date.required=!on};
+ rep.addEventListener('change',sync);date.addEventListener('input',sync);date.addEventListener('change',sync);
+ if(clear)clear.addEventListener('click',()=>{date.value='';date.dispatchEvent(new Event('change',{bubbles:true}));sync()});sync()
+}
 function editAssignedDeadline(id,a,date,kind='Frist'){let d=state.deadlines.find(x=>x.id===id),exists=!!d;const assignment=a||contextDefault();if(!d)d={id:uid(),title:'',module:'',date:date||(state.view==='calendar'?state.selectedDay:tkey),time:'',kind,status:'Offen',notes:'',...parseAssignment(assignment)};showModal(exists?'Termin / Frist bearbeiten':'Neuer Termin / neue Frist',field('Titel','title',d.title)+selectField('Zuordnung','assignment',assignmentOf(d),assignmentOptions())+selectField('Art','kind',d.kind||'Frist',[['Frist','Frist / Abgabe'],['Termin','Termin'],['Klausur','Klausur / Prüfung']])+'<div class="form-grid">'+field('Datum','date',d.date,'date')+field('Uhrzeit (optional)','time',d.time||'','time',false)+'</div>'+selectField('Status','status',d.status,['Offen','In Arbeit','Erledigt'].map(x=>[x,x]))+'<label class="field-label">Notizen<textarea name="notes" class="field">'+e(d.notes)+'</textarea></label>',f=>{if(!f.title.trim())return false;const {assignment,...values}=f;Object.assign(d,values,parseAssignment(assignment));d.module=assignmentLabel(d);if(!exists)state.deadlines.push(d);calendarReveal('deadline',d.date)},exists?()=>state.deadlines=state.deadlines.filter(x=>x.id!==d.id):null)}
 function thesisNav(){return subnav([['overview','Übersicht'],['docs','Dokumente'],['literature','Literatur'],['tasks','Aufgaben'],['dates','Termine & Fristen'],['notes','Notizen']],state.thesisTab,'thesis-tab')}
 function thesisResearch(){const t=state.thesis;return '<div class="thesis-research"><div><h3>Forschungsfrage / Arbeitstitel</h3><p>'+e(t.question||'Noch keine Forschungsfrage eingetragen.')+'</p></div>'+iconBtn('edit','edit-thesis','Arbeitstitel bearbeiten')+'</div>'}
@@ -3621,9 +3635,9 @@ function homeSortDate(a,b){return a.date.localeCompare(b.date)||String(a.time||'
 function homeData(){
  const tasks=state.tasks.filter(t=>validDay(t.date)),sessions=state.sessions.filter(s=>validDay(s.date));
  const last=dateKey(plus(monday,6)),first=dateKey(monday);
- const week=tasks.filter(t=>t.date>=first&&t.date<=last);
+ const week=state.tasks.filter(t=>validDay(t.date)?t.date>=first&&t.date<=last:!!t.repeat);
  const todayTasks=tasks.filter(t=>!t.repeat&&t.date===tkey);
- const repeat=tasks.filter(t=>t.repeat&&t.date<=last);
+ const repeat=state.tasks.filter(t=>t.repeat&&(!t.date||validDay(t.date)&&t.date<=last));
  const overdue=tasks.filter(t=>!t.repeat&&!t.done&&t.date<tkey).map(x=>({kind:'task',x})).concat(sessions.filter(s=>!s.done&&s.date<tkey).map(x=>({kind:'session',x}))).sort((a,b)=>homeSortDate(a.x,b.x));
  const todayRows=todayTasks.map(x=>({kind:'task',x})).concat(sessions.filter(s=>s.date===tkey).map(x=>({kind:'session',x}))).sort((a,b)=>Number(!!a.x.done)-Number(!!b.x.done)||Number(a.kind==='task')-Number(b.kind==='task'));
  const dates=state.deadlines.filter(d=>!isPrivateAppointment(d)&&homeOpenDeadline(d)).sort(homeSortDate);
@@ -3888,7 +3902,7 @@ function plannerStatus(){
 function resetRecurringWeek(){
  const wk=dateKey(monday);
  let changed=false;const reset=state.weekStart&&state.weekStart<wk;
- for(const t of state.tasks){if(!t.repeat)continue;if(validDay(t.date)&&t.date<wk){t.date=dateKey(plus(monday,(dateFrom(t.date).getDay()+6)%7));changed=true;if(reset)t.done=false}else if(reset&&t.date>=wk&&t.date<=dateKey(plus(monday,6))){if(t.done){t.done=false;changed=true}}}
+ for(const t of state.tasks){if(!t.repeat)continue;if(!t.date){if(reset&&t.done){t.done=false;changed=true}continue}if(validDay(t.date)&&t.date<wk){t.date=dateKey(plus(monday,(dateFrom(t.date).getDay()+6)%7));changed=true;if(reset)t.done=false}else if(reset&&t.date>=wk&&t.date<=dateKey(plus(monday,6))){if(t.done){t.done=false;changed=true}}}
  if(!state.weekStart||reset){state.weekStart=wk;changed=true}
  return changed
 }

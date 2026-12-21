@@ -12,6 +12,10 @@ DAY BY DAY – VERSION 37.3
   für den laufenden Lernblock; die Art der aktuellen Karte ist unterstrichen.
 - Fokus-Timer: Läuft er, zeigt eine kleine Uhr die Restzeit in allen
   anderen Bereichen, beim Lernen oben in der Mitte.
+- Wöchentliche Aufgaben bekommen kein automatisches Datum mehr. Ohne Datum
+  erscheinen sie ab jedem Montag in der Aufgabenliste, aber nicht im Kalender;
+  ein Datum kann man selbst zuweisen oder mit „Kein Datum“ wieder entfernen.
+- Kopfzeile ohne Button „Aufgabe“.
 - Zotero: Zitierstil wählbar (APA 7, DGPs, Harvard, Chicago, MLA,
   DIN 1505-2, IEEE, Vancouver oder ein anderer installierter Zotero-Stil).
 
