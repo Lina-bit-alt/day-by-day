@@ -8,6 +8,8 @@ DAY BY DAY – VERSION 37.3
 - Bildverdeckung: eigener Button „Bildverdeckung“ in der Stapelübersicht.
 - Fokusansicht beim Lernen ruhiger: Zähler und Stapelpfad ausgeblendet,
   Bedienleiste gedimmt, Karte im Mittelpunkt.
+- Fokusansicht: schmale Restanzeige über der Karte (neu · lernen · wiederholen)
+  für den laufenden Lernblock; die Art der aktuellen Karte ist unterstrichen.
 - Fokus-Timer: Läuft er, zeigt eine kleine Uhr die Restzeit in allen
   anderen Bereichen, beim Lernen oben in der Mitte.
 - Zotero: Zitierstil wählbar (APA 7, DGPs, Harvard, Chicago, MLA,
