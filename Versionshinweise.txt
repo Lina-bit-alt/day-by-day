@@ -348,6 +348,13 @@ Version 38.0 – eigene Lern-Engine
 - Neuer Kartenstil: Frage in ruhiger Serifenschrift, Antwort klar abgesetzt,
   Inhalt mittig, Lücken in Rosé; passt sich dem dunklen Modus an.
   Eigene Vorlagen-Stile bleiben unverändert.
+- Neuer Stil „Schlicht“ (Einstellungen → Stil): neutrale Flächen ohne Farbfüllungen,
+  feine Linien, Systemschrift, ruhige Bewertungsknöpfe; hell und dunkel.
+- Beim Lernen: „Aussetzen“-Menü mit „Heute überspringen“ (−), „Karte aussetzen“ (A)
+  und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
+- Bildverdeckung: auch aus Anki übernommene Notizen lassen sich jetzt bearbeiten.
+  Drehung, Farbe und Textbeschriftungen aus Anki bleiben erhalten. Masken können auch
+  während des Lernens geändert und ergänzt werden; der Lernstand bleibt erhalten.
 - Geprüft gegen Anki: 19.352 Kartenzustände, 12.000 Antworten Feld für Feld,
   2.000+ Kartendarstellungen, 3.010 Eingabevergleiche, 7.464 Beschriftungen,
   90 simulierte Lerntage, 45 Funktionsprüfungen, Sicherung und Wiederherstellung.

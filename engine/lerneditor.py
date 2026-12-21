@@ -25,6 +25,10 @@ class Note:
         return out
 
 
+IO_KNOWN = {"left", "top", "width", "height", "rx", "ry", "points", "oi"}
+IO_KEEP_RE = re.compile(r"\{\{c\d{1,3}::image-occlusion:[a-z-]{1,20}(?::(?:\\.|[^{}<>\\])*)?\}\}")
+
+
 class LernNoteEditor:
     def __init__(self, engine, sanitizer):
         self.engine = engine
@@ -132,7 +136,22 @@ class LernNoteEditor:
                 spec = f"rect:left={x:.6f}:top={y:.6f}:width={w:.6f}:height={h:.6f}"
             else:
                 raise ValueError("Unbekannte Maskenform.")
+            # Zusätzliche Anki-Angaben (z. B. Drehung, Farbe) unverändert mitführen
+            extra = mask.get("extra") or {}
+            if not isinstance(extra, dict) or len(extra) > 12:
+                raise ValueError("Ungültige Maskenangaben.")
+            for key, value in extra.items():
+                if not re.fullmatch(r"[a-zA-Z]{1,20}", str(key)) or key in IO_KNOWN or not isinstance(value, str) or len(value) > 200 or re.search(r"[{}<>\n]", value):
+                    raise ValueError("Ungültige Maskenangabe.")
+                spec += ":" + key + "=" + value.replace("\\", "\\\\").replace(":", "\\:")
             out.append("{{c" + str(group) + "::image-occlusion:" + spec + (":oi=1" if info.get("mode") == "all" else "") + "}}")
+        keep = info.get("keep") or []
+        if not isinstance(keep, list) or len(keep) > 500:
+            raise ValueError("Ungültige Beschriftungen.")
+        for raw in keep:
+            if not isinstance(raw, str) or len(raw) > 4000 or not IO_KEEP_RE.fullmatch(raw):
+                raise ValueError("Ungültige Beschriftung in der Bildverdeckung.")
+            out.append(raw)
         return {"Occlusion": "".join(out), "Image": '<img src="' + html.escape(name, quote=True) + '">'}
 
     def prepare(self, data):
@@ -200,14 +219,17 @@ class LernNoteEditor:
         if not pending or data.get("review_token") != pending[0] or str(data.get("card_id")) != str(pending[1]["id"]):
             raise ValueError("Die aktuelle Karte hat sich geändert.")
         n = e.note(pending[1]["note_id"])
-        if data.get("io") is not None or any(k in n["fields"] and data.get("fields", {}).get(k) != n["fields"][k] for k in ("Occlusion", "Image")):
-            raise ValueError("Bild und Maskengeometrie bitte nach dem Pausieren bearbeiten.")
-        original = {**data, "fields": dict(n["fields"]), "tags": " ".join(n["tags"])}
+        io_data = data.get("io")
+        if io_data is not None and (not str(io_data.get("name", "")) or str(io_data.get("name", "")) not in html.unescape(n["fields"].get("Image", ""))):
+            raise ValueError("Ein neues Bild bitte nach dem Pausieren einfügen; die Masken kannst du hier ändern.")
+        if io_data is None and any(k in n["fields"] and data.get("fields", {}).get(k) != n["fields"][k] for k in ("Occlusion", "Image")):
+            raise ValueError("Bild und Maskengeometrie bitte im Maskeneditor bearbeiten.")
+        original = {**data, "io": None, "fields": dict(n["fields"]), "tags": " ".join(n["tags"])}
         e.pending = None
         try:
             before = self.preview(original)
             after = self.preview(data)
-            if before["total"] != after["total"] or [c["ordinal"] for c in before["cards"]] != [c["ordinal"] for c in after["cards"]]:
+            if io_data is None and (before["total"] != after["total"] or [c["ordinal"] for c in before["cards"]] != [c["ordinal"] for c in after["cards"]]):
                 raise ValueError("Änderungen an der Kartenstruktur bitte außerhalb der Lernsitzung vornehmen.")
             return after
         finally:
@@ -228,8 +250,12 @@ class LernNoteEditor:
         if not result.get("saved"):
             e.pending = pending
             return result
+        # Gelöschte Karten (z. B. entfernte Maskengruppe) nicht über „Vorherige Karte“ wiederbeleben
+        alive = lambda cid: e.store.db.execute("select 1 from cards where id=?", (cid,)).fetchone() is not None
+        e.answered = [x for x in e.answered if alive(x[0])]
         try:
-            result["review"] = e.next()
+            prefer = pending[1]["id"] if alive(pending[1]["id"]) else None
+            result["review"] = e.next(prefer=prefer)
         except Exception as exc:
             result["review"] = {"status": "card_error", "deck": e.deck["name"], "deck_id": str(e.deck["id"]), "answers": e.answers, "counts": {},
                                 "message": "Notiz gespeichert. Bitte erneut prüfen: " + str(exc)}

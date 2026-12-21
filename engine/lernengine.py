@@ -444,7 +444,7 @@ class LernEngine:
             if counts["review"] or counts["new"]:
                 status = "complete" if not waiting else "waiting"
             return {"status": status, "deck": self.deck["name"], "deck_id": str(self.deck["id"]), "counts": counts,
-                    "wait_seconds": max(0, int(waiting - now)) if waiting else 0, "new_limit_reached": False, "buried": False, "answers": self.answers}
+                    "wait_seconds": max(0, int(waiting - now)) if waiting else 0, "new_limit_reached": False, "buried": False, "answers": self.answers, "can_undo": bool(self.answered)}
         cid = int(prefer) if prefer and int(prefer) in order else order[0]
         c = self.card(cid)
         note = self.note(c["note_id"])
@@ -465,7 +465,7 @@ class LernEngine:
         kind = "new" if c["queue"] == 0 else "learning" if c["queue"] in (1, 3) else "review"
         token = secrets.token_urlsafe(24)
         data = {"status": "card", "token": token, "session": self.session_id, "deck": self.deck["name"], "deck_id": str(self.deck["id"]), "counts": counts,
-                "answers": self.answers, "kind": kind,
+                "answers": self.answers, "kind": kind, "can_undo": bool(self.answered),
                 "card": {"id": str(c["id"]), "note_id": str(note["id"]), "ordinal": int(c["ord"]), "type": note["model"]["name"], "fields": fields, "qfmt": tm.get("qfmt", ""),
                          "question": self.clean_html(q), "answer": self.clean_html(a, answer=True), "intervals": labels,
                          "typed": R.typed_expected(note["model"], fields, c["ord"]) is not None,
@@ -534,8 +534,25 @@ class LernEngine:
             raise ValueError("Bitte zuerst einen Stapel öffnen.")
         if not self.answered:
             raise ValueError("In dieser Lernrunde gibt es keine bewertete Karte zum Zurückgehen.")
-        cid, before, rid, tags = self.answered.pop()
+        entry = self.answered.pop()
         db = self.store.db
+        if len(entry) == 5:
+            # zurückgestellte oder ausgesetzte Karte(n) wiederherstellen
+            cid, befores, _, _, action = entry
+            db.execute("begin")
+            try:
+                for b in befores:
+                    self.save_card(b)
+                db.execute("commit")
+            except Exception:
+                db.execute("rollback"); raise
+            self.pending = None
+            data = self.next(prefer=cid)
+            if data.get("status") == "card" and str(data["card"]["id"]) == str(cid):
+                data["undone"] = True
+            data["undone_action"] = action
+            return data
+        cid, before, rid, tags = entry
         db.execute("begin")
         self.save_card(before)
         db.execute("delete from revlog where id=?", (rid,))
@@ -546,6 +563,34 @@ class LernEngine:
         data = self.next(prefer=cid)
         if data.get("status") == "card" and str(data["card"]["id"]) == str(cid):
             data["undone"] = True
+        return data
+
+    HOLD_MESSAGES = {"bury": "Karte für heute übersprungen.", "suspend": "Karte ausgesetzt – sie kommt erst wieder, wenn du sie in der Kartenverwaltung aktivierst.",
+                     "suspend_note": "Notiz ausgesetzt – alle zugehörigen Karten pausieren, bis du sie wieder aktivierst."}
+
+    def review_hold(self, token, action):
+        """Aktuelle Karte während des Lernens zurückstellen (bis morgen) oder aussetzen; mit Rückgängig."""
+        if not self.pending or not secrets.compare_digest(str(token), self.pending[0]):
+            raise ValueError("Diese Karte ist nicht mehr aktuell.")
+        if action not in self.HOLD_MESSAGES:
+            raise ValueError("Unbekannte Aktion.")
+        c = self.pending[1]
+        db = self.store.db
+        if action == "suspend_note":
+            ids = [r[0] for r in db.execute("select id from cards where note_id=? and queue<>-1", (c["note_id"],))]
+        else:
+            ids = [c["id"]]
+        befores = [self.card(i) for i in ids]
+        db.execute("begin")
+        try:
+            db.execute("update cards set queue=?, mod=? where id in (%s)" % ",".join("?" * len(ids)), (-3 if action == "bury" else -1, int(time.time()), *ids))
+            db.execute("commit")
+        except Exception:
+            db.execute("rollback"); raise
+        self.answered.append((c["id"], befores, None, None, action))
+        self.pending = None
+        data = self.next()
+        data["message"] = self.HOLD_MESSAGES[action]
         return data
 
     def pause(self):
