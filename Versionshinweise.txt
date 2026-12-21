@@ -355,6 +355,8 @@ Version 38.0 – eigene Lern-Engine
   Module, Arbeiten, Prüfungstraining, Bildverdeckung und Statistiken.
 - Beim Lernen: „Aussetzen“-Menü mit „Heute überspringen“ (−), „Karte aussetzen“ (A)
   und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
+- Neues Logo: der Tagesring – in der Kopfzeile (passt sich Farbwelt, Stil und dunklem Modus an),
+  als App-Symbol im Dock und als Fenster-Symbol.
 - Navigation: fünf Bereiche statt elf Menüpunkte – Übersicht, Module (mit Fehlzeiten),
   Planung (Meine Woche, Kalender, Stundenplan, Abgaben), Lernen (Lernpläne, Fokus) und
   Schreiben (Arbeiten, Freie Seiten). Der gewählte Bereich klappt seine Unterpunkte direkt in
