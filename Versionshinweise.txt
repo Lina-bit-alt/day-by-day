@@ -357,7 +357,8 @@ Version 38.0 – eigene Lern-Engine
   und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
 - Navigation: fünf Bereiche statt elf Menüpunkte – Übersicht, Module (mit Fehlzeiten),
   Planung (Meine Woche, Kalender, Stundenplan, Abgaben), Lernen (Lernpläne, Fokus) und
-  Schreiben (Arbeiten, Freie Seiten). Jeder Bereich merkt sich die zuletzt geöffnete Ansicht.
+  Schreiben (Arbeiten, Freie Seiten). Der gewählte Bereich klappt seine Unterpunkte direkt in
+  der Leiste auf; jeder Bereich merkt sich die zuletzt geöffnete Ansicht.
 - Karten aus Folien: Bei jedem Dokument (PDF, PowerPoint, Word, Text) und unter Lernen
   „Aus Folien“ schlägt die KI Karteikarten vor – optional nur für bestimmte Seiten und mit
   Schwerpunkt. Vorschläge lassen sich prüfen, ändern und abwählen; übernommen wird nur das

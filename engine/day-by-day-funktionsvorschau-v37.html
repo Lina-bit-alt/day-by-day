@@ -1349,15 +1349,26 @@ body.editor-window dialog#modal::backdrop{background:var(--surface)}
 .engine-add-review{gap:6px}
 </style>
 <style id="nav-v38">
-.nav{flex-direction:column;align-items:stretch;gap:0}
+.nav{flex-direction:row;align-items:center}
 .nav .nav-main{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.nav .nav-sub{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.nav .nav-sub button{padding:6px 11px;font-size:12.5px;border-radius:8px;background:transparent;color:var(--muted);box-shadow:none}
-.nav .nav-sub button svg{opacity:.75}
-.nav .nav-sub button:hover{color:var(--text);background:var(--soft)}
-.nav .nav-sub button.active{color:var(--text);background:var(--soft);font-weight:650}
-:root[data-style=minimal] .nav .nav-sub button.active{background:transparent;box-shadow:inset 0 -2px 0 var(--text);border-radius:0}
+.nav .nav-caret{font-size:15px;line-height:1;opacity:.45;margin-left:-1px;transition:transform .2s}
+.nav .nav-group-btn:hover .nav-caret{opacity:.8;transform:translateX(2px)}
+.nav .nav-group{display:inline-flex;align-items:center;gap:2px;padding:3px 3px 3px 12px;border-radius:999px;background:var(--black);color:var(--bg);flex-shrink:0}
+.nav .nav-group-label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;padding-right:8px;margin-right:2px;border-right:1px solid color-mix(in srgb,var(--bg) 25%,transparent);white-space:nowrap}
+.nav .nav-group-items{display:inline-flex;gap:2px}.nav .nav-group-items.unfold{animation:nav-unfold .28s cubic-bezier(.2,.7,.2,1)}
+.nav .nav-group-items button{padding:6px 11px;font-size:12.5px;border-radius:999px;color:color-mix(in srgb,var(--bg) 72%,transparent);background:transparent;font-weight:550}
+.nav .nav-group-items button:hover{color:var(--bg);background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.nav .nav-group-items button.active{background:var(--bg);color:var(--text);font-weight:650}
+@keyframes nav-unfold{from{opacity:0;transform:translateX(-8px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.nav .nav-group-items{animation:none}}
+[data-theme=dark] .nav .nav-group{color:#fff}[data-theme=dark] .nav .nav-group-label{border-right-color:#ffffff40}[data-theme=dark] .nav .nav-group-items button{color:#ffffffc4}[data-theme=dark] .nav .nav-group-items button:hover{color:#fff;background:#ffffff1f}[data-theme=dark] .nav .nav-group-items button.active{background:#fff;color:#241f27}
+:root[data-style=minimal] .nav .nav-group{background:var(--soft);color:var(--text)}
+:root[data-style=minimal] .nav .nav-group-label{border-right-color:var(--line)}
+:root[data-style=minimal] .nav .nav-group-items button{color:var(--muted)}
+:root[data-style=minimal] .nav .nav-group-items button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+:root[data-style=minimal] .nav .nav-group-items button.active{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line)}
 </style>
+
 <style id="cards-ai-v38">
 dialog.cards-ai{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border-radius:16px;overflow:hidden}
 .cai{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
@@ -1683,11 +1694,11 @@ function renderNav(){if(renderNav.last!==state.view){if(renderNav.last!==undefin
  const visible=id=>id==='home'||!state.hiddenViews.includes(id),title=id=>navs.find(n=>n[0]===id)?.[2]||id,icon=id=>navs.find(n=>n[0]===id)?.[1]||'note';
  const active=navGroupOf(state.view);navLastInGroup[active[0]]=state.view;
  const timerBadge=state.focusTimer?.running?'<span class="focus-nav-time" id="focus-indicator">'+focusClock(focusRemaining())+'</span>':'';
- const main=navGroups.map(g=>{const views=g[3].filter(visible);if(!views.length)return '';const target=views.includes(navLastInGroup[g[0]])?navLastInGroup[g[0]]:views[0],on=g===active;
-  return '<button type="button" class="'+(on?'active':'')+'" data-action="go" data-view="'+target+'" data-group="'+g[0]+'" '+(on?'aria-current="page"':'')+'>'+ico(g[1],16)+e(g[2])+(g[3].includes('timer')?timerBadge:'')+'</button>'}).join('');
- const subViews=active[3].filter(visible);
- const sub=subViews.length>1?'<div class="nav-sub" role="tablist" aria-label="'+e(active[2])+'">'+subViews.map(id=>'<button type="button" role="tab" class="'+(id===state.view?'active':'')+'" aria-selected="'+(id===state.view)+'" data-action="go" data-view="'+id+'">'+ico(icon(id),14)+e(title(id))+'</button>').join('')+'</div>':'';
- $('#nav').innerHTML='<div class="nav-main">'+main+'</div>'+sub}
+ const unfold=renderNav.lastGroup!==undefined&&renderNav.lastGroup!==active[0];renderNav.lastGroup=active[0];
+ const items=navGroups.map(g=>{const views=g[3].filter(visible);if(!views.length)return '';const target=views.includes(navLastInGroup[g[0]])?navLastInGroup[g[0]]:views[0],on=g===active;
+  if(on&&views.length>1)return '<div class="nav-group open" role="group" aria-label="'+e(g[2])+'"><span class="nav-group-label">'+ico(g[1],16)+e(g[2])+'</span><span class="nav-group-items'+(unfold?' unfold':'')+'">'+views.map(id=>'<button type="button" class="'+(id===state.view?'active':'')+'" data-action="go" data-view="'+id+'" '+(id===state.view?'aria-current="page"':'')+'>'+e(title(id))+(id==='timer'?timerBadge:'')+'</button>').join('')+'</span></div>';
+  return '<button type="button" class="nav-group-btn'+(on?' active':'')+'" data-action="go" data-view="'+target+'" data-group="'+g[0]+'" '+(on?'aria-current="page"':'')+' title="'+e(views.map(title).join(' · '))+'">'+ico(g[1],16)+e(g[2])+(g[3].includes('timer')?timerBadge:'')+(views.length>1?'<span class="nav-caret" aria-hidden="true">›</span>':'')+'</button>'}).join('');
+ $('#nav').innerHTML='<div class="nav-main">'+items+'</div>'}
 function head(title,desc,action='',over=''){return '<header class="view-head"><div>'+(over?'<p class="eyebrow">'+e(over)+'</p>':'')+'<h1>'+e(title)+'</h1><p>'+e(desc)+'</p></div>'+action+'</header>'}
 function panelHead(title,action=''){return '<div class="panel-head"><h2>'+e(title)+'</h2>'+action+'</div>'}
 function moduleCard(p){const g=progress(p);return '<button class="module '+recordColor(p)+'" data-action="go" data-view="study" data-arg="'+p.id+'" aria-label="'+e(p.name)+' öffnen"><div class="module-title">'+e(p.name)+'</div><span class="topic-count muted">'+p.topics.length+' Themen · '+p.cards.length+' Karteikarten</span><div class="module-bottom"><span>'+g.count+' von '+g.total+' Lernschritten</span><strong>'+g.pct+' %</strong></div><div class="module-foot">'+bar(g.pct)+'<span class="module-link">'+ico('arrow',17)+'</span></div></button>'}
