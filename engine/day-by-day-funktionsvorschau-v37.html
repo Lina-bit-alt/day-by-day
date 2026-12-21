@@ -1263,6 +1263,9 @@ body.review-focus .review-actions{max-width:1040px;width:100%;margin:0 auto}
 body.review-focus .review-mini-counts{display:inline-flex}
 .engine-queue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .task-date-row{display:flex;align-items:flex-end;gap:8px}.task-date-row>label{flex:1}.task-date-clear{margin-bottom:2px}.task-date-clear[hidden],.task-date-hint[hidden]{display:none}.task-date-hint{margin-top:4px}
+.focus-float.ff-over{background:#f2df82;border-color:#e2cc66}
+#immersive-focus.is-over #immersive-clock{color:#b98c1d}
+.tree-num.tree-capped{position:relative;cursor:help}.tree-cap-mark{font-size:9px;font-weight:600;letter-spacing:.03em;margin-left:3px;color:var(--muted);vertical-align:super}
 </style>
 <style id="personal-color-styles"></style>
 <style>
@@ -1628,7 +1631,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&reviewUi.active&&
 let refreshChoices=()=>{};
 function captureRenderFocus(){const a=document.activeElement,root=$('#app'),nav=$('#nav');if(!a||!a.dataset||!(root?.contains?.(a)||nav?.contains?.(a)))return null;const control=a.classList?.contains?.('dbd-select-trigger')?a.parentNode?.querySelector('select')||a:a;const keys=['action','change','id','view','arg','course','plan','topic','step','record','mode','offset'];const attrs=Object.fromEntries(keys.filter(k=>control.dataset[k]!==undefined).map(k=>[k,control.dataset[k]]));if(!control.id&&!Object.keys(attrs).length)return null;return {id:control.id||'',tag:control.tagName,attrs,start:typeof a.selectionStart==='number'?a.selectionStart:null,end:typeof a.selectionEnd==='number'?a.selectionEnd:null}}
 function restoreRenderFocus(f){if(!f||modal.open)return;const found=Array.from(document.querySelectorAll('#app button,#app input,#app textarea,#app select,#nav button')).find(el=>el.tagName===f.tag&&(f.id?el.id===f.id:Object.keys(f.attrs).every(k=>el.dataset[k]===f.attrs[k])));if(!found)return;const a=found.classList?.contains?.('dbd-select-native')?found.parentNode?.querySelector('.dbd-select-trigger'):found;if(!a||a.disabled)return;a.focus?.({preventScroll:true});if(f.start!==null&&a.setSelectionRange)try{a.setSelectionRange(f.start,f.end)}catch{}}
-function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 37.3 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+navs.find(n=>n[0]===state.view)[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
+function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 37.4 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+navs.find(n=>n[0]===state.view)[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
 const paletteInfo=[
  ['editorial','Editorial',['#f4f3ef','#ded6f5','#f2df82','#d4e5f3']],
  ['mist','Cloud',['#edf1f4','#d3d9ee','#f3e5b3','#c9e0ed']],
@@ -1696,11 +1699,12 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'demo-open':demoOpen();break;
   case 'demo-reset':if(demoMode&&window.confirm('Alle Änderungen in der Demo zurücksetzen?'))window.location.reload();break;
   case 'home-modules':closeModal();navigate('modules');break;
-  case 'focus-start':{const wasRunning=state.focusTimer.running;focusToggle();if(!wasRunning&&state.focusTimer.running&&!immersiveFocus().open)focusImmersiveOpen();break}
+  case 'focus-start':{if(focusInOvertime()){focusAdvance(true);break}const wasRunning=state.focusTimer.running;focusToggle();if(!wasRunning&&state.focusTimer.running&&!immersiveFocus().open)focusImmersiveOpen();break}
   case 'focus-immersive':focusImmersiveOpen();break;
   case 'focus-immersive-exit':focusImmersiveClose();break;
   case 'focus-pulse-toggle':focusImmersiveMotionToggle(b);break;
   case 'focus-reset':focusReset();break;
+  case 'focus-rounds-reset':focusRoundsReset();break;
   case 'focus-skip':focusAdvance(false);break;
   case 'focus-config':focusConfig();break;
   case 'home-exam-choose':homeChooseExam();break;
@@ -2039,10 +2043,10 @@ function editAssignedTask(id,a,date){let t=state.tasks.find(x=>x.id===id),exists
   t={id:uid(),title:'',date:repeat?'':(date||(state.view==='calendar'?state.selectedDay:state.view==='week'?state.weekDay:tkey)),repeat,done:false,...parseAssignment(assignment)}}
  const dateHint='<p class="inline-explain task-date-hint">Wöchentliche Aufgaben ohne Datum erscheinen ab jedem Montag in deiner Aufgabenliste, aber nicht im Kalender. Mit Datum stehen sie jede Woche an diesem Wochentag im Kalender.</p>';
  const form=showModal(exists?'Aufgabe bearbeiten':'Neue Aufgabe',field('Aufgabe','title',t.title)+selectField('Zuordnung','assignment',assignmentOf(t),assignmentOptions())+'<label style="display:flex;align-items:center;gap:8px"><input class="check" type="checkbox" name="repeat" value="yes" '+(t.repeat?'checked':'')+'> Wöchentliche Aufgabe (jeden Montag zurücksetzen)</label>'+'<div class="task-date-row">'+field('Datum','date',validDay(t.date)?t.date:'','date',false)+'<button type="button" class="btn plain task-date-clear" data-task-date-clear>Kein Datum</button></div>'+dateHint,
-  f=>{if(!f.title.trim())return false;const repeat=f.repeat==='yes',d=validDay(f.date)?f.date:'';if(!d&&!repeat){toast('Bitte ein Datum wählen – nur wöchentliche Aufgaben können ohne Datum sein.');return false}Object.assign(t,{title:f.title.trim(),date:d,repeat,...parseAssignment(f.assignment)});if(!exists)state.tasks.push(t);if(d)calendarReveal('task',d)},exists?()=>state.tasks=state.tasks.filter(x=>x.id!==t.id):null);
+  f=>{if(!f.title.trim()){toast('Bitte einen Titel eingeben.');return false}const repeat=f.repeat==='yes',dateEl=modal.querySelector('input[name=date]'),d=validDay(f.date)&&!(repeat&&dateEl?.validity?.badInput)?f.date:'';if(!d&&!repeat){toast('Bitte ein Datum wählen – nur wöchentliche Aufgaben können ohne Datum sein.');return false}Object.assign(t,{title:f.title.trim(),date:d,repeat,...parseAssignment(f.assignment)});if(!exists)state.tasks.push(t);if(d)calendarReveal('task',d)},exists?()=>state.tasks=state.tasks.filter(x=>x.id!==t.id):null);
  taskDateFormInit()}
 function taskDateFormInit(){
- const f=modal.querySelector('form')||modal;const rep=f.querySelector('input[name=repeat]'),date=f.querySelector('input[name=date]'),clear=f.querySelector('[data-task-date-clear]'),hint=f.querySelector('.task-date-hint');if(!rep||!date)return;
+ const f=modal.querySelector('form')||modal;if(f.tagName==='FORM')f.noValidate=true;const rep=f.querySelector('input[name=repeat]'),date=f.querySelector('input[name=date]'),clear=f.querySelector('[data-task-date-clear]'),hint=f.querySelector('.task-date-hint');if(!rep||!date)return;
  const sync=()=>{const on=rep.checked;if(clear)clear.hidden=!on||!date.value;if(hint)hint.hidden=!on;if(on&&!date.value)date.setAttribute('aria-label','Datum (optional)');date.required=!on};
  rep.addEventListener('change',sync);date.addEventListener('input',sync);date.addEventListener('change',sync);
  if(clear)clear.addEventListener('click',()=>{date.value='';date.dispatchEvent(new Event('change',{bubbles:true}));sync()});sync()
@@ -2779,22 +2783,25 @@ function treeDefaultOpen(n){return n.native?n.path.split('::').length===1:n.kind
 function revealDeckPath(path){const parts=path.split('::');for(let i=1;i<=parts.length;i++)deckTreeOpen.set('native:'+parts.slice(0,i).join('::'),true)}
 function revealPreviewPath(roots,key){for(const n of roots){if(n.key===key){deckTreeOpen.set(n.key,true);return true}if(revealPreviewPath(n.children,key)){deckTreeOpen.set(n.key,true);return true}}return false}
 const treeMetrics=[['new','Neu heute','tree-new'],['learning','Lernphase','tree-learn'],['review','Wiederholen','tree-review'],['total','Gesamt','tree-total']];
-function deckTreeNumber(value,label,cls){return '<span class="tree-stat"><span class="tree-num '+cls+(Number(value)===0?' tree-zero':'')+'" title="'+e(label)+'">'+Number(value)+'</span><span class="tree-stat-label">'+e(label)+'</span></span>'}
+function deckTreeNumber(value,label,cls,note=''){return '<span class="tree-stat"><span class="tree-num '+cls+(Number(value)===0?' tree-zero':'')+(note?' tree-capped':'')+'" title="'+e(note||label)+'">'+Number(value)+(note?'<sup class="tree-cap-mark">Limit</sup>':'')+'</span><span class="tree-stat-label">'+e(label)+'</span></span>'}
 function treeRow(n,depth=0){
  const count=treeCounts(n),has=n.children.length>0,expanded=has&&(deckTreeOpen.has(n.key)?deckTreeOpen.get(n.key):treeDefaultOpen(n)),id=e(n.key),d=n.deck,real=n.native,learnable=real?!!d:previewNodeDecks(n).length>0;
  // A parent includes all descendants. Never subtract capped scheduler counts.
  const own=has?Math.max(0,count.total-n.children.reduce((sum,c)=>sum+treeCounts(c).total,0)):count.total;
  const showCounts=!has||!expanded||own>0;
+ // Anki begrenzt neue Karten eines Ordners mit dessen eigenem Tageslimit; die Unterstapel können zusammen mehr haben.
+ const childNew=has?n.children.reduce((sum,c)=>sum+Number(treeCounts(c).new||0),0):0,capNew=has&&real&&childNew>Number(count.new||0);
+ const capNote=capNew?'Anki-Tageslimit dieses Ordners: Lernst du ihn als Ganzes, gibt Anki heute noch '+Number(count.new||0)+' neue '+(Number(count.new)===1?'Karte':'Karten')+' frei. In den Unterstapeln einzeln wären es zusammen '+childNew+'. Das Limit stellst du in den Lern-Einstellungen des Ordners ein.':'';
  const nameBtn=has?'<button class="tree-name" data-action="deck-tree-toggle" data-id="'+id+'" aria-expanded="'+expanded+'">'+e(n.name)+'</button>':d?'<button class="tree-name" data-action="'+(real?'engine-cards':'deck-open')+'" data-id="'+e(d.id)+'" title="Karten ansehen">'+e(n.name)+'</button>':'<span class="tree-name">'+e(n.name)+'</span>';
  const toggle=has?'<button class="tree-toggle '+(expanded?'expanded':'')+'" data-action="deck-tree-toggle" data-id="'+id+'" aria-label="'+e((expanded?'Einklappen: ':'Aufklappen: ')+n.name)+'" aria-expanded="'+expanded+'">'+ico('right',13)+'</button>':'<span class="tree-toggle-space"></span>';
- let detail=has?(n.children.length+' Unterstapel'+(own?' · '+own+' eigene '+(own===1?'Karte':'Karten'):'')+(showCounts?' · Summe inkl. Unterstapel':'')):(count.total===0?'Noch keine Karten':'');
+ let detail=has?(n.children.length+' Unterstapel'+(own?' · '+own+' eigene '+(own===1?'Karte':'Karten'):'')+(showCounts?' · Summe inkl. Unterstapel':'')+(capNew&&showCounts?' · Neu heute begrenzt durch Tageslimit des Ordners ('+childNew+' in Unterstapeln)':'')):(count.total===0?'Noch keine Karten':'');
  if(real&&d&&state.deckAssignments[d.id]){const label=assignmentLabel(state.deckAssignments[d.id]);if(label)detail=(detail?detail+' · ':'')+label}
  let actions='';
  if(learnable&&count.total>0)actions+=btn(has?'Alle lernen':'Lernen',real?'engine-start':'preview-tree-learn','data-id="'+(real?e(d.id):id)+'"','light');
  if(d)actions+=iconBtn('edit',real?'engine-rename-deck':'preview-rename-deck','Stapel bearbeiten: '+n.name,'data-id="'+e(d.id)+'"');
  actions+='<button type="button" class="icon-btn tree-more" data-action="tree-options" data-id="'+id+'" aria-label="'+e('Optionen für '+n.name)+'" title="Stapeloptionen">⋯</button>';
  const icon=has||!d?'folder':'cards';
- return '<div class="tree-branch"><div class="tree-row'+(has?' tree-group':'')+'" style="--tree-depth:'+Math.min(7,depth)+'"><div class="tree-name-cell">'+toggle+'<span class="tree-glyph '+validColor(n.color||'lilac')+'">'+ico(icon,16)+'</span><div class="tree-name-wrap">'+nameBtn+(detail?'<span class="tree-detail">'+e(detail)+'</span>':'')+'</div></div><div class="tree-counts'+(showCounts?'':' tree-empty-counts')+'">'+(showCounts?treeMetrics.map(([key,label,cls])=>deckTreeNumber(count[key],label,cls)).join(''):'')+'</div><div class="tree-actions">'+actions+'</div></div>'+(expanded?'<div class="tree-children">'+n.children.map(c=>treeRow(c,depth+1)).join('')+'</div>':'')+'</div>'
+ return '<div class="tree-branch"><div class="tree-row'+(has?' tree-group':'')+'" style="--tree-depth:'+Math.min(7,depth)+'"><div class="tree-name-cell">'+toggle+'<span class="tree-glyph '+validColor(n.color||'lilac')+'">'+ico(icon,16)+'</span><div class="tree-name-wrap">'+nameBtn+(detail?'<span class="tree-detail">'+e(detail)+'</span>':'')+'</div></div><div class="tree-counts'+(showCounts?'':' tree-empty-counts')+'">'+(showCounts?treeMetrics.map(([key,label,cls])=>deckTreeNumber(count[key],label,cls,key==='new'&&capNew?capNote:'')).join(''):'')+'</div><div class="tree-actions">'+actions+'</div></div>'+(expanded?'<div class="tree-children">'+n.children.map(c=>treeRow(c,depth+1)).join('')+'</div>':'')+'</div>'
 }
 function treeOptions(key){
  const real=key.startsWith('native:'),n=deckTreeFind(real?nativeDeckTree():previewDeckTree(),key);if(!n)return;
@@ -2866,14 +2873,16 @@ function engineRenameDeck(id){
  const d=nativeState.decks.find(x=>String(x.id)===String(id));if(!d)return;
  if(nativeState.session||nativeState.busy){toast('Pausiere zuerst die Lernsitzung.');return}
  const parts=d.name.split('::'),leaf=parts.pop(),parent=parts.join('::');
- engineForm('Stapel bearbeiten',field('Name','name',leaf)+selectField('Modul oder Veranstaltung','assignment','keep',deckModuleOptions(parent))+'<p class="inline-explain">Eine neue Zuordnung verschiebt diesen Stapel samt Unterstapeln in den gewählten Anki-Bereich. Karten, Lernverlauf und Stapel-IDs bleiben erhalten.</p>',async form=>{
+ engineForm('Stapel bearbeiten',field('Name','name',leaf)+selectField('Modul oder Veranstaltung','assignment','keep',deckModuleOptions(parent))+'<p class="inline-explain">Eine neue Zuordnung verknüpft den Stapel mit dem Modul bzw. der Veranstaltung und legt ihn in Anki direkt unter das Modul – ohne zusätzlichen Veranstaltungsordner. Karten, Lernverlauf und Stapel-IDs bleiben erhalten. Doppelte Ebenen von früher entfernst du über ⋯ → „Stapelebene auflösen“.</p>',async form=>{
   const name=deckLeafName(form.elements.name.value),oldPath=d.name,a=form.elements.assignment.value,z=parseAssignment(a),m=getModule(z.moduleId),c=getCourse(z.moduleId,z.courseId);
-  const target=a==='keep'?parent:a==='root'?'':m?plannerDeckPath(m,c):null;
+  // Verknüpfen legt keinen eigenen Veranstaltungsordner an: der Stapel kommt direkt unter das Modul und ist per ID mit der Veranstaltung verbunden.
+  const target=a==='keep'?parent:a==='root'?'':m?plannerDeckPath(m):null;
   if(target===null)throw new Error('Das Modul wurde nicht gefunden.');
   if(name===leaf&&target===parent&&a==='keep')return;
   // Heißt der Stapel wie die gewählte Veranstaltung, wird er mit deren Stapel zusammengeführt statt darunter verschachtelt.
   let destParent=target,destName=name,merge=false;
-  if(a!=='keep'&&a!=='root'&&target){const seg=target.split('::');if(seg[seg.length-1].trim().toLocaleLowerCase('de')===name.trim().toLocaleLowerCase('de')){destName=seg.pop();destParent=seg.join('::');merge=true}}
+  if(a!=='keep'&&a!=='root'&&target){const seg=target.split('::');if(seg[seg.length-1].trim().toLocaleLowerCase('de')===name.trim().toLocaleLowerCase('de')){destName=seg.pop();destParent=seg.join('::');merge=true}
+   else{const existing=nativeState.decks.find(x=>String(x.id)!==String(d.id)&&x.name.toLocaleLowerCase('de')===(target+'::'+name).toLocaleLowerCase('de'));if(existing)merge=true}}
   const data=await engineCall('deck-rename',{deck_id:d.id,name:destName,parent:destParent,merge}),keepId=String(data.merged||d.id),renamed=data.decks.find(x=>String(x.id)===keepId);
   if(!renamed)throw new Error('Der bearbeitete Stapel konnte nicht gefunden werden.');
   const newPath=renamed.name,oldKey='native:'+oldPath,newKey='native:'+newPath;
@@ -2882,6 +2891,7 @@ function engineRenameDeck(id){
    for(const did of affected)delete state.deckAssignments[did];
    if(data.merged)delete state.deckAssignments[String(d.id)];
    if(m)state.deckAssignments[keepId]={moduleId:m.id,courseId:c?.id||''};
+   if(c&&!getModule(m.id)?.courses.some(x=>x===c&&String(x.ankiDeckId||'')&&nativeState.decks.some(dd=>String(dd.id)===String(x.ankiDeckId)&&String(dd.id)!==String(d.id))))c.ankiDeckId=keepId;
    // Explicit previous links to a moved subtree must not show it in another module.
    for(const mod of state.modules)for(const obj of [mod,...mod.courses])if(affected.has(String(obj.ankiDeckId||''))&&obj!==(c||m))obj.ankiDeckId='';
    if(workspaceDirty())try{await workspacePersist()}catch(err){toast('Stapel verschoben. Modulverknüpfungen bitte erneut speichern.')}
@@ -3753,6 +3763,11 @@ function focusTimerNormalize(raw){
  t.remainingMs=Math.max(0,Math.min(t[t.phase]*60000,Number(t.remainingMs)||0));t.running=!!t.running&&Number.isFinite(t.endAt)&&t.endAt>0;t.endAt=t.running?t.endAt:0;return t
 }
 function focusRemaining(t=state.focusTimer,now=Date.now()){return Math.max(0,t.running?Math.min(t[t.phase]*60000,t.endAt-now):t.remainingMs)}
+// Nach Ablauf der Lernzeit läuft die Uhr als Stoppuhr weiter (Überziehen).
+function focusOvertime(t=state.focusTimer,now=Date.now()){return t&&t.running&&t.phase==='work'?Math.max(0,now-t.endAt):0}
+function focusInOvertime(t=state.focusTimer){return !!(t&&t.running&&t.phase==='work'&&Date.now()>=t.endAt)}
+function focusDisplay(t=state.focusTimer){return focusInOvertime(t)?'+'+focusClock(focusOvertime(t)):focusClock(focusRemaining(t))}
+function focusTotalText(t=state.focusTimer){return focusClock(t.work*60000+focusOvertime(t))}
 function focusClock(ms){const secs=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')}
 function focusPhase(t){return {work:'Lernzeit',short:'Kurze Pause',long:'Lange Pause'}[t.phase]}
 const immersiveUi={hideTimer:null};
@@ -3768,10 +3783,11 @@ function focusImmersiveSync(){
  dlg.classList.toggle('is-break',t.phase==='short'||t.phase==='long');
  dlg.classList.toggle('is-running',t.running);
  dlg.classList.toggle('is-ready',!t.running&&r>=t[t.phase]*60000);
- $('#immersive-clock').textContent=focusClock(r);
- $('#immersive-phase').textContent=focusPhase(t);
+ const over=focusInOvertime(t);dlg.classList.toggle('is-over',over);
+ $('#immersive-clock').textContent=focusDisplay(t);
+ $('#immersive-phase').textContent=over?'Lernzeit überzogen · insgesamt '+focusTotalText(t):focusPhase(t);
  $('#immersive-round').textContent=t.phase==='work'?'Lernrunde '+Math.min(t.cycle+1,t.rounds)+' von '+t.rounds:t.phase==='long'?'Lange Pause':'Kurze Pause';
- $('#immersive-toggle').textContent=t.running?'Pause':r<t[t.phase]*60000?'Fortsetzen':'Starten';
+ $('#immersive-toggle').textContent=over?'Runde abschließen':t.running?'Pause':r<t[t.phase]*60000?'Fortsetzen':'Starten';
  if(!t.running)dlg.classList.remove('is-idle')
 }
 function focusImmersiveOpen(){
@@ -3806,6 +3822,10 @@ function installImmersiveFocus(){
 }
 function focusChanged(){if(modal.open){plannerPersist();focusTick();return}render();focusImmersiveSync();focusImmersiveWake()}
 function focusToggle(){const t=state.focusTimer;if(t.running){t.remainingMs=focusRemaining(t);t.running=false;t.endAt=0}else{if(t.remainingMs<=0)t.remainingMs=t[t.phase]*60000;t.endAt=Date.now()+t.remainingMs;t.running=true}focusChanged()}
+function focusRoundsReset(){
+ const t=state.focusTimer;if(!window.confirm('Abgeschlossene Lernrunden auf 0 zurücksetzen? Der laufende Timer wird dabei ebenfalls zurückgesetzt.'))return;
+ t.cycle=0;t.completed=0;t.phase='work';t.running=false;t.endAt=0;t.remainingMs=t.work*60000;focusChanged();toast('Lernrunden zurückgesetzt.')
+}
 function focusReset(){const t=state.focusTimer;t.running=false;t.endAt=0;t.remainingMs=t[t.phase]*60000;focusChanged()}
 function focusAdvance(completed=true){
  const t=state.focusTimer;
@@ -3822,15 +3842,18 @@ function focusFloatSync(){
  if(!el){el=document.createElement('button');el.id='focus-float';el.type='button';el.className='focus-float';
   el.onclick=()=>{if(nativeState?.session||reviewUi.active){toast('Der Timer läuft weiter. Zum Fokus-Bereich nach dem Pausieren der Lernrunde.');return}document.querySelector('#nav [data-view="timer"]')?.click()};
   document.body.appendChild(el)}
- const r=focusRemaining(t),txt=focusClock(r),phase=focusPhase(t);
+ const over=focusInOvertime(t),txt=focusDisplay(t),phase=over?'Überzogen · gesamt '+focusTotalText(t):focusPhase(t);
  if(el.dataset.v!==phase+txt){el.dataset.v=phase+txt;el.innerHTML=ico('timer',15)+'<span class="ff-phase">'+e(phase)+'</span><strong>'+txt+'</strong>';el.setAttribute('aria-label',phase+': noch '+txt+'. Zum Fokus-Timer')}
- el.classList.toggle('ff-break',t.phase!=='work');el.hidden=false
+ el.classList.toggle('ff-break',t.phase!=='work');el.classList.toggle('ff-over',over);el.hidden=false
 }
 function focusTick(){
  const t=state.focusTimer;if(!t)return;
- if(t.running&&focusRemaining(t)<=0){focusAdvance(true);return}
+ if(t.running&&focusRemaining(t)<=0){
+  if(t.phase!=='work'){focusAdvance(true);return}
+  if(!focusTick.over){focusTick.over=true;toast('Lernzeit vorbei – die Stoppuhr läuft weiter. Schließe die Runde ab, wenn du fertig bist.');if(state.view==='timer'&&!modal.open)render()}
+ }else focusTick.over=false;
  const clock=$('#focus-clock'),indicator=$('#focus-indicator'),r=focusRemaining(t);
- if(clock)clock.textContent=focusClock(r);if(indicator)indicator.textContent=t.running?focusClock(r):'';focusImmersiveSync();focusFloatSync();
+ if(clock)clock.textContent=focusDisplay(t);if(indicator)indicator.textContent=t.running?focusDisplay(t):'';const fstat=$('#focus-status');if(fstat&&focusInOvertime(t))fstat.textContent='Stoppuhr · insgesamt '+focusTotalText(t);focusImmersiveSync();focusFloatSync();
  const ring=$('#focus-ring');if(ring)ring.style.setProperty('--focus-pct',String(Math.max(0,Math.min(100,r/(t[t.phase]*60000)*100)))+'%');
 }
 function focusConfig(){
@@ -3840,7 +3863,7 @@ function focusConfig(){
 function focusTimerView(){
  const t=state.focusTimer,r=focusRemaining(t),pct=Math.min(100,r/(t[t.phase]*60000)*100);
  return head('Fokus','Lernen, eine Runde nach der anderen.','<div class="hero-actions">'+btn('Intervalle einstellen','focus-config','','light','edit')+btn('Fokusansicht','focus-immersive','','primary')+'</div>')+
- '<div class="focus-layout"><section class="panel focus-main"><div class="focus-phase-tabs">'+[['work','Lernzeit'],['short','Kurze Pause'],['long','Lange Pause']].map(([k,title])=>'<span class="'+(k===t.phase?'on':'')+'">'+e(title)+' · '+t[k]+' Min.</span>').join('')+'</div><div class="focus-ring" id="focus-ring" style="--focus-pct:'+pct+'%"><div><p>'+e(focusPhase(t))+'</p><strong id="focus-clock" role="timer">'+focusClock(r)+'</strong><span>'+ (t.running?'Läuft gerade':r<t[t.phase]*60000?'Pausiert':'Bereit')+'</span></div></div><div class="focus-controls">'+btn(t.running?'Pause':r<t[t.phase]*60000?'Fortsetzen':'Starten','focus-start','','primary')+btn('Zurücksetzen','focus-reset','','light')+btn('Überspringen','focus-skip','','light')+'</div><div class="focus-rounds" aria-label="Lernrunden">'+Array.from({length:t.rounds},(_,i)=>'<span class="'+(i<t.cycle?'done':i===t.cycle?'current':'')+'">'+(i<t.cycle?'✓':i+1)+'</span>').join('')+'</div><p class="subtle">'+t.cycle+' von '+t.rounds+' Lernrunden bis zur langen Pause</p></section>'+
+ '<div class="focus-layout"><section class="panel focus-main"><div class="focus-phase-tabs">'+[['work','Lernzeit'],['short','Kurze Pause'],['long','Lange Pause']].map(([k,title])=>'<span class="'+(k===t.phase?'on':'')+'">'+e(title)+' · '+t[k]+' Min.</span>').join('')+'</div><div class="focus-ring" id="focus-ring" style="--focus-pct:'+pct+'%"><div><p>'+e(focusPhase(t))+'</p><strong id="focus-clock" role="timer">'+focusDisplay(t)+'</strong><span id="focus-status">'+(focusInOvertime(t)?'Stoppuhr · insgesamt '+focusTotalText(t):t.running?'Läuft gerade':r<t[t.phase]*60000?'Pausiert':'Bereit')+'</span></div></div><div class="focus-controls">'+btn(focusInOvertime(t)?'Runde abschließen':t.running?'Pause':r<t[t.phase]*60000?'Fortsetzen':'Starten','focus-start','','primary')+btn('Zurücksetzen','focus-reset','','light')+btn('Überspringen','focus-skip','','light')+'</div><div class="focus-rounds" aria-label="Lernrunden">'+Array.from({length:t.rounds},(_,i)=>'<span class="'+(i<t.cycle?'done':i===t.cycle?'current':'')+'">'+(i<t.cycle?'✓':i+1)+'</span>').join('')+'</div><p class="subtle">'+t.cycle+' von '+t.rounds+' Lernrunden bis zur langen Pause</p>'+((t.cycle||t.completed)?btn('Runden zurücksetzen','focus-rounds-reset','','plain','repeat'):'')+'</section>'+
  '<section class="panel focus-summary"><div><h2>Deine Lernrunden</h2><p class="subtle">Abgeschlossene Fokusintervalle</p></div><strong class="focus-total">'+t.completed+'</strong></section></div>'
 }
 

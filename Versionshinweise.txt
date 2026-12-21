@@ -1,3 +1,16 @@
+DAY BY DAY – VERSION 37.4
+=========================
+- Fokus-Timer: Ist die Lernzeit abgelaufen, läuft die Uhr als Stoppuhr weiter
+  (+mm:ss) und zeigt die Gesamtzeit der Runde; „Runde abschließen“ startet die
+  Pause. Neuer Button „Runden zurücksetzen“.
+- Anki-Verknüpfung mit einer Veranstaltung legt keinen zusätzlichen
+  Veranstaltungsordner mehr an: Der Stapel kommt direkt unter das Modul und ist
+  per ID verknüpft. Gleichnamige Stapel werden zusammengeführt.
+- Stapelübersicht: Begrenzt Ankis Tageslimit eines Ordners die neuen Karten,
+  steht dort „Limit“ mit Erklärung und der Summe der Unterstapel.
+- Wöchentliche Aufgaben ohne Datum lassen sich jetzt auch im Mac-Fenster
+  speichern.
+
 DAY BY DAY – VERSION 37.3
 =========================
 - Formeln: Anki-Formeln \(…\) und \[…\] werden in allen Karten dargestellt
