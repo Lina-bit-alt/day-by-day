@@ -1598,7 +1598,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&reviewUi.active&&
 let refreshChoices=()=>{};
 function captureRenderFocus(){const a=document.activeElement,root=$('#app'),nav=$('#nav');if(!a||!a.dataset||!(root?.contains?.(a)||nav?.contains?.(a)))return null;const control=a.classList?.contains?.('dbd-select-trigger')?a.parentNode?.querySelector('select')||a:a;const keys=['action','change','id','view','arg','course','plan','topic','step','record','mode','offset'];const attrs=Object.fromEntries(keys.filter(k=>control.dataset[k]!==undefined).map(k=>[k,control.dataset[k]]));if(!control.id&&!Object.keys(attrs).length)return null;return {id:control.id||'',tag:control.tagName,attrs,start:typeof a.selectionStart==='number'?a.selectionStart:null,end:typeof a.selectionEnd==='number'?a.selectionEnd:null}}
 function restoreRenderFocus(f){if(!f||modal.open)return;const found=Array.from(document.querySelectorAll('#app button,#app input,#app textarea,#app select,#nav button')).find(el=>el.tagName===f.tag&&(f.id?el.id===f.id:Object.keys(f.attrs).every(k=>el.dataset[k]===f.attrs[k])));if(!found)return;const a=found.classList?.contains?.('dbd-select-native')?found.parentNode?.querySelector('.dbd-select-trigger'):found;if(!a||a.disabled)return;a.focus?.({preventScroll:true});if(f.start!==null&&a.setSelectionRange)try{a.setSelectionRange(f.start,f.end)}catch{}}
-function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 37.1 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+navs.find(n=>n[0]===state.view)[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
+function render(){applyAppearance();const savedFocus=captureRenderFocus();refreshColorStyles();const newDay=refreshLocalDate();if(newDay)undoReset();else undoCapture();voiceBeforeRender();renderNav();$('#app').innerHTML=(demoMode?demoBanner():'')+reviewFocusMarkup(plannerRenderGate()||renders[state.view]())+'<footer><span id="planner-status" role="status">'+e(plannerStatusText())+'</span><div class="storage-actions"><button type="button" id="planner-retry" class="btn plain" data-action="planner-retry" hidden>Erneut speichern</button><button type="button" id="workspace-save-retry" class="btn plain" data-action="workspace-save-retry" hidden>Modulnotizen erneut speichern</button>'+(engineToken?btn('Datensicherung','backup-settings','','plain'):'')+'</div><span class="footer-version">Version 37.2 · Vorschau</span></footer>';document.title='Day by Day'+(demoMode?' · Demo':'')+' — '+navs.find(n=>n[0]===state.view)[2];refreshChoices();restoreRenderFocus(savedFocus);voiceAfterRender();plannerStatus();plannerPersist();calendarEnsureRange()}
 const paletteInfo=[
  ['editorial','Editorial',['#f4f3ef','#ded6f5','#f2df82','#d4e5f3']],
  ['mist','Cloud',['#edf1f4','#d3d9ee','#f3e5b3','#c9e0ed']],
@@ -1730,6 +1730,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'engine-rename-deck':engineRenameDeck(id);break;
   case 'engine-delete-deck':engineDeleteDeck(id);break;
   case 'engine-reset-deck':engineResetDeck(id);break;
+  case 'engine-dissolve-deck':engineDissolveDeck(id);break;
   case 'preview-delete-deck':previewDeleteDeck(id);break;
   case 'engine-review-edit':void edOpen('',id,true);break;
   case 'preview-rename-deck':previewRenameDeck(id);break;
@@ -2700,7 +2701,7 @@ function treeOptions(key){
  const real=key.startsWith('native:'),n=deckTreeFind(real?nativeDeckTree():previewDeckTree(),key);if(!n)return;
  const d=n.deck,tag=' data-tree-menu="true" ',attrs=tag+'data-id="'+e(d?.id||'')+'"';
  let options='';
- if(real){options+=btn('Unterstapel erstellen','engine-create-deck',tag+'data-arg="'+e(n.path)+'"','light','plus');if(d)options+=btn('Stapel bearbeiten','engine-rename-deck',attrs,'light','edit')+btn('Stapel exportieren','engine-export-deck',attrs,'light','upload')+btn('Lernfortschritt zurücksetzen','engine-reset-deck',attrs,'light','repeat')+btn('Stapel löschen','engine-delete-deck',attrs,'light','trash')+btn('Karten ansehen','engine-cards',attrs,'light','cards')+btn('Neue Notiz erstellen','engine-add',attrs,'light','plus')+btn('FSRS & Lerneinstellungen','engine-settings',attrs,'light')}
+ if(real){options+=btn('Unterstapel erstellen','engine-create-deck',tag+'data-arg="'+e(n.path)+'"','light','plus');if(d)options+=btn('Stapel bearbeiten','engine-rename-deck',attrs,'light','edit')+btn('Stapel exportieren','engine-export-deck',attrs,'light','upload')+btn('Lernfortschritt zurücksetzen','engine-reset-deck',attrs,'light','repeat')+(n.children&&n.children.length?btn('Stapelebene auflösen','engine-dissolve-deck',attrs,'light','folder'):'')+btn('Stapel löschen','engine-delete-deck',attrs,'light','trash')+btn('Karten ansehen','engine-cards',attrs,'light','cards')+btn('Neue Notiz erstellen','engine-add',attrs,'light','plus')+btn('FSRS & Lerneinstellungen','engine-settings',attrs,'light')}
  else{options+=btn(d?'Unterstapel erstellen':'Stapel erstellen','preview-create-deck',tag+'data-id="'+e(n.key)+'"','light','plus');if(d)options+=btn('Stapel bearbeiten','preview-rename-deck',attrs,'light','edit')+btn('Stapel löschen','preview-delete-deck',attrs,'light','trash')+btn('Karten ansehen','deck-open',attrs,'light','cards')}
  closeModal();modal.innerHTML='<div class="form-head"><h2>'+e(n.name)+'</h2>'+iconBtn('close','close-modal','Schließen')+'</div><div class="tree-option-list">'+options+'</div>';(refreshChoices(modal),modal.showModal(),rememberModal())
 }
@@ -2771,20 +2772,24 @@ function engineRenameDeck(id){
   const target=a==='keep'?parent:a==='root'?'':m?plannerDeckPath(m,c):null;
   if(target===null)throw new Error('Das Modul wurde nicht gefunden.');
   if(name===leaf&&target===parent&&a==='keep')return;
-  const data=await engineCall('deck-rename',{deck_id:d.id,name,parent:target}),renamed=data.decks.find(x=>String(x.id)===String(d.id));
+  // Heißt der Stapel wie die gewählte Veranstaltung, wird er mit deren Stapel zusammengeführt statt darunter verschachtelt.
+  let destParent=target,destName=name,merge=false;
+  if(a!=='keep'&&a!=='root'&&target){const seg=target.split('::');if(seg[seg.length-1].trim().toLocaleLowerCase('de')===name.trim().toLocaleLowerCase('de')){destName=seg.pop();destParent=seg.join('::');merge=true}}
+  const data=await engineCall('deck-rename',{deck_id:d.id,name:destName,parent:destParent,merge}),keepId=String(data.merged||d.id),renamed=data.decks.find(x=>String(x.id)===keepId);
   if(!renamed)throw new Error('Der bearbeitete Stapel konnte nicht gefunden werden.');
   const newPath=renamed.name,oldKey='native:'+oldPath,newKey='native:'+newPath;
   if(a!=='keep'){
    const affected=new Set(data.decks.filter(x=>x.name===newPath||x.name.startsWith(newPath+'::')).map(x=>String(x.id)));
    for(const did of affected)delete state.deckAssignments[did];
-   if(m)state.deckAssignments[String(d.id)]={moduleId:m.id,courseId:c?.id||''};
+   if(data.merged)delete state.deckAssignments[String(d.id)];
+   if(m)state.deckAssignments[keepId]={moduleId:m.id,courseId:c?.id||''};
    // Explicit previous links to a moved subtree must not show it in another module.
    for(const mod of state.modules)for(const obj of [mod,...mod.courses])if(affected.has(String(obj.ankiDeckId||''))&&obj!==(c||m))obj.ankiDeckId='';
    if(workspaceDirty())try{await workspacePersist()}catch(err){toast('Stapel verschoben. Modulverknüpfungen bitte erneut speichern.')}
   }
   for(const [key,value] of [...deckTreeOpen.entries()])if(key===oldKey||key.startsWith(oldKey+'::')){deckTreeOpen.delete(key);deckTreeOpen.set(newKey+key.slice(oldKey.length),value)}
   nativeState.preferredPath='';nativeState.preferredDeckId='';nativeState.preferredModuleId='';nativeState.preferredCourseId='';
-  engineAcceptList(data);revealDeckPath(newPath);nativeState.message='Stapel gespeichert · Lernstand unverändert.'
+  engineAcceptList(data);revealDeckPath(newPath);nativeState.message=data.merged?(data.message||'Stapel zusammengeführt · Lernstand unverändert.'):'Stapel gespeichert · Lernstand unverändert.'
  })
 }
 function engineDeleteDeck(id){
@@ -2794,6 +2799,16 @@ function engineDeleteDeck(id){
  const children=nativeState.decks.filter(x=>x.name.startsWith(d.name+'::')).length;
  const form=engineForm('Stapel endgültig löschen','<p><strong>'+e(d.name.split('::').join(' / '))+'</strong></p><p>'+Number(d.total||0)+' Karten · '+children+' Unterstapel</p><p class="inline-explain">Der gesamte Bereich einschließlich Karten und Lernverlauf wird aus der lokalen Anki-Sammlung entfernt. Vorher wird eine Anki-Datenbanksicherung erstellt. Deine ursprüngliche Anki-App wird nicht verändert.</p><label class="exam-doc-row"><input class="check" type="checkbox" name="confirm" required> Ich möchte diesen Stapel einschließlich aller Unterstapel löschen.</label>',async f=>{if(!f.elements.confirm.checked)throw Error('Bitte das Löschen bestätigen.');const data=await engineCall('deck-delete',{deck_id:d.id,confirmed:true});engineAcceptList(data);const removed=new Set(data.deleted||[]);for(const did of removed)delete state.deckAssignments[did];for(const m of state.modules)for(const obj of [m,...m.courses])if(removed.has(String(obj.ankiDeckId)))obj.ankiDeckId='';if(workspaceDirty())try{await workspacePersist()}catch(err){toast('Stapel gelöscht. Modulverknüpfungen bitte erneut speichern.')}nativeState.preferredPath='';nativeState.preferredDeckId='';nativeState.preferredModuleId='';nativeState.preferredCourseId='';nativeState.message=data.message});
  form.querySelector('button[type=submit]').textContent='Endgültig löschen';
+}
+function engineDissolveDeck(id){
+ const d=nativeState.decks.find(x=>String(x.id)===String(id));if(!d)return;
+ if(nativeState.session||nativeState.busy){toast('Pausiere zuerst die Lernsitzung.');return}
+ const direct=nativeState.decks.filter(x=>x.name.startsWith(d.name+'::')&&!x.name.slice(d.name.length+2).includes('::'));
+ if(!direct.length){toast('Dieser Stapel hat keine Unterstapel.');return}
+ const parts=d.name.split('::'),leaf=parts.pop(),parentLabel=parts.length?parts.join(' / '):'die oberste Ebene';
+ const list='<ul class="inline-explain">'+direct.map(x=>'<li>'+e(x.name.split('::').pop())+'</li>').join('')+'</ul>';
+ const form=engineForm('Stapelebene auflösen','<p><strong>'+e(d.name.split('::').join(' / '))+'</strong></p><p class="inline-explain">Nur diese Ebene wird entfernt. Diese Unterstapel rücken nach '+e(parentLabel)+' – mit allen Karten und dem Lernverlauf:</p>'+list+'<p class="inline-explain">Gibt es dort schon einen gleichnamigen Stapel, werden beide zusammengeführt. Karten, die direkt in „'+e(leaf)+'“ liegen, kommen in den übergeordneten Stapel. Vorher wird eine Anki-Datenbanksicherung erstellt.</p><label class="exam-doc-row"><input class="check" type="checkbox" name="confirm" required> „'+e(leaf)+'“ auflösen und Unterstapel behalten.</label>',async f=>{if(!f.elements.confirm.checked)throw Error('Bitte das Auflösen bestätigen.');const data=await engineCall('deck-dissolve',{deck_id:d.id,confirmed:true});delete state.deckAssignments[String(d.id)];engineAcceptList(data);nativeState.message=data.message});
+ form.querySelector('button[type=submit]').textContent='Auflösen';
 }
 function engineResetDeck(id){
  const d=nativeState.decks.find(x=>String(x.id)===String(id));if(!d)return;

@@ -1,3 +1,15 @@
+DAY BY DAY – VERSION 37.2
+=========================
+- Lernen bleibt jetzt im Hauptfenster (Fokusansicht) statt in einem eigenen
+  Fenster. Pausieren beendet das Vollbild nicht mehr, und die Leertaste deckt
+  die Antwort zuverlässig auf.
+- Neu: Stapelmenü (⋯) → „Stapelebene auflösen“. Entfernt nur den gewählten
+  Überstapel; seine Unterstapel rücken mit Karten und Lernverlauf eine Ebene
+  nach oben.
+- Behoben: Wird ein Stapel einer gleichnamigen Veranstaltung zugeordnet,
+  entsteht kein doppelter Unterstapel mehr – er wird mit dem
+  Veranstaltungsstapel zusammengeführt.
+
 DAY BY DAY – VERSION 37.1
 =========================
 - Behoben: Die App stürzte ab, wenn man aus dem Lernfenster zur Stapelübersicht

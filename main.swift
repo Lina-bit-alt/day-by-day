@@ -434,7 +434,8 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         config.userContentController.add(self, name: "dayByDayBackup")
         config.userContentController.add(self, name: "dayByDayDemo")
         config.userContentController.add(self, name: "dayByDayReview")
-        config.userContentController.addUserScript(WKUserScript(source: "window.dayByDaySeparateReview=true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Lernen bleibt im Hauptfenster (Fokusansicht der Oberfläche). Das frühere separate
+        // Lernfenster hat Vollbild und Tastatureingaben gestört und ist deshalb abgeschaltet.
         config.userContentController.add(self, name: "dayByDayImagePaste")
         calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
             self?.refreshNativeCalendar()
@@ -685,6 +686,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
                 if !restoreBusy {
                     window.contentView = web
                     web.load(URLRequest(url: url))
+                    window.makeFirstResponder(web)
                 }
                 if let success = restoreSuccess {
                     restoreSuccess = nil
@@ -830,6 +832,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         restoreBusy = false
         if activated && engine?.isRunning == true {
             window.contentView = web
+            window.makeFirstResponder(web)
             if let url = engineURL, web.url != url { web.load(URLRequest(url: url)) }
         } else if engine == nil { startEngine() }
     }

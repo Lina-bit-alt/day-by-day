@@ -248,7 +248,7 @@ class Engine:
         name=str(name).strip()
         if not name or len(name)>240 or any(not part.strip() for part in name.split("::")):raise ValueError("Bitte einen gültigen Stapelnamen eingeben.")
         did=self.col.decks.id(name);return {**self.deck_list(),"created":str(did)}
-    def rename_deck(self,did,name,parent=None):
+    def rename_deck(self,did,name,parent=None,merge=False):
         if self.deck is not None:raise ValueError("Bitte zuerst die Lernsitzung pausieren.")
         if not isinstance(name,str):raise ValueError("Bitte einen gültigen Stapelnamen eingeben.")
         leaf=name.strip()
@@ -268,12 +268,71 @@ class Engine:
         affected=[d for d in all_decks if d.name==old or d.name.startswith(old+"::")]
         excluded={d.id for d in affected}
         other={d.name.casefold() for d in all_decks if d.id not in excluded}
+        if merge is True and target.casefold() in other:
+            if any(self.exists(d.id).get("dyn") for d in affected):raise ValueError("Dieser Bereich enthält gefilterte Stapel. Bitte zuerst in Anki verwalten.")
+            existing=next(d for d in all_decks if d.id not in excluded and d.name.casefold()==target.casefold())
+            if self.exists(existing.id).get("dyn"):raise ValueError("Mit einem gefilterten Stapel kann nicht zusammengeführt werden.")
+            self.backup()
+            self._merge_subtree(old,existing.name)
+            return {**self.deck_list(),"merged":str(existing.id),"message":"Stapel mit „%s“ zusammengeführt. Eine Anki-Datenbanksicherung wurde vorher erstellt."%existing.name.split("::")[-1]}
         for d in affected:
             dest=target+d.name[len(old):]
             if len(dest)>240:raise ValueError("Der Pfad eines Unterstapels wird zu lang.")
             if dest.casefold() in other:raise ValueError("Ein Stapel mit diesem Namen oder Unterstapelpfad existiert bereits.")
         self.col.decks.rename(int(deck["id"]),target)
         return self.deck_list()
+
+    def _merge_subtree(self,src,dest):
+        # Verschiebt alle Karten aus src (inkl. Unterstapel) in den gleichnamigen Pfad unter dest
+        # und entfernt danach die leeren Quellstapel. Lernverlauf bleibt an den Karten.
+        names={d.name.casefold():d.name for d in self.col.decks.all_names_and_ids()}
+        tree=sorted([d for d in self.col.decks.all_names_and_ids() if d.name==src or d.name.startswith(src+"::")],key=lambda d:d.name.count("::"))
+        for d in tree:
+            path=dest+d.name[len(src):]
+            path=names.get(path.casefold(),path)
+            tid=self.col.decks.id(path,create=True)
+            cids=self.col.db.list("select id from cards where did=?",int(d.id))
+            if cids:self.col.set_deck(cids,int(tid))
+        root=next(d for d in tree if d.name==src)
+        left=self.col.db.scalar("select count() from cards where did in (%s)"%",".join(str(int(d.id)) for d in tree))
+        if left:raise ValueError("Zusammenführen unvollständig – es wurde nichts gelöscht.")
+        self.col.decks.remove([int(root.id)])
+
+    def dissolve_deck(self,did,confirmed=False):
+        # Entfernt nur diese Stapelebene: Unterstapel rücken eine Ebene nach oben (IDs bleiben),
+        # eigene Karten wandern in den übergeordneten Stapel.
+        if self.deck is not None:raise ValueError("Bitte zuerst die Lernsitzung pausieren.")
+        if confirmed is not True:raise ValueError("Das Auflösen muss ausdrücklich bestätigt werden.")
+        deck=self.exists(did);did=int(deck["id"]);old=deck["name"]
+        if did==1:raise ValueError("Der Anki-Standardstapel kann nicht aufgelöst werden.")
+        all_decks=self.col.decks.all_names_and_ids()
+        affected=[d for d in all_decks if d.name==old or d.name.startswith(old+"::")]
+        if any(self.exists(d.id).get("dyn") for d in affected):raise ValueError("Dieser Bereich enthält gefilterte Stapel. Bitte zuerst in Anki verwalten.")
+        if not any(d.name.startswith(old+"::") for d in affected):raise ValueError("Dieser Stapel hat keine Unterstapel. Zum Entfernen bitte „Stapel löschen“ verwenden.")
+        parent=old.rpartition("::")[0]
+        self.backup()
+        tmp=(parent+"::" if parent else "")+"__aufloesen_%d"%did
+        self.col.decks.rename(did,tmp)
+        children=[d for d in self.col.decks.all_names_and_ids() if d.name.startswith(tmp+"::") and "::" not in d.name[len(tmp)+2:]]
+        moved=[]
+        for c in children:
+            leaf=c.name[len(tmp)+2:]
+            dest=(parent+"::"+leaf) if parent else leaf
+            existing={d.name.casefold():d for d in self.col.decks.all_names_and_ids() if not (d.name==tmp or d.name.startswith(tmp+"::"))}
+            if dest.casefold() in existing:self._merge_subtree(c.name,existing[dest.casefold()].name)
+            else:self.col.decks.rename(int(c.id),dest)
+            moved.append(leaf)
+        own=self.col.db.list("select id from cards where did=?",did)
+        if own:
+            if parent:target=self.col.decks.id_for_name(parent)
+            else:target=self.col.decks.id(old,create=True)
+            self.col.set_deck(own,int(target))
+        if self.col.db.scalar("select count() from cards where did=?",did):raise ValueError("Auflösen unvollständig – bitte Sicherung prüfen.")
+        if any(d.name.startswith(tmp+"::") for d in self.col.decks.all_names_and_ids()):raise ValueError("Auflösen unvollständig – bitte Sicherung prüfen.")
+        self.col.decks.remove([did])
+        msg="„%s“ aufgelöst. %d Unterstapel eine Ebene nach oben verschoben"%(old.split("::")[-1],len(moved))
+        if own:msg+=", %d eigene Karten in „%s“ übernommen"%(len(own),(parent or old).split("::")[-1])
+        return {**self.deck_list(),"message":msg+". Eine Anki-Datenbanksicherung wurde vorher erstellt."}
     def delete_deck(self,did,confirmed=False):
         if self.deck is not None:raise ValueError("Bitte zuerst die Lernsitzung pausieren.")
         if confirmed is not True:raise ValueError("Löschen muss ausdrücklich bestätigt werden.")
@@ -602,7 +661,7 @@ def serve(args):
                 if path=="/api/import":result=engine.import_package(body)
                 else:
                     d=json.loads(body or b"{}")
-                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection")),"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent")),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
+                    ops={"/api/backup-all":lambda:backups.create(),"/api/backup-settings":lambda:backups.status(),"/api/backup-config":lambda:backups.configure(d),"/api/editor-catalog":lambda:editor.catalog(),"/api/editor-read":lambda:editor.read(d["card_id"]),"/api/editor-upload":lambda:editor.upload(d),"/api/editor-preview":lambda:editor.preview(d),"/api/editor-save":lambda:editor.save(d),"/api/zotero-collections":lambda:zotero_collections(),"/api/zotero-bibliography":lambda:zotero_bibliography(d.get("collection")),"/api/planner-get":lambda:planner.get(),"/api/planner-save":lambda:planner.save(d["planner"],d["revision"]),"/api/exam-settings":lambda:exams.settings(),"/api/exam-connect":lambda:exams.connect(d["key"],d["model"]),"/api/exam-disconnect":lambda:exams.disconnect(),"/api/exam-check":lambda:exams.check_connection(),"/api/exam-prompt":lambda:exams.prompt(d),"/api/exam-create":lambda:exams.create(d),"/api/exam-list":lambda:exams.list(d["module_id"],d.get("course_id","")),"/api/exam-get":lambda:exams.public(exams.get(d["id"])),"/api/exam-answer":lambda:exams.answer(d),"/api/exam-delete":lambda:exams.delete(d["id"]),"/api/workspace-get":lambda:docs.get(),"/api/workspace-save":lambda:save_workspace(d),"/api/document-update":lambda:docs.update(d),"/api/document-remove":lambda:docs.remove(d["id"]),"/api/list":lambda:{**engine.deck_list(),**({"message":startup_message} if startup_message else {})},"/api/start":lambda:engine.start(d["deck_id"]),"/api/next":lambda:engine.next(),"/api/answer":lambda:engine.answer(d["token"],d["rating"]),"/api/pause":lambda:engine.pause(),"/api/deck":lambda:engine.create_deck(d["name"]),"/api/deck-rename":lambda:engine.rename_deck(d["deck_id"],d["name"],d.get("parent"),d.get("merge") is True),"/api/deck-delete":lambda:engine.delete_deck(d["deck_id"],d.get("confirmed")),"/api/deck-reset":lambda:engine.reset_deck(d["deck_id"],d.get("confirmed")),"/api/deck-dissolve":lambda:engine.dissolve_deck(d["deck_id"],d.get("confirmed")),"/api/review-editor-catalog":lambda:editor.catalog(read_only=True),"/api/review-editor-save":lambda:editor.review_save(d),"/api/review-editor-preview":lambda:editor.review_preview(d),"/api/note":lambda:engine.add_note(d),"/api/history":lambda:engine.history(d["card_id"]),"/api/import-text":lambda:engine.import_text(d),"/api/cards":lambda:engine.card_list(d["deck_id"],d.get("query",""),d.get("page",0)),"/api/note-fields":lambda:engine.note_fields(d["card_id"]),"/api/edit-note":lambda:engine.edit_note(d["card_id"],d["fields"],d.get("tags","")),"/api/suspend":lambda:engine.suspend_card(d["card_id"],bool(d.get("suspend"))),"/api/compare":lambda:engine.compare_typed(d["token"],d.get("provided","")),"/api/config":lambda:engine.config(d["deck_id"],d.get("retention"),d.get("new_limit"),bool(d.get("optimize")))}
                     if path not in ops:return self.json({"error":"Nicht gefunden."},404)
                     result=ops[path]()
                 self.json(result)
