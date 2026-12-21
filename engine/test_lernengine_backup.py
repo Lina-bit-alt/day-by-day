@@ -2,7 +2,7 @@
 import shutil, sqlite3, tempfile, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from server import open_engine, home_bg_save, home_bg_get, home_bg_remove
+from server import open_engine, home_bg_save, home_bg_get, home_bg_remove, home_bg_library, home_bg_preset
 from planner_store import PlannerStore
 from documents_store import DocumentsStore
 from exams import ExamStore
@@ -27,6 +27,10 @@ docs = DocumentsStore(data / "module-dokumente.sqlite3"); exams = ExamStore(data
 jpeg = b"\xff\xd8\xff\xe0" + b"0" * 400 + b"\xff\xd9"
 try: home_bg_save(data, b"<svg/>"); raise AssertionError("kein Bild angenommen")
 except ValueError: pass
+assert len(home_bg_library()["items"]) == 11, "Bildbibliothek unvollständig"
+try: home_bg_preset(data, "../planer"); raise AssertionError("unbekannter Name angenommen")
+except ValueError: pass
+home_bg_preset(data, "wald"); assert (data / "startseite-hintergrund.jpg").stat().st_size > 100000
 home_bg_save(data, jpeg); assert home_bg_get(data)["image"].startswith("data:image/jpeg;base64,")
 res = full_backup(engine, planner, docs, exams, folder=td / "sich")
 info = inspect_archive(res["path"])

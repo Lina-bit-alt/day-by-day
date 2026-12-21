@@ -111,6 +111,8 @@ for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py
          day-by-day-funktionsvorschau-v37.html; do
     cp "$SRC/engine/$f" "$BUNDLE/Contents/Resources/engine/$f"
 done
+mkdir -p "$BUNDLE/Contents/Resources/engine/hintergruende"
+cp "$SRC/engine/hintergruende/"*.jpg "$BUNDLE/Contents/Resources/engine/hintergruende/" 2>/dev/null || true
 mkdir -p "$BUNDLE/Contents/Resources/engine/vendor"
 cp "$SRC/engine/vendor/mathjax-tex-svg.js" "$SRC/engine/vendor/MATHJAX-LICENSE.txt" "$BUNDLE/Contents/Resources/engine/vendor/"
 cp -R "$WORK/runtime" "$BUNDLE/Contents/Resources/runtime"

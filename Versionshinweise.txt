@@ -355,8 +355,10 @@ Version 38.0 – eigene Lern-Engine
   Module, Arbeiten, Prüfungstraining, Bildverdeckung und Statistiken.
 - Beim Lernen: „Aussetzen“-Menü mit „Heute überspringen“ (−), „Karte aussetzen“ (A)
   und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
-- Eigenes Hintergrundbild für die Übersicht: Bildsymbol neben „Eintrag planen“ oder
-  Einstellungen → Übersicht. Mit Vorschau, Überblendung (leicht, mittel, stark) und
+- Hintergrundbild für die Übersicht: Bildsymbol neben „Eintrag planen“ oder
+  Einstellungen → Übersicht. Bibliothek mit elf ruhigen Motiven (Morgennebel, Dünen, Meer,
+  Wald, Abendrot, Nacht, Polarlicht, Rosé, Salbei, Papier, Schiefer) oder ein eigenes Foto.
+  Mit Vorschau, Überblendung (leicht, mittel, stark) und
   Weichzeichnen; funktioniert in allen Stilen und im dunklen Modus. Das Bild wird verkleinert
   im Datenordner gespeichert und ist Teil der vollständigen Sicherung.
 - Neues Logo: der Tagesring – in der Kopfzeile (passt sich Farbwelt, Stil und dunklem Modus an),

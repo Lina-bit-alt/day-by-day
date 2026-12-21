@@ -68,6 +68,8 @@ cp "$SOURCE/Day-by-Day-Demo.html" "$BUNDLE/Contents/Resources/Day-by-Day-Demo.ht
 for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py chatgpt_plan.py backup_bundle.py backup_manager.py restore_backup.py requirements.txt LICENSE.txt lernengine.py lernkern.py lernrender.py lerneditor.py anki_bruecke.py export_anki.py stock_notetypes.json day-by-day-funktionsvorschau-v37.html; do
     cp "$SOURCE/engine/$f" "$BUNDLE/Contents/Resources/engine/$f"
 done
+mkdir -p "$BUNDLE/Contents/Resources/engine/hintergruende"
+cp "$SOURCE/engine/hintergruende/"*.jpg "$BUNDLE/Contents/Resources/engine/hintergruende/" 2>/dev/null || true
 mkdir -p "$BUNDLE/Contents/Resources/engine/vendor"
 cp "$SOURCE/engine/vendor/mathjax-tex-svg.js" "$SOURCE/engine/vendor/MATHJAX-LICENSE.txt" "$BUNDLE/Contents/Resources/engine/vendor/"
 /usr/bin/plutil -lint "$BUNDLE/Contents/Info.plist"
