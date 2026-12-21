@@ -466,7 +466,7 @@ class LernEngine:
         token = secrets.token_urlsafe(24)
         data = {"status": "card", "token": token, "session": self.session_id, "deck": self.deck["name"], "deck_id": str(self.deck["id"]), "counts": counts,
                 "answers": self.answers, "kind": kind, "can_undo": bool(self.answered),
-                "card": {"id": str(c["id"]), "note_id": str(note["id"]), "ordinal": int(c["ord"]), "type": note["model"]["name"], "fields": fields, "qfmt": tm.get("qfmt", ""),
+                "card": {"id": str(c["id"]), "note_id": str(note["id"]), "deck_id": str(c.get("odid") or c["deck_id"]), "ordinal": int(c["ord"]), "type": note["model"]["name"], "fields": fields, "qfmt": tm.get("qfmt", ""),
                          "question": self.clean_html(q), "answer": self.clean_html(a, answer=True), "intervals": labels,
                          "typed": R.typed_expected(note["model"], fields, c["ord"]) is not None,
                          "scripted": bool(re.search(r"<script\b|\son[a-z]+\s*=", q + " " + a, flags=re.I)),

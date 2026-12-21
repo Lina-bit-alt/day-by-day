@@ -10,6 +10,9 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
     private var demoWindow: NSWindow?
     private var demoWeb: WKWebView?
     private var demoURL: URL?
+    // Eigenes Fenster nur mit dem Karten-Editor (Split View neben Folien/PDF).
+    private var editorWindow: NSWindow?
+    private var editorWeb: WKWebView?
     private var engine: Process?
     private var engineURL: URL?
     private var outputPipe: Pipe?
@@ -270,14 +273,14 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
                        "message":calendars.isEmpty ? "Keine Kalender gefunden. Prüfe, ob in Apple Kalender ein Konto eingerichtet ist." : chosen.isEmpty ? "Wähle mindestens einen Kalender aus." : events.count > 1000 ? "Es werden die ersten 1.000 Termine des Zeitraums angezeigt." : ""])
     }
     // Explicit, local-only clipboard access for the image occlusion editor.
-    private func imagePasteReply(_ payload: [String: Any]) {
-        guard let web = web, let url = web.url, isLocal(url),
+    private func imagePasteReply(_ payload: [String: Any], to target: WKWebView? = nil) {
+        guard let web = target ?? web, let url = web.url, isLocal(url),
               let data = try? JSONSerialization.data(withJSONObject: payload),
               let json = String(data: data, encoding: .utf8) else { return }
         web.evaluateJavaScript("if(window.dayByDayImagePasteReceive) window.dayByDayImagePasteReceive(\(json));", completionHandler: nil)
     }
 
-    private func pasteOcclusionImage(request: String) {
+    private func pasteOcclusionImage(request: String, target: WKWebView? = nil) {
         let board = NSPasteboard.general
         var png = board.data(forType: .png)
         if png == nil, let image = NSImage(pasteboard: board),
@@ -285,14 +288,14 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
             png = rep.representation(using: .png, properties: [:])
         }
         guard let data = png, !data.isEmpty else {
-            imagePasteReply(["request": request, "error": "In der Zwischenablage befindet sich kein Bild."])
+            imagePasteReply(["request": request, "error": "In der Zwischenablage befindet sich kein Bild."], to: target)
             return
         }
         guard data.count <= 20 * 1024 * 1024 else {
-            imagePasteReply(["request": request, "error": "Das Bild ist größer als 20 MB. Bitte als kleinere PNG- oder JPEG-Datei auswählen."])
+            imagePasteReply(["request": request, "error": "Das Bild ist größer als 20 MB. Bitte als kleinere PNG- oder JPEG-Datei auswählen."], to: target)
             return
         }
-        imagePasteReply(["request": request, "name": "Screenshot-\(Int(Date().timeIntervalSince1970 * 1000)).png", "data": data.base64EncodedString()])
+        imagePasteReply(["request": request, "name": "Screenshot-\(Int(Date().timeIntervalSince1970 * 1000)).png", "data": data.base64EncodedString()], to: target)
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -333,7 +336,27 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
                   let url = message.frameInfo.request.url, isLocal(url),
                   let body = message.body as? [String: Any],
                   let request = body["request"] as? String, request.count <= 128 else { return }
-            pasteOcclusionImage(request: request)
+            pasteOcclusionImage(request: request, target: message.webView)
+            return
+        }
+        if message.name == "dayByDayEditorWindow" {
+            guard message.frameInfo.isMainFrame,
+                  let url = message.frameInfo.request.url ?? message.webView?.url, isLocal(url),
+                  let body = message.body as? [String: Any], let action = body["action"] as? String else { return }
+            let fromEditor = message.webView != nil && message.webView === editorWeb
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self, !self.restoreBusy, !self.quitting else { return }
+                if action == "open" && !fromEditor {
+                    let deck = String((body["deck"] as? String ?? "").filter { $0.isNumber }.prefix(20))
+                    self.openEditorWindow(deck: deck)
+                } else if action == "added" && fromEditor {
+                    if let main = self.web, let current = main.url, self.isLocal(current) {
+                        main.evaluateJavaScript("if(window.dayByDayCardsAdded) window.dayByDayCardsAdded();", completionHandler: nil)
+                    }
+                } else if action == "close" && fromEditor {
+                    self.closeEditorWindow()
+                }
+            }
             return
         }
         if message.name == "dayByDayReview" {
@@ -437,6 +460,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         // Lernen bleibt im Hauptfenster (Fokusansicht der Oberfläche). Das frühere separate
         // Lernfenster hat Vollbild und Tastatureingaben gestört und ist deshalb abgeschaltet.
         config.userContentController.add(self, name: "dayByDayImagePaste")
+        config.userContentController.add(self, name: "dayByDayEditorWindow")
         calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
             self?.refreshNativeCalendar()
         }
@@ -513,6 +537,66 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         NSApp.windowsMenu = win
     }
 
+    // Karten-Editor als eigenes, Split-View-fähiges Fenster. Es lädt dieselbe lokale Seite
+    // im Editor-Modus (#karten-hinzufuegen); diese speichert keine Planerdaten.
+    private func openEditorWindow(deck: String) {
+        guard let main = web, let base = main.url, isLocal(base),
+              var parts = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return }
+        parts.fragment = "karten-hinzufuegen" + (deck.isEmpty ? "" : "&deck=" + deck)
+        guard let target = parts.url else { return }
+        if let existing = editorWindow, let editor = editorWeb {
+            if !deck.isEmpty {
+                editor.evaluateJavaScript("if(window.dayByDayEditorDeck) window.dayByDayEditorDeck('\(deck)');", completionHandler: nil)
+            }
+            existing.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = main.configuration.websiteDataStore
+        config.processPool = main.configuration.processPool
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.userContentController.add(self, name: "dayByDayEditorWindow")
+        config.userContentController.add(self, name: "dayByDayImagePaste")
+        let editor = WKWebView(frame: .zero, configuration: config)
+        editor.navigationDelegate = self
+        editor.uiDelegate = self
+        editor.allowsBackForwardNavigationGestures = false
+        let bounds = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1240, height: 820)
+        let width = min(max(bounds.width / 2, 640), bounds.width)
+        let rect = NSRect(x: bounds.maxX - width, y: bounds.minY, width: width, height: bounds.height)
+        let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                             backing: .buffered, defer: false)
+        panel.title = "Day by Day · Karten hinzufügen"
+        panel.collectionBehavior.insert(.fullScreenPrimary)
+        panel.minSize = NSSize(width: 520, height: 460)
+        panel.isReleasedWhenClosed = false
+        panel.delegate = self
+        panel.contentView = editor
+        editorWindow = panel
+        editorWeb = editor
+        editor.load(URLRequest(url: target))
+        panel.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func closeEditorWindow() {
+        guard let panel = editorWindow else { return }
+        let editor = editorWeb
+        editorWindow = nil
+        editorWeb = nil
+        editor?.stopLoading()
+        editor?.configuration.userContentController.removeScriptMessageHandler(forName: "dayByDayEditorWindow")
+        editor?.configuration.userContentController.removeScriptMessageHandler(forName: "dayByDayImagePaste")
+        panel.delegate = nil
+        panel.contentView = NSView()
+        panel.orderOut(nil)
+        panel.close()
+        if let main = web, let current = main.url, isLocal(current) {
+            main.evaluateJavaScript("if(window.dayByDayCardsAdded) window.dayByDayCardsAdded();", completionHandler: nil)
+        }
+    }
+
     // The demo has no engine credentials, no persistent website store,
     // no Calendar/backup/Anki bridge and no shared editing context.
     @objc private func showDemo() {
@@ -558,6 +642,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         reviewRequested = false
         reviewFullscreenDesired = false
         releaseReviewWindow(restore: false)
+        closeEditorWindow()
         let root = NSView()
         root.wantsLayer = true
         root.layer?.backgroundColor = NSColor(red: 0.969, green: 0.941, blue: 0.937, alpha: 1).cgColor
@@ -1051,6 +1136,16 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         }
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if sender === editorWindow {
+            guard let editor = editorWeb, let current = editor.url, isLocal(current) else {
+                DispatchQueue.main.async { [weak self] in self?.closeEditorWindow() }
+                return false
+            }
+            editor.evaluateJavaScript("window.dayByDayEditorCloseRequested ? window.dayByDayEditorCloseRequested() : 'close'") { [weak self] result, error in
+                if error != nil || (result as? String) == "close" { self?.closeEditorWindow() }
+            }
+            return false
+        }
         if sender === demoWindow {
             demoWeb?.stopLoading(); demoWeb = nil; demoURL = nil; demoWindow = nil
             return true

@@ -355,6 +355,12 @@ Version 38.0 – eigene Lern-Engine
   Module, Arbeiten, Prüfungstraining, Bildverdeckung und Statistiken.
 - Beim Lernen: „Aussetzen“-Menü mit „Heute überspringen“ (−), „Karte aussetzen“ (A)
   und „Notiz aussetzen“ (⇧A); mit „Vorherige Karte“ (⌘Z) rückgängig.
+- Karten hinzufügen: großer, aufgeräumter Editor mit großen Feldern; „Hinzufügen“ (⌘↩)
+  speichert und hält den Editor offen für die nächste Karte, mit Zähler; Vorschau ein-/ausblendbar.
+- „Eigenes Fenster“: Der Editor öffnet sich als eigenes Mac-Fenster – z. B. in Split View
+  neben Folien oder PDF; neue Karten erscheinen sofort im Hauptfenster.
+- Karten auch während des Lernens hinzufügen: Knopf „+ Karte“ oder Taste A (wie bei Anki),
+  sowie „Neue Karte“ im Bearbeiten-Dialog. Aussetzen jetzt mit S bzw. ⇧S.
 - Bildverdeckung: auch aus Anki übernommene Notizen lassen sich jetzt bearbeiten.
   Drehung, Farbe und Textbeschriftungen aus Anki bleiben erhalten. Masken können auch
   während des Lernens geändert und ergänzt werden; der Lernstand bleibt erhalten.

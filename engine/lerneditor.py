@@ -34,14 +34,16 @@ class LernNoteEditor:
         self.engine = engine
         self.sanitizer = sanitizer
 
-    def idle(self):
-        if self.engine.pending:
+    def idle(self, adding=False):
+        # Neue Notizen dürfen während einer Lernrunde hinzugefügt werden (wie Ankis „Hinzufügen“);
+        # bestehende Notizen werden während des Lernens nur über review_save geändert.
+        if self.engine.pending and not adding:
             raise ValueError("Bitte die laufende Lernsitzung zuerst pausieren.")
 
     def catalog(self, read_only=False):
         e = self.engine
         if not read_only:
-            self.idle()
+            self.idle(adding=True)
             for _, key in STOCK_KEYS:
                 e.stock_model(key)
             e.mc_model()
@@ -76,7 +78,7 @@ class LernNoteEditor:
                 "ordinal": c["ord"], "max_ordinal": max(ords, default=-1), "siblings": len(ords), "media": self.media_map(n["fields"])}
 
     def upload(self, data):
-        self.idle()
+        self.idle(adding=True)
         name = str(data.get("name", ""))
         if not self.engine.valid_media_name(name) or name.lower().endswith(".svg"):
             raise ValueError("Bitte ein Bild, Audio oder Video in einem unterstützten Format auswählen.")
@@ -155,7 +157,7 @@ class LernNoteEditor:
         return {"Occlusion": "".join(out), "Image": '<img src="' + html.escape(name, quote=True) + '">'}
 
     def prepare(self, data):
-        self.idle()
+        self.idle(adding=not data.get("card_id"))
         e = self.engine
         old = None
         if data.get("card_id"):

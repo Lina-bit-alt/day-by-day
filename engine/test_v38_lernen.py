@@ -106,5 +106,19 @@ with tempfile.TemporaryDirectory() as t:
     s2 = r; e.review_hold(s2["token"], "bury") if s2["status"] == "card" else None
     e.pause(); e.store.set_meta("unburied_day", -1); e.start(did)
     check(e.store.db.execute("select count(*) from cards where queue=-3").fetchone()[0] == 0, "Zurückgestellte kommen am nächsten Tag wieder")
+    # Hinzufügen während der Lernrunde (wie Ankis „Hinzufügen“), Bearbeiten bleibt geschützt
+    e.pause(); s = e.start(did)
+    if s["status"] == "card":
+        cat = ed.catalog(); basic = next(t for t in cat["types"] if t.get("special") == "standard")
+        names = [f["name"] for f in basic["fields"]]
+        before_tok = s["token"]
+        r = ed.save({"type_id": basic["id"], "deck_id": str(did), "fields": {names[0]: "Neu beim Lernen", names[1]: "ja"}, "tags": ""})
+        check(r["saved"] and e.pending and e.pending[0] == before_tok, "Notiz während der Lernrunde hinzugefügt, Karte bleibt aktiv")
+        try:
+            ed.save({"type_id": basic["id"], "deck_id": str(did), "card_id": s["card"]["id"], "fields": {names[0]: "x", names[1]: "y"}, "tags": ""}); check(False, "x")
+        except ValueError:
+            check(True, "Bearbeiten bestehender Karten während der Lernrunde weiter gesperrt")
+        r = e.answer(before_tok, 3)
+        check(isinstance(r, dict) and "status" in r and e.answers >= 1, "Bewerten danach möglich")
     e.close()
 print("PASS V38: " + ", ".join(ok))
