@@ -984,6 +984,8 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         guard let base = engineURL else { return false }
         return url.absoluteString.hasPrefix("blob:" + base.absoluteString + "/")
     }
+    /// Die App-Seite selbst (auch mit #Anker). Dateien, Blob-URLs und API-Antworten gehören nie ins Hauptfenster.
+    private func isAppPage(_ url: URL) -> Bool { return isLocal(url) && (url.path.isEmpty || url.path == "/") }
     private func isExternalWeb(_ url: URL) -> Bool { return url.scheme == "https" || url.scheme == "http" }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
@@ -996,8 +998,12 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         if isLocal(url) || isLocalBlob(url) {
             if action.shouldPerformDownload { decisionHandler(.download) }
             else if action.targetFrame == nil {
+                // Neue Fenster (z. B. "Im Browser öffnen") nie im Hauptfenster laden:
+                // sonst ersetzt ein Dokument die App und es gibt keinen Weg zurück.
                 decisionHandler(.cancel)
-                if action.sourceFrame.isMainFrame { webView.load(action.request) }
+                if action.sourceFrame.isMainFrame && isAppPage(url) { webView.load(action.request) }
+            } else if action.targetFrame?.isMainFrame == true && !isAppPage(url) {
+                decisionHandler(.cancel)
             } else { decisionHandler(.allow) }
             return
         }
@@ -1018,7 +1024,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if webView === demoWeb { return nil }
         if action.sourceFrame.isMainFrame, let url = action.request.url {
-            if isLocal(url) { webView.load(action.request) }
+            if isAppPage(url) { webView.load(action.request) }
             else if isExternalWeb(url) { NSWorkspace.shared.open(url) }
         }
         return nil

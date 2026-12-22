@@ -337,6 +337,17 @@ Tutorial beim ersten Start / nach Neustart / alte Daten, separate
 Sicherung/Wiederherstellung mit Testdaten. Kein nativer macOS-Build
 oder vollständiger Anki-End-to-End-Test in dieser Umgebung.
 
+Version 38.1 – Dokumentvorschau und Hintergrund
+- Dokumente zeigen in der Liste ein Vorschaubild der ersten Seite (PDF, Word, PowerPoint, Bilder).
+- Vorschaufenster: Word- und PowerPoint-Dateien zeigen die erste Seite; neuer Knopf „Groß anzeigen“
+  vergrößert die Vorschau im App-Fenster, Esc oder das Kreuz führen zurück.
+- „Im Browser öffnen“ ersetzt durch „In Vorschau öffnen“ bzw. „Mit Mac-Programm öffnen“: das Dokument
+  öffnet sich im passenden Mac-Programm, Day by Day bleibt unverändert geöffnet.
+- Behoben: Ein geöffnetes Dokument konnte die App im Fenster ersetzen, ohne Weg zurück.
+- Übersicht: Das Hintergrundbild reicht jetzt bis unter die Kopfzeile; beim Scrollen wird sie milchig.
+- Bei dunklen Bildern hellt die Überblendung dunkle Bereiche automatisch stärker auf (im dunklen Modus
+  umgekehrt), Überschriften bekommen einen weichen Lichtsaum.
+
 Version 38.0 – eigene Lern-Engine
 - Lernen ohne Anki-Bibliothek: eigene Engine mit FSRS 6, gleiche Regeln wie Anki
   (Lernschritte, Streuung, Mindestabstände, Bildverdeckung, Lückentext, Eintippen).
