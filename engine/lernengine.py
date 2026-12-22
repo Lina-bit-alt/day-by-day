@@ -375,6 +375,7 @@ class LernEngine:
             except ValueError:
                 pass
             self.store.set_meta("uebernahme_gezeigt", int(time.time()))
+        result["today"] = self.today_stats()
         return result
 
     def _unbury(self, today):

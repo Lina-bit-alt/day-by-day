@@ -106,7 +106,7 @@ cp "$SRC/Info.plist" "$BUNDLE/Contents/Info.plist"
 /usr/bin/plutil -lint "$BUNDLE/Contents/Info.plist" >/dev/null
 cp "$SRC/DayByDay.icns" "$SRC/Day-by-Day-Demo.html" "$BUNDLE/Contents/Resources/"
 for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py chatgpt_plan.py \
-         backup_bundle.py backup_manager.py restore_backup.py studip.py requirements.txt LICENSE.txt \
+         backup_bundle.py backup_manager.py restore_backup.py requirements.txt LICENSE.txt \
          lernengine.py lernkern.py lernrender.py lerneditor.py anki_bruecke.py export_anki.py stock_notetypes.json \
          day-by-day-funktionsvorschau-v37.html; do
     cp "$SRC/engine/$f" "$BUNDLE/Contents/Resources/engine/$f"

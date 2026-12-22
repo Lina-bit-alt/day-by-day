@@ -1,4 +1,7 @@
-"""Stud.IP-Anbindung (V38.1): liest Veranstaltungen, Dateien, Termine und Ankündigungen über die JSON:API.
+"""Stud.IP-Anbindung – vorerst NICHT in der App eingebunden (auf Wunsch zurückgestellt, Dez. 2026).
+Wieder einbinden: Routen in server.py, Oberfläche, Bau-Skripte, Sicherung.
+
+Ursprünglich V38.1: liest Veranstaltungen, Dateien, Termine und Ankündigungen über die JSON:API.
 
 - Nur lesend. Day by Day ändert in Stud.IP nichts.
 - Anmeldung mit Benutzername und Passwort (HTTP Basic über HTTPS). Das Passwort liegt im macOS-Schlüsselbund,

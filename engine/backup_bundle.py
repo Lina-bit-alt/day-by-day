@@ -62,9 +62,6 @@ def full_backup(engine, planner, docs, exams, folder=None, prefix="Day-by-Day-Si
                         with sqlite3.connect(snapshot) as copy:
                             store.db.backup(copy)
                         archive.write(snapshot, "AnkiEngine/" + fn)
-                    studip_cfg = root / "studip.json"
-                    if studip_cfg.is_file() and not studip_cfg.is_symlink():
-                        archive.write(studip_cfg, "AnkiEngine/studip.json")
                     home_bg = root / "startseite-hintergrund.jpg"
                     if home_bg.is_file() and not home_bg.is_symlink():
                         archive.write(home_bg, "AnkiEngine/startseite-hintergrund.jpg")

@@ -65,7 +65,7 @@ mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources/engine"
 cp "$SOURCE/Info.plist" "$BUNDLE/Contents/Info.plist"
 cp "$SOURCE/DayByDay.icns" "$BUNDLE/Contents/Resources/DayByDay.icns"
 cp "$SOURCE/Day-by-Day-Demo.html" "$BUNDLE/Contents/Resources/Day-by-Day-Demo.html"
-for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py chatgpt_plan.py backup_bundle.py backup_manager.py restore_backup.py studip.py requirements.txt LICENSE.txt lernengine.py lernkern.py lernrender.py lerneditor.py anki_bruecke.py export_anki.py stock_notetypes.json day-by-day-funktionsvorschau-v37.html; do
+for f in server.py editor_bridge.py zotero_bridge.py documents_store.py exams.py voice.py planner_store.py chatgpt_plan.py backup_bundle.py backup_manager.py restore_backup.py requirements.txt LICENSE.txt lernengine.py lernkern.py lernrender.py lerneditor.py anki_bruecke.py export_anki.py stock_notetypes.json day-by-day-funktionsvorschau-v37.html; do
     cp "$SOURCE/engine/$f" "$BUNDLE/Contents/Resources/engine/$f"
 done
 mkdir -p "$BUNDLE/Contents/Resources/engine/hintergruende"
