@@ -92,7 +92,7 @@ echo "3/5  Kompiliere das Mac-Programm (Apple Silicon + Intel) …"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
 for arch in arm64 x86_64; do
     MACOSX_DEPLOYMENT_TARGET=12.0 xcrun swiftc -swift-version 5 -sdk "$SDK" -target "$arch-apple-macosx12.0" -O \
-        -framework AppKit -framework WebKit -framework EventKit "$SRC/main.swift" -o "$WORK/DayByDay-$arch"
+        -framework AppKit -framework WebKit -framework EventKit -framework Quartz "$SRC/main.swift" -o "$WORK/DayByDay-$arch"
 done
 
 # --- 4. App zusammensetzen und signieren --------------------------------------

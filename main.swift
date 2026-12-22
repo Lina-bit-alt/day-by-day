@@ -2,6 +2,7 @@ import AppKit
 import WebKit
 import Foundation
 import EventKit
+import Quartz
 
 // Native macOS shell; the V14 UI and Python/Anki engine stay unchanged.
 final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
@@ -331,6 +332,14 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
             }
             return
         }
+        if message.name == "dayByDayPreview" {
+            guard message.frameInfo.isMainFrame,
+                  let url = message.frameInfo.request.url ?? web?.url, isLocal(url),
+                  let body = message.body as? [String: Any], body["action"] as? String == "open",
+                  let path = body["path"] as? String else { return }
+            showDocumentPreview(path: path, title: (body["title"] as? String) ?? "")
+            return
+        }
         if message.name == "dayByDayImagePaste" {
             guard message.frameInfo.isMainFrame,
                   let url = message.frameInfo.request.url, isLocal(url),
@@ -461,6 +470,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         // Lernfenster hat Vollbild und Tastatureingaben gestört und ist deshalb abgeschaltet.
         config.userContentController.add(self, name: "dayByDayImagePaste")
         config.userContentController.add(self, name: "dayByDayEditorWindow")
+        config.userContentController.add(self, name: "dayByDayPreview")
         calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
             self?.refreshNativeCalendar()
         }
@@ -984,6 +994,41 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         guard let base = engineURL else { return false }
         return url.absoluteString.hasPrefix("blob:" + base.absoluteString + "/")
     }
+    // MARK: Dokumentvorschau (Quick Look im eigenen Fenster der App)
+    private var previewWindow: NSWindow?
+    private var previewView: QLPreviewView?
+    private func showDocumentPreview(path: String, title: String) {
+        // Nur Arbeitskopien aus dem temporären Ordner „Day by Day Dokumente“ anzeigen, die die Engine angelegt hat.
+        let file = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL
+        let tempRoots = [NSTemporaryDirectory(), "/private/var/folders/", "/var/folders/", "/private/tmp/", "/tmp/"].map {
+            URL(fileURLWithPath: $0, isDirectory: true).resolvingSymlinksInPath().standardizedFileURL.path
+        }
+        guard file.deletingLastPathComponent().lastPathComponent == "Day by Day Dokumente",
+              tempRoots.contains(where: { file.path.hasPrefix($0 + "/") }),
+              FileManager.default.fileExists(atPath: file.path) else { return }
+        if previewWindow == nil {
+            let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 980),
+                                 styleMask: [.titled, .closable, .resizable, .miniaturizable],
+                                 backing: .buffered, defer: false)
+            panel.isReleasedWhenClosed = false
+            panel.minSize = NSSize(width: 420, height: 360)
+            panel.collectionBehavior.insert(.fullScreenPrimary)
+            guard let view = QLPreviewView(frame: NSRect(x: 0, y: 0, width: 860, height: 980), style: .normal) else { return }
+            view.autoresizingMask = [.width, .height]
+            view.autostarts = true
+            panel.contentView = view
+            previewView = view
+            previewWindow = panel
+            if let main = window, main.isVisible {
+                let f = main.frame
+                panel.setFrameOrigin(NSPoint(x: f.midX - 430, y: max(f.minY, f.midY - 490)))
+            } else { panel.center() }
+        }
+        previewView?.previewItem = file as NSURL
+        previewWindow?.title = title.isEmpty ? file.lastPathComponent : title
+        previewWindow?.makeKeyAndOrderFront(nil)
+    }
+
     /// Die App-Seite selbst (auch mit #Anker). Dateien, Blob-URLs und API-Antworten gehören nie ins Hauptfenster.
     private func isAppPage(_ url: URL) -> Bool { return isLocal(url) && (url.path.isEmpty || url.path == "/") }
     private func isExternalWeb(_ url: URL) -> Bool { return url.scheme == "https" || url.scheme == "http" }

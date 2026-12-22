@@ -1615,6 +1615,7 @@ body.has-home-bg .home-header h1,body.has-home-bg .home-date-label,body.has-home
 .doc-page-preview{margin-top:12px;max-height:min(65vh,600px);overflow:auto;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);text-align:center}
 .doc-page-preview img{max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);background:#fff}
 .doc-page-preview .subtle{margin:10px 0 0;font-size:12px}
+.doc-page-button{border:0;background:transparent;padding:0;cursor:zoom-in;display:inline-block;max-width:100%}
 #modal.doc-preview-big{width:calc(100vw - 32px);max-width:none;height:calc(100vh - 32px);max-height:none;display:flex;flex-direction:column}
 #modal.doc-preview-big[open]{display:flex}
 #modal.doc-preview-big .doc-preview,#modal.doc-preview-big .doc-page-preview,#modal.doc-preview-big .doc-text-preview{flex:1;height:auto;max-height:none;min-height:0}
@@ -2191,6 +2192,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'doc-open':docOpen(id);break;
   case 'doc-big':docPreviewBig(!docsUi.big);break;
   case 'doc-external':void docOpenExternal(id);break;
+  case 'doc-native':void docNativePreview(id);break;
   case 'doc-download':docOpen(id,true);break;
   case 'doc-edit':docEdit(id);break;
   case 'doc-remove':docRemove(id);break;
@@ -3531,21 +3533,24 @@ function docThumbPump(){
  while(docsUi.thumbBusy<2&&docsUi.thumbQueue.length){const id=docsUi.thumbQueue.shift(),d=(ws.documents||[]).find(x=>x.id===id);if(!d||docsUi.thumbs.has(id))continue;
   docsUi.thumbBusy++;docThumbFetch(d).then(t=>docsUi.thumbs.set(id,t),()=>docsUi.thumbs.set(id,'')).finally(()=>{docsUi.thumbBusy--;docThumbApply(id);docThumbPump()})}}
 function docPreviewBig(on){docsUi.big=on;modal.classList.toggle('doc-preview-big',on);const b=modal.querySelector('[data-action="doc-big"]');if(b){b.innerHTML=ico(on?'shrink':'expand',18);b.title=on?'Verkleinern':'Groß anzeigen';b.setAttribute('aria-label',b.title)}}
+function docNativeAvailable(){return !!(engineToken&&window.webkit?.messageHandlers?.dayByDayPreview)}
+async function docNativePreview(id){const d=ws.documents.find(x=>x.id===id);if(!d)return;
+ try{const r=await engineCall('document-preview-file',{id});window.webkit.messageHandlers.dayByDayPreview.postMessage({action:'open',path:r.path,title:d.title})}catch(err){toast(err.message)}}
 async function docOpenExternal(id){const d=ws.documents.find(x=>x.id===id);if(!d)return;
  try{await engineCall('document-open-external',{id});toast(docExt(d)==='pdf'?'In Vorschau geöffnet. Day by Day bleibt hier geöffnet.':'Im passenden Mac-Programm geöffnet.')}catch(err){toast(err.message)}}
 async function docOpen(id,download=false){
  const d=ws.documents.find(x=>x.id===id);if(!d)return;
  try{
   const blob=await docBytes(d);if(download){docDownloadBlob(blob,d.filename);return}
-  docReleasePreview();docsUi.url=URL.createObjectURL(blob);const url=docsUi.url,ext=docExt(d);
+  docReleasePreview();docsUi.url=URL.createObjectURL(blob);const url=docsUi.url,ext=docExt(d),nativePrev=docNativeAvailable();
   let preview=engineToken?'<div class="doc-page-preview" data-page-preview="'+e(d.id)+'"><p class="subtle">Vorschau wird erstellt …</p></div>':'<p class="empty">Dieses Dateiformat kannst du herunterladen und mit dem passenden Mac-Programm öffnen.</p>';
-  if(ext==='pdf')preview='<iframe class="doc-preview" title="PDF-Vorschau" src="'+e(url)+'#view=FitH" sandbox=""></iframe>';
+  if(ext==='pdf'&&!nativePrev)preview='<iframe class="doc-preview" title="PDF-Vorschau" src="'+e(url)+'#view=FitH" sandbox=""></iframe>';
   else if(['png','jpg','jpeg','gif','webp'].includes(ext))preview='<img class="doc-preview-image" alt="'+e(d.title)+'" src="'+e(url)+'">';
   else if(['txt','md','csv'].includes(ext))preview='<pre class="doc-text-preview">'+e(await blob.slice(0,200000).text())+'</pre>'+(blob.size>200000?'<p class="subtle">Vorschau gekürzt. Die Originaldatei ist vollständig gespeichert.</p>':'');
-  modal.innerHTML='<div class="form-head"><h2>'+e(d.title)+'</h2><div class="doc-head-actions">'+iconBtn(docsUi.big?'shrink':'expand','doc-big',docsUi.big?'Verkleinern':'Groß anzeigen')+iconBtn('close','close-modal','Schließen')+'</div></div><p class="subtle">'+e(d.filename)+' · '+docSize(d.size)+'</p>'+preview+'<div class="form-actions">'+btn('Abfragen','doc-exam','data-id="'+e(d.id)+'"','light','spark')+(['pdf','docx','pptx','txt','md'].includes(docExt(d))?btn('Karten','doc-cards','data-id="'+e(d.id)+'"','light','cards'):'')+(engineToken?btn(ext==='pdf'?'In Vorschau öffnen':'Mit Mac-Programm öffnen','doc-external','data-id="'+e(d.id)+'"','light','external'):ext==='pdf'?'<a class="btn light" href="'+e(url)+'" target="_blank" rel="noopener noreferrer">In neuem Tab öffnen</a>':'')+'<a class="btn primary" href="'+e(url)+'" download="'+e(d.filename)+'">Herunterladen</a><button type="button" class="btn light" data-action="close-modal">Schließen</button></div>';
+  modal.innerHTML='<div class="form-head"><h2>'+e(d.title)+'</h2><div class="doc-head-actions">'+iconBtn(docsUi.big?'shrink':'expand','doc-big',docsUi.big?'Verkleinern':'Groß anzeigen')+iconBtn('close','close-modal','Schließen')+'</div></div><p class="subtle">'+e(d.filename)+' · '+docSize(d.size)+'</p>'+preview+'<div class="form-actions">'+btn('Abfragen','doc-exam','data-id="'+e(d.id)+'"','light','spark')+(['pdf','docx','pptx','txt','md'].includes(docExt(d))?btn('Karten','doc-cards','data-id="'+e(d.id)+'"','light','cards'):'')+(nativePrev?btn('Alle Seiten ansehen','doc-native','data-id="'+e(d.id)+'"','light','eye'):'')+(engineToken?btn(ext==='pdf'?'In Vorschau öffnen':'Mit Mac-Programm öffnen','doc-external','data-id="'+e(d.id)+'"','light','external'):ext==='pdf'?'<a class="btn light" href="'+e(url)+'" target="_blank" rel="noopener noreferrer">In neuem Tab öffnen</a>':'')+'<a class="btn primary" href="'+e(url)+'" download="'+e(d.filename)+'">Herunterladen</a><button type="button" class="btn light" data-action="close-modal">Schließen</button></div>';
   modal.classList.add('doc-preview-modal');docPreviewBig(docsUi.big);if(!modal.open)(refreshChoices(modal),modal.showModal(),rememberModal())
   const box=modal.querySelector('[data-page-preview]');
-  if(box)docThumbFetch(d,1400).then(t=>{if(!box.isConnected)return;box.innerHTML=t?'<img alt="Erste Seite von '+e(d.title)+'" src="'+e(t)+'"><p class="subtle">Vorschau der ersten Seite. Das vollständige Dokument öffnest du mit „Mit Mac-Programm öffnen“.</p>':'<p class="empty">Für dieses Dateiformat gibt es keine Vorschau. Öffne es mit dem passenden Mac-Programm oder lade es herunter.</p>'}).catch(()=>{if(box.isConnected)box.innerHTML='<p class="empty">Die Vorschau konnte nicht erstellt werden.</p>'})
+  if(box)docThumbFetch(d,1400).then(t=>{if(!box.isConnected)return;box.innerHTML=t?(nativePrev?'<button type="button" class="doc-page-button" data-action="doc-native" data-id="'+e(d.id)+'" title="Alle Seiten ansehen">':'')+'<img alt="Erste Seite von '+e(d.title)+'" src="'+e(t)+'">'+(nativePrev?'</button><p class="subtle">Erste Seite. Alle Seiten siehst du mit „Alle Seiten ansehen“ oder einem Klick auf die Seite.</p>':'<p class="subtle">Vorschau der ersten Seite. Das vollständige Dokument öffnest du mit „Mit Mac-Programm öffnen“.</p>'):'<p class="empty">Für dieses Dateiformat gibt es keine Vorschau. Öffne es mit dem passenden Mac-Programm oder lade es herunter.</p>'}).catch(()=>{if(box.isConnected)box.innerHTML='<p class="empty">Die Vorschau konnte nicht erstellt werden.</p>'})
  }catch(err){toast(err.message)}
 }
 function docEdit(id){

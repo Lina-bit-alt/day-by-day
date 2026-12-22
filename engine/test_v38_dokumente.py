@@ -3,7 +3,7 @@ import os, stat, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from documents_store import DocumentsStore
-from server import document_thumb, document_open_external, doc_tempname
+from server import document_thumb, document_open_external, document_preview_file, doc_tempname
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp); docs = DocumentsStore(tmp / "module-dokumente.sqlite3")
@@ -28,5 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
     if sys.platform != "darwin":
         try: document_open_external(docs, doc["id"]); raise AssertionError("außerhalb des Mac geöffnet")
         except ValueError: pass
+    pf = Path(document_preview_file(docs, doc["id"])["path"])
+    assert pf.parent.name == "Day by Day Dokumente" and pf.read_bytes().startswith(b"%PDF")
     docs.close()
-print("PASS Dokumentvorschau: Vorschaubild, Cache, ohne Quick Look, unbekanntes Dokument, sichere Dateinamen")
+print("PASS Dokumentvorschau: Arbeitskopie für Quick Look, Vorschaubild, Cache, ohne Quick Look, unbekanntes Dokument, sichere Dateinamen")

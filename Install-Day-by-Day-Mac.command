@@ -76,7 +76,7 @@ cp "$SOURCE/engine/vendor/mathjax-tex-svg.js" "$SOURCE/engine/vendor/MATHJAX-LIC
 echo "Erstelle das native macOS-Fenster …"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
 ARCH="$(uname -m)"
-MACOSX_DEPLOYMENT_TARGET=12.0 xcrun swiftc -swift-version 5 -sdk "$SDK" -target "$ARCH-apple-macosx12.0" -O -framework AppKit -framework WebKit -framework EventKit "$SOURCE/main.swift" -o "$BUNDLE/Contents/MacOS/DayByDay"
+MACOSX_DEPLOYMENT_TARGET=12.0 xcrun swiftc -swift-version 5 -sdk "$SDK" -target "$ARCH-apple-macosx12.0" -O -framework AppKit -framework WebKit -framework EventKit -framework Quartz "$SOURCE/main.swift" -o "$BUNDLE/Contents/MacOS/DayByDay"
 /usr/bin/codesign --force --sign - --timestamp=none --entitlements "$SOURCE/DayByDay.entitlements" "$BUNDLE"
 /usr/bin/codesign --verify --strict "$BUNDLE"
 # Only replace the clean edition itself; never replace the original app.
