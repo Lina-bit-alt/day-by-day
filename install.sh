@@ -4,11 +4,19 @@
 # Lädt die neueste Version von GitHub, installiert sie in „Programme“ und öffnet sie.
 # Persönliche Daten werden dabei nicht verändert.
 
+# Außerhalb von main, damit das Aufräumen beim Beenden die Pfade noch kennt.
+TMP=""; MNT=""
+cleanup() {
+    if [[ -n "$MNT" ]]; then hdiutil detach "$MNT" -quiet >/dev/null 2>&1 || true; fi
+    if [[ -n "$TMP" ]]; then rm -rf "$TMP"; fi
+}
+trap cleanup EXIT
+
 main() {
     set -euo pipefail
     local REPO="Lina-bit-alt/day-by-day"
     local APPNAME="Day by Day"
-    local TMP MNT DEST DMG_URL VERSION
+    local DEST DMG_URL VERSION
 
     say()  { printf '%s\n' "$*"; }
     fail() { printf '\n✗ %s\n' "$*"; exit 1; }
@@ -35,8 +43,6 @@ main() {
 
     TMP="$(mktemp -d /tmp/daybyday-install.XXXXXX)"
     MNT="$TMP/mnt"
-    cleanup() { hdiutil detach "$MNT" -quiet >/dev/null 2>&1 || true; rm -rf "$TMP"; }
-    trap cleanup EXIT
 
     say "→ Lade Day by Day ${VERSION:+$VERSION }herunter …"
     curl -fL --progress-bar "$DMG_URL" -o "$TMP/app.dmg" || fail "Der Download ist fehlgeschlagen. Bitte erneut versuchen."
