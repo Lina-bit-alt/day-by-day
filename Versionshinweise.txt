@@ -374,6 +374,11 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   Rahmen, keine großen Zählerkästen mehr. Die Uhr überdeckt keine Knöpfe mehr (in der Fokusansicht unten links).
 - Tastenkürzel stehen wieder an den Bewertungen (1–4) und an „Antwort aufdecken“, auch in der Fokusansicht.
 - Hinweise wie „Notiz aktualisiert.“ verschwinden nach wenigen Sekunden von selbst.
+- Unten in der Lernansicht (auch in der Fokusansicht): „Heute gelernt“ – gesamte Lernzeit des Tages über
+  alle Stapel samt Anzahl der Karten (Tageswechsel um 4 Uhr wie in Anki).
+- Karteneditor: Eingefügter Text übernimmt die Gestaltung der Karteikarte. Schriftart, -größe, Farben und
+  Abstände der Quelle (Word, Google Docs, Webseiten, PDF) fallen weg; Fett, Kursiv, Unterstrichen,
+  Hoch-/Tiefstellung, Listen samt Unterpunkten, Tabellen und Zeilen bleiben erhalten.
 - Karteneditor: „Einrücken“ (und Tab / Umschalt-Tab) macht aus Stichpunkten echte Unterpunkte.
 - Karteneditor: Screenshots lassen sich jetzt auch beim Bearbeiten während des Lernens einfügen (⌘V).
 - Neu: Stud.IP-Anbindung (Einstellungen → Stud.IP). Anmeldung mit Uni-Benutzername und Passwort; das

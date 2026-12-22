@@ -435,6 +435,14 @@ class LernEngine:
         self.pending = None; self.session_id = secrets.token_urlsafe(20); self.answers = 0; self.answered = []
         return self.next()
 
+    def today_stats(self, next_day_at=None):
+        """Lernzeit und Antworten des heutigen Lerntags (alle Stapel, Tageswechsel wie in Anki)."""
+        if next_day_at is None:
+            next_day_at = self.timing()[1]
+        start = (next_day_at - 86400) * 1000
+        n, ms = self.store.db.execute("select count(*), coalesce(sum(time),0) from revlog where id>=? and type<4", (start,)).fetchone()
+        return {"cards": int(n), "ms": int(ms)}
+
     def session_scope(self):
         scope = list(self.subtree(self.deck["id"]))
         for m in getattr(self, "extra_decks", []) or []:
@@ -460,7 +468,8 @@ class LernEngine:
             if counts["review"] or counts["new"]:
                 status = "complete" if not waiting else "waiting"
             return {"status": status, "deck": self.deck["name"], "deck_id": str(self.deck["id"]), "counts": counts,
-                    "wait_seconds": max(0, int(waiting - now)) if waiting else 0, "new_limit_reached": False, "buried": False, "answers": self.answers, "can_undo": bool(self.answered)}
+                    "wait_seconds": max(0, int(waiting - now)) if waiting else 0, "new_limit_reached": False, "buried": False, "answers": self.answers, "can_undo": bool(self.answered),
+                    "today": self.today_stats(nda)}
         cid = int(prefer) if prefer and int(prefer) in order else order[0]
         c = self.card(cid)
         note = self.note(c["note_id"])
@@ -481,7 +490,7 @@ class LernEngine:
         kind = "new" if c["queue"] == 0 else "learning" if c["queue"] in (1, 3) else "review"
         token = secrets.token_urlsafe(24)
         data = {"status": "card", "token": token, "session": self.session_id, "deck": self.deck["name"], "deck_id": str(self.deck["id"]), "counts": counts,
-                "answers": self.answers, "kind": kind, "can_undo": bool(self.answered),
+                "answers": self.answers, "kind": kind, "can_undo": bool(self.answered), "today": self.today_stats(nda),
                 "card": {"id": str(c["id"]), "note_id": str(note["id"]), "deck_id": str(c.get("odid") or c["deck_id"]), "ordinal": int(c["ord"]), "type": note["model"]["name"], "fields": fields, "qfmt": tm.get("qfmt", ""),
                          "question": self.clean_html(q), "answer": self.clean_html(a, answer=True), "intervals": labels,
                          "typed": R.typed_expected(note["model"], fields, c["ord"]) is not None,

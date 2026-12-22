@@ -19,11 +19,12 @@ with tempfile.TemporaryDirectory() as t:
         seen.add(s["card"]["question"].strip()[:2] if False else e.note(int(s["card"]["note_id"]))["fields"]["Front"])
         s = e.answer(s["token"], 4)
     assert seen == {"A1", "A2", "B1"}, seen
+    assert s["today"]["cards"] == 3 and s["today"]["ms"] >= 0, s.get("today")   # Lernzeit des Tages
     s = e.start(c)                                       # ohne weitere Stapel wie bisher
-    assert s["deck"] == "Anderes" and s["counts"]["new"] == 1
+    assert s["deck"] == "Anderes" and s["counts"]["new"] == 1 and s["today"]["cards"] == 3
     try:
         e.start(a, [999999]); raise AssertionError("unbekannter Stapel angenommen")
     except ValueError:
         pass
     e.close() if hasattr(e, "close") else None
-print("PASS Lernblock: mehrere Stapel samt Unterstapeln in einer Sitzung, ohne Fremdstapel, Einzelstapel unverändert")
+print("PASS Lernblock: mehrere Stapel samt Unterstapeln in einer Sitzung, ohne Fremdstapel, Einzelstapel unverändert, Lernzeit des Tages")
