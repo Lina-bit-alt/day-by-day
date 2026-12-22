@@ -94,6 +94,11 @@ class DocumentsStore:
         i=secrets.token_hex(16)
         with self.db:self.db.execute("INSERT INTO documents VALUES(?,?,?,?,?,?,?,?,?,?)",(i,mid,cid,title,cat,filename,mime,len(content),int(time.time()*1000),content))
         return {"documents":self.list(),"id":i}
+    def replace_content(self,i,content):
+        """Neue Fassung einer Datei (z. B. aus Stud.IP aktualisiert); Titel, Ort und Kategorie bleiben."""
+        if not 0<len(content)<=MAX_DOCUMENT:raise ValueError("Datei ist leer oder größer als 50 MB.")
+        with self.db:
+            if self.db.execute("UPDATE documents SET content=?,size=? WHERE id=?",(content,len(content),ident(i))).rowcount!=1:raise ValueError("Dokument nicht gefunden.")
     def update(self,meta):
         i=ident(meta["id"]);mid,cid=meta["module_id"],meta.get("course_id","");self.target(mid,cid)
         title=clean_text(meta["title"],255);cat=meta["category"]

@@ -1621,6 +1621,27 @@ body.has-home-bg .home-header h1,body.has-home-bg .home-date-label,body.has-home
 #modal.doc-preview-big .doc-preview,#modal.doc-preview-big .doc-page-preview,#modal.doc-preview-big .doc-text-preview{flex:1;height:auto;max-height:none;min-height:0}
 #modal.doc-preview-big .doc-preview-image{max-height:calc(100vh - 220px);object-fit:contain}
 </style>
+<style id="studip-v38">
+.studip-actions{display:flex;flex-wrap:wrap;gap:6px}
+.studip-warn{font-size:12px;color:#9a5a2c;background:color-mix(in srgb,#e3a281 18%,transparent);border-radius:8px;padding:7px 10px;margin:0 0 8px}
+.studip-run{font-size:12px;margin:0 0 8px}
+.studip-note{display:flex;gap:7px;align-items:flex-start;font-size:12px;margin:10px 0 0}
+.studip-dialog .field-label{display:grid;gap:5px;margin-bottom:10px}
+#modal:has(.studip-list){width:min(760px,calc(100vw - 32px))}
+.studip-list{display:grid;gap:6px;max-height:min(55vh,520px);overflow:auto;padding-right:4px}
+.studip-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.studip-pick{display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0}
+.studip-pick span{display:grid;gap:2px;min-width:0}.studip-pick strong{font-size:14px;overflow-wrap:anywhere}.studip-pick small{font-size:12px;color:var(--muted)}
+.studip-target{width:100%;font-size:13px}
+@media(max-width:640px){.studip-row{grid-template-columns:1fr}}
+.studip-home .panel-head{margin-bottom:8px}
+.studip-home-list{display:grid;gap:4px}
+.studip-news{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:9px 10px;border-radius:10px;cursor:pointer;font:inherit}
+.studip-news:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.studip-news>span:nth-child(2){flex:1;display:grid;gap:2px;min-width:0}.studip-news strong{font-size:14px;overflow-wrap:anywhere}.studip-news small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studip-dot{width:8px;height:8px;border-radius:50%;background:#6388ae;flex:none}.studip-dot.file{background:#86a47e}
+.studip-news-text{white-space:normal;line-height:1.6;margin:12px 0 4px;max-height:50vh;overflow:auto}
+</style>
 <style id="logo-ring-v38">.logo .logo-ring{width:30px;height:30px;border-radius:0;object-fit:initial;overflow:visible}.lr-track{fill:none;stroke:color-mix(in srgb,var(--focus) 24%,transparent);stroke-width:3.4}.lr-arc{fill:none;stroke:var(--focus);stroke-width:3.4;stroke-linecap:round}.lr-dot{fill:var(--focus)}.logo:hover .lr-arc{stroke-dasharray:80;animation:lr-turn 1.2s ease}@keyframes lr-turn{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.logo:hover .lr-arc{animation:none}}</style>
 </head>
 <body>
@@ -1641,7 +1662,7 @@ body.has-home-bg .home-header h1,body.has-home-bg .home-date-label,body.has-home
    <p class="eyebrow" style="margin-bottom:9px">Überschriften</p>
    <div class="font-options" id="font-options"></div>
    <button class="btn plain" type="button" data-action="reset-design" style="margin-top:9px">Design zurücksetzen</button>
-   <div class="settings-data"><h3>Übersicht</h3><div id="home-bg-settings"></div></div><div class="settings-data"><h3>Updates</h3><div id="update-settings"></div></div><div class="settings-data"><h3>Navigation</h3><div id="view-options"></div></div><div class="settings-data"><h3>Kalender</h3><div id="settings-calendar"></div></div><div class="settings-data"><h3>Hilfe & Einstieg</h3><div class="guide-settings-actions" id="guide-settings"></div></div><div class="settings-data"><h3>Persönlich</h3><button type="button" class="btn light" data-action="edit-profile">Begrüßung personalisieren</button></div><div class="settings-data"><h3>Datensicherung</h3><button type="button" class="btn light" data-action="backup-settings">Sicherungsordner &amp; Automatik</button><button type="button" class="btn plain" data-action="backup-all">Jetzt sichern</button></div>
+   <div class="settings-data"><h3>Stud.IP</h3><div id="studip-settings"></div></div><div class="settings-data"><h3>Übersicht</h3><div id="home-bg-settings"></div></div><div class="settings-data"><h3>Updates</h3><div id="update-settings"></div></div><div class="settings-data"><h3>Navigation</h3><div id="view-options"></div></div><div class="settings-data"><h3>Kalender</h3><div id="settings-calendar"></div></div><div class="settings-data"><h3>Hilfe & Einstieg</h3><div class="guide-settings-actions" id="guide-settings"></div></div><div class="settings-data"><h3>Persönlich</h3><button type="button" class="btn light" data-action="edit-profile">Begrüßung personalisieren</button></div><div class="settings-data"><h3>Datensicherung</h3><button type="button" class="btn light" data-action="backup-settings">Sicherungsordner &amp; Automatik</button><button type="button" class="btn plain" data-action="backup-all">Jetzt sichern</button></div>
   </div>
  </div>
 </header>
@@ -1664,6 +1685,7 @@ body.has-home-bg .home-header h1,body.has-home-bg .home-date-label,body.has-home
 "use strict";
 const $=q=>document.querySelector(q);
 const icons={
+ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
  expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  shrink:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
  external:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
@@ -1984,6 +2006,7 @@ function applyAppearance(){document.documentElement.dataset.style=state.style===
 function renderDesign(){
  if($('#update-settings'))$('#update-settings').innerHTML=updateSettingsHTML();
  if($('#home-bg-settings'))$('#home-bg-settings').innerHTML=homeBgSettingsHTML();
+ if($('#studip-settings'))$('#studip-settings').innerHTML=studipSettingsHTML();
  applyAppearance();
  $('#style-options').innerHTML=[['classic','Klassisch','Farbwelten und Serifenschrift'],['minimal','Schlicht','Neutral, ruhig, Systemschrift']].map(([id,label,hint])=>'<button type="button" class="'+((state.style||'classic')===id?'active':'')+'" aria-pressed="'+((state.style||'classic')===id)+'" data-action="style" data-id="'+id+'"><span class="style-sample '+id+'"></span>'+label+'<small>'+hint+'</small></button>').join('');
  $('#theme-options').innerHTML=[['light','Hell'],['dark','Dunkel'],['system','System']].map(([id,label])=>btn(label,'theme','data-id="'+id+'"',state.theme===id?'primary':'light')).join('');
@@ -2193,6 +2216,13 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'doc-big':docPreviewBig(!docsUi.big);break;
   case 'doc-external':void docOpenExternal(id);break;
   case 'doc-native':void docNativePreview(id);break;
+  case 'studip-connect':closeDesign();studipConnectDialog();break;
+  case 'studip-courses':closeDesign();void studipCoursesDialog();break;
+  case 'studip-sync':void studipSync();break;
+  case 'studip-disconnect':void studipDisconnect();break;
+  case 'studip-seen':{const u=studipUnseen();studipMarkSeen([...u.news.map(n=>'n:'+n.id),...u.files.map(f=>'f:'+f.doc)]);break}
+  case 'studip-news':studipNewsDialog(id);break;
+  case 'studip-files':{const u=studipUnseen();studipMarkSeen(u.files.filter(f=>f.module_id===id).map(f=>'f:'+f.doc));openModule(id);state.moduleTab='documents';render();break}
   case 'doc-download':docOpen(id,true);break;
   case 'doc-edit':docEdit(id);break;
   case 'doc-remove':docRemove(id);break;
@@ -3433,6 +3463,106 @@ const docMime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'imag
 const ws={ready:!engineToken,loading:false,started:false,error:'',revision:0,documents:[],queue:Promise.resolve(),status:'',noteTimer:null,lastTree:'',pending:0,saveError:''};
 const docsUi={category:'Vorlesungsfolien',destination:'',filter:'all',search:'',busy:false,message:'',scope:'',previewFiles:new Map(),url:'',thumbs:new Map(),thumbQueue:[],thumbBusy:0,thumbPlanned:false,big:false};
 function workspaceTree(){return JSON.parse(JSON.stringify({folders:state.folders,modules:state.modules}))}
+// ---- Stud.IP (V38.1): Veranstaltungen verknüpfen, Dateien, Termine und Ankündigungen abgleichen (nur lesend)
+const studipUi={status:null,courses:null,polling:false,loaded:false};
+const STUDIP_DEFAULT='https://elearning.uni-bremen.de';
+function studipConnected(){return !!studipUi.status?.connected}
+function studipHost(){try{return new URL(studipUi.status?.base||STUDIP_DEFAULT).host}catch{return ''}}
+function studipCourseURL(sid){return (studipUi.status?.base||STUDIP_DEFAULT)+'/dispatch.php/course/overview?cid='+encodeURIComponent(sid)}
+function studipCalendarEvents(){return studipConnected()?(studipUi.status.events||[]):[]}
+function studipAgo(ms){if(!ms)return 'noch nie';const m=Math.round((Date.now()-ms)/60000);return m<1?'gerade eben':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'am '+new Date(ms).toLocaleDateString('de-DE')}
+async function studipInit(){if(!engineToken||editorWindowMode)return;try{studipUi.status=await engineCall('studip-status');studipUi.loaded=true}catch{return}
+ const s=studipUi.status;if(s.connected&&Object.keys(s.links||{}).length&&(!s.last_sync||Date.now()-s.last_sync>30*60000))void studipSync(true);else studipRefreshViews()}
+function studipRefreshViews(){if(modal.open&&!modal.querySelector('.studip-dialog'))return;if(['home','calendar','week','schedule','modules'].includes(state.view)&&!state.review)render();else{const box=$('#studip-settings');if(box)box.innerHTML=studipSettingsHTML()}}
+async function studipSync(quiet=false){
+ if(!engineToken||studipUi.polling)return;studipUi.polling=true;
+ try{studipUi.status=await engineCall('studip-sync');studipPaint();
+  for(let i=0;i<900;i++){await new Promise(r=>setTimeout(r,1200));studipUi.status=await engineCall('studip-status');studipPaint();if(!studipUi.status.progress?.running)break}
+  try{const w=await engineCall('workspace-get');ws.documents=w.documents}catch{}
+  const s=studipUi.status;if(!quiet)toast(s.last_error?'Abgleich fertig, mit Hinweisen. Details unter Einstellungen → Stud.IP.':'Stud.IP abgeglichen.')}
+ catch(err){if(!quiet)toast(err.message)}
+ finally{studipUi.polling=false;studipRefreshViews()}}
+function studipPaint(){const box=$('#studip-settings');if(box)box.innerHTML=studipSettingsHTML();const p=modal.querySelector('#studip-progress');if(p)p.textContent=studipProgressText()}
+function studipProgressText(){const p=studipUi.status?.progress||{};return p.running?'Gleiche ab … '+(p.step||''):''}
+function studipSettingsHTML(){
+ const s=studipUi.status;
+ if(!s)return '<p class="subtle" style="margin:0">Stud.IP steht in der Mac-App zur Verfügung.</p>';
+ if(!s.connected)return '<p class="subtle" style="margin:0 0 9px">Hol dir Veranstaltungen, Dateien, Termine und Ankündigungen aus Stud.IP. Day by Day liest nur und ändert in Stud.IP nichts.</p>'+btn('Mit Stud.IP verbinden','studip-connect','','light','link');
+ const n=Object.keys(s.links||{}).length,run=s.progress?.running;
+ return '<p class="subtle" style="margin:0 0 6px"><strong style="color:var(--text)">'+e(s.name||s.username)+'</strong> · '+e(studipHost())+'<br>'+n+' '+(n===1?'Veranstaltung':'Veranstaltungen')+' verknüpft · abgeglichen '+e(studipAgo(s.last_sync))+'</p>'+
+  (run?'<p class="subtle studip-run" role="status">'+e(studipProgressText())+'</p>':'')+(s.last_error&&!run?'<p class="studip-warn">'+e(s.last_error)+'</p>':'')+
+  '<div class="studip-actions">'+btn(run?'Gleiche ab …':'Jetzt abgleichen','studip-sync','','light','repeat')+btn('Veranstaltungen wählen','studip-courses','','plain')+btn('Trennen','studip-disconnect','','plain')+'</div>'}
+function studipConnectDialog(){
+ if(modal.open){toast('Schließe zuerst das geöffnete Fenster.');return}
+ const s=studipUi.status||{};
+ modal.innerHTML='<div class="form-head"><h2>Mit Stud.IP verbinden</h2>'+iconBtn('close','close-modal','Schließen')+'</div><form class="studip-dialog" id="studip-form" autocomplete="on">'+
+  '<label class="field-label">Stud.IP-Adresse<input name="base" type="url" required value="'+e(s.base||STUDIP_DEFAULT)+'" spellcheck="false"></label>'+
+  '<label class="field-label">Benutzername<input name="username" required autocomplete="username" value="'+e(s.username||'')+'" placeholder="vorderer Teil deiner Uni-Mail" spellcheck="false" autocapitalize="off"></label>'+
+  '<label class="field-label">Passwort<input name="password" type="password" required autocomplete="current-password"></label>'+
+  '<p class="subtle studip-note">'+ico('check',13)+' Das Passwort liegt nur im Schlüsselbund deines Macs. Day by Day liest aus Stud.IP und ändert dort nichts. Trennen löscht es wieder.</p>'+
+  '<p class="subtle" id="studip-msg" role="status" style="min-height:18px;margin:6px 0 0"></p>'+
+  '<div class="form-actions"><button type="button" class="btn light" data-action="close-modal">Abbrechen</button><button type="submit" class="btn primary">Verbinden</button></div></form>';
+ const f=modal.querySelector('#studip-form'),msg=t=>{modal.querySelector('#studip-msg').textContent=t};
+ f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;msg('Verbinde …');modalBusy=true;
+  try{studipUi.status=await engineCall('studip-connect',{base:f.base.value,username:f.username.value,password:f.password.value});f.password.value='';modalBusy=false;closeModal();studipCoursesDialog(true)}
+  catch(err){modalBusy=false;b.disabled=false;msg(err.message)}};
+ modal.showModal();rememberModal();setTimeout(()=>f.querySelector(s.username?'[name=password]':'[name=username]')?.focus(),30)}
+function studipKind(k){k=String(k||'').toLowerCase();return k.includes('vorlesung')?'Vorlesung':k.includes('übung')||k.includes('uebung')?'Übung':k.includes('tutor')?'Tutorium':k.includes('prakt')?'Praktikum':k.includes('seminar')?'Seminar':'Seminar'}
+function studipNorm(t){return String(t||'').toLocaleLowerCase('de-DE').replace(/[^a-zäöüß0-9]+/g,' ').trim()}
+function studipGuess(c){
+ if(c.link){const m=getModule(c.link.module_id);if(m)return c.link.course_id&&getCourse(m.id,c.link.course_id)?'course:'+m.id+':'+c.link.course_id:'module:'+m.id}
+ const t=studipNorm(c.title);
+ for(const m of state.modules){for(const k of m.courses){const n=studipNorm(k.name);if(n.length>3&&(t.includes(n)||n.includes(t)))return 'course:'+m.id+':'+k.id}}
+ for(const m of state.modules){const n=studipNorm(m.name);if(n.length>3&&(t.includes(n)||n.includes(t)))return 'mod:'+m.id}
+ return 'new'}
+function studipTargetOptions(sel,c){
+ let o='<option value="new"'+(sel==='new'?' selected':'')+'>Neues Modul „'+e(c.title)+'“</option>';
+ for(const m of state.modules){o+='<optgroup label="'+e(m.name)+'"><option value="module:'+e(m.id)+'"'+(sel==='module:'+m.id?' selected':'')+'>Modul „'+e(m.name)+'“ (ohne Veranstaltung)</option><option value="mod:'+e(m.id)+'"'+(sel==='mod:'+m.id?' selected':'')+'>Neue Veranstaltung in „'+e(m.name)+'“</option>'+
+  m.courses.map(k=>'<option value="course:'+e(m.id)+':'+e(k.id)+'"'+(sel==='course:'+m.id+':'+k.id?' selected':'')+'>'+e(m.name)+' · '+e(k.name)+'</option>').join('')+'</optgroup>'}
+ return o}
+async function studipCoursesDialog(fresh=false){
+ if(modal.open&&!fresh){toast('Schließe zuerst das geöffnete Fenster.');return}
+ modal.innerHTML='<div class="form-head"><h2>Veranstaltungen aus Stud.IP</h2>'+iconBtn('close','close-modal','Schließen')+'</div><div class="studip-dialog"><p class="subtle">Lade deine Veranstaltungen …</p></div>';
+ if(!modal.open){modal.showModal();rememberModal()}
+ let data;try{data=await engineCall('studip-courses')}catch(err){modal.querySelector('.studip-dialog').innerHTML='<p class="studip-warn">'+e(err.message)+'</p>';return}
+ let showAll=false;
+ const draw=()=>{const list=data.courses.filter(c=>showAll||c.current||c.link);
+  modal.querySelector('.studip-dialog').innerHTML='<p class="subtle" style="margin:0 0 12px">Wähle, welche Veranstaltungen'+(data.semester?' ('+e(data.semester)+')':'')+' Day by Day übernimmt und wohin. Dateien landen in den Dokumenten, Termine im Kalender, Ankündigungen auf der Übersicht.</p>'+
+   '<div class="studip-list">'+(list.length?list.map(c=>{const sel=studipGuess(c),on=!!c.link||(c.current&&!Object.keys(studipUi.status?.links||{}).length);
+    return '<div class="studip-row"><label class="studip-pick"><input type="checkbox" class="check" data-sid="'+e(c.id)+'" '+(on?'checked':'')+'><span><strong>'+e(c.title)+'</strong><small>'+e([c.kind&&studipKind(c.kind),c.number,c.semester].filter(Boolean).join(' · '))+'</small></span></label><select class="studip-target" data-sid="'+e(c.id)+'" aria-label="Ziel für '+e(c.title)+'">'+studipTargetOptions(sel,c)+'</select></div>'}).join(''):'<p class="empty">Keine Veranstaltungen in diesem Semester gefunden.</p>')+'</div>'+
+   (data.courses.some(c=>!c.current&&!c.link)?'<button type="button" class="btn plain" id="studip-all">'+(showAll?'Nur aktuelles Semester':'Auch frühere Semester zeigen')+'</button>':'')+
+   '<p class="subtle" id="studip-progress" role="status" style="min-height:18px;margin:8px 0 0"></p><div class="form-actions"><button type="button" class="btn light" data-action="close-modal">Abbrechen</button><button type="button" class="btn primary" id="studip-apply">Übernehmen und abgleichen</button></div>';
+  modal.querySelector('#studip-all')?.addEventListener('click',()=>{showAll=!showAll;draw()});
+  modal.querySelectorAll('select.studip-target').forEach(s=>s.addEventListener('change',()=>{const cb=modal.querySelector('input[data-sid="'+CSS.escape(s.dataset.sid)+'"]');if(cb)cb.checked=true}));
+  modal.querySelector('#studip-apply').onclick=async()=>{const btnA=modal.querySelector('#studip-apply');btnA.disabled=true;modalBusy=true;const p=modal.querySelector('#studip-progress');p.textContent='Übernehme …';
+   try{const links=[];let changed=false;
+    for(const cb of modal.querySelectorAll('input[data-sid]')){if(!cb.checked)continue;const c=data.courses.find(x=>x.id===cb.dataset.sid),v=modal.querySelector('select[data-sid="'+CSS.escape(c.id)+'"]').value;
+     let mid='',cid='';
+     if(v==='new'){const used=new Set(state.modules.map(m=>m.color)),color=(colors.find(x=>!used.has(x[0]))||colors[state.modules.length%colors.length])[0];const m={id:uid(),name:c.title.slice(0,255),folder:'',color,notes:'',courses:[]};state.modules.push(m);mid=m.id;changed=true}
+     else if(v.startsWith('module:'))mid=v.slice(7);
+     else if(v.startsWith('mod:')){const m=getModule(v.slice(4));const k={id:uid(),name:c.title.slice(0,255),kind:studipKind(c.kind),notes:''};m.courses.push(k);mid=m.id;cid=k.id;changed=true}
+     else if(v.startsWith('course:')){[,mid,cid]=v.split(':')}
+     if(mid)links.push({studip_id:c.id,module_id:mid,course_id:cid,title:c.title})}
+    if(changed)await workspacePersist();
+    studipUi.status=await engineCall('studip-link',{links});modalBusy=false;p.textContent='Gleiche ab …';
+    closeModal();render();toast(links.length?'Übernommen. Dateien, Termine und Ankündigungen werden geholt …':'Keine Veranstaltung verknüpft.');
+    if(links.length)void studipSync()}
+   catch(err){modalBusy=false;btnA.disabled=false;p.textContent=err.message}}};
+ draw()}
+async function studipDisconnect(){if(!window.confirm('Stud.IP trennen? Das gespeicherte Passwort wird aus dem Schlüsselbund gelöscht. Bereits geholte Dateien bleiben in deinen Dokumenten.'))return;
+ try{studipUi.status=await engineCall('studip-disconnect');toast('Stud.IP getrennt.');studipRefreshViews();studipPaint()}catch(err){toast(err.message)}}
+// Übersicht: neue Ankündigungen und Dateien
+function studipUnseen(){const s=studipUi.status;if(!studipConnected())return {news:[],files:[]};const seen=new Set(state.studipSeen||[]);
+ return {news:(s.news||[]).filter(n=>!seen.has('n:'+n.id)).slice(0,4),files:(s.new_files||[]).filter(f=>!seen.has('f:'+f.doc)&&ws.documents?.some(d=>d.id===f.doc))}}
+function studipHomeHTML(){const u=studipUnseen();if(!u.news.length&&!u.files.length)return '';
+ const byCourse={};u.files.forEach(f=>{(byCourse[f.course]??=[]).push(f)});
+ return '<section class="panel studip-home"><div class="panel-head"><div><h2>Neu aus Stud.IP</h2><p class="subtle">'+(u.news.length?u.news.length+' '+(u.news.length===1?'Ankündigung':'Ankündigungen'):'')+(u.news.length&&u.files.length?' · ':'')+(u.files.length?u.files.length+' '+(u.files.length===1?'neue Datei':'neue Dateien'):'')+'</p></div>'+btn('Gesehen','studip-seen','','plain','check')+'</div>'+
+  '<div class="studip-home-list">'+u.news.map(n=>'<button type="button" class="studip-news" data-action="studip-news" data-id="'+e(n.id)+'"><span class="studip-dot"></span><span><strong>'+e(n.title)+'</strong><small>'+e(n.course)+' · '+e(new Date(n.date).toLocaleDateString('de-DE',{day:'numeric',month:'short'}))+'</small></span>'+ico('right',14)+'</button>').join('')+
+  Object.entries(byCourse).map(([course,list])=>{const f=list[0];return '<button type="button" class="studip-news" data-action="studip-files" data-id="'+e(f.module_id)+'" data-arg="'+e(f.course_id||'')+'"><span class="studip-dot file"></span><span><strong>'+list.length+' '+(list.length===1?'neue Datei':'neue Dateien')+'</strong><small>'+e(course)+' · '+e(list.slice(0,2).map(x=>x.name).join(', ')+(list.length>2?' …':''))+'</small></span>'+ico('right',14)+'</button>'}).join('')+'</div></section>'}
+function studipMarkSeen(keys){state.studipSeen=[...new Set([...(state.studipSeen||[]),...keys])].slice(-800);plannerPersist();render()}
+function studipNewsDialog(id){const n=(studipUi.status?.news||[]).find(x=>x.id===id);if(!n||modal.open)return;
+ modal.innerHTML='<div class="form-head"><h2>'+e(n.title)+'</h2>'+iconBtn('close','close-modal','Schließen')+'</div><p class="subtle">'+e(n.course)+' · '+e(new Date(n.date).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))+'</p><div class="studip-news-text">'+e(n.text).replace(/\n/g,'<br>')+'</div><div class="form-actions"><a class="btn light" href="'+e(studipCourseURL(n.studip))+'" target="_blank" rel="noopener noreferrer">'+ico('external',14)+'In Stud.IP öffnen</a><button type="button" class="btn primary" data-action="close-modal">Schließen</button></div>';
+ modal.showModal();rememberModal();studipMarkSeen(['n:'+n.id])}
 async function workspaceInit(){
  if(!engineToken||ws.loading)return;
  ws.started=true;ws.loading=true;ws.error='';if(state.view==='modules'||state.view==='home')render();
@@ -4205,7 +4335,7 @@ function home(){
  return '<div class="home-dashboard">'+updateBanner()+'<header class="home-header"><div><p class="home-date-label">'+e(date)+'</p><h1>'+e(homeGreeting(now))+'</h1><p class="home-motivation">'+e(homeMessage(now))+'</p></div><div class="home-header-actions">'+iconBtn('image','home-bg','Hintergrund der Übersicht ändern')+btn('Eintrag planen','calendar-add-menu','data-arg="'+tkey+'"','primary','plus')+'</div></header>'+
  (ready&&!state.modules.length?'<section class="panel"><div class="panel-head"><div><h2>Deinen Workspace einrichten</h2><p class="subtle">Lege deine Module an und organisiere darin Veranstaltungen, Aufgaben und Lernpläne.</p></div><div class="hero-actions">'+btn('Modul anlegen','new-module','','primary','plus')+btn('Begrüßung anpassen','edit-profile','','light','edit')+'</div></div></section>':'')+
  '<section class="home-week-panel"><div class="home-week-caption"><strong>Diese Woche</strong><span>'+e(weekLabel())+'</span>'+btn('Kalender','go','data-view="calendar" data-arg="'+tkey+'"','plain','arrow')+'</div>'+homeWeekStrip()+'<div class="home-week-progress"><div><span class="subtle">Wochenaufgaben</span><strong>'+d.done+' <small>/ '+d.week.length+' erledigt</small></strong></div>'+bar(weekPct)+btn('Meine Woche','go','data-view="week"','plain','arrow')+'</div></section>'+
- '<div class="home-main-grid"><section class="home-panel home-day-panel"><div class="home-panel-title"><div><h2>Heute</h2><p>'+d.todayOpen+' '+(d.todayOpen===1?'offene Aufgabe / Lerneinheit':'offene Aufgaben / Lerneinheiten')+(d.todayDone?' · '+d.todayDone+' erledigt':'')+'</p></div>'+iconBtn('plus','calendar-add-menu','Eintrag für heute planen','data-arg="'+tkey+'"')+'</div>'+
+ studipHomeHTML()+'<div class="home-main-grid"><section class="home-panel home-day-panel"><div class="home-panel-title"><div><h2>Heute</h2><p>'+d.todayOpen+' '+(d.todayOpen===1?'offene Aufgabe / Lerneinheit':'offene Aufgaben / Lerneinheiten')+(d.todayDone?' · '+d.todayDone+' erledigt':'')+'</p></div>'+iconBtn('plus','calendar-add-menu','Eintrag für heute planen','data-arg="'+tkey+'"')+'</div>'+
  (d.slots.length||d.todayAppointments.length?'<div class="home-timetable"><h3>Veranstaltungen & Termine</h3>'+d.slots.map(s=>'<button type="button" class="home-time-row" data-action="edit-slot" data-id="'+e(s.id)+'"><i class="home-color '+recordColor(s)+'"></i><strong>'+e(slotTimeLabel(s))+'</strong><span>'+e(s.title)+(s.room?' · '+e(s.room):'')+'</span>'+ico('edit',14)+'</button>').join('')+d.todayAppointments.map(d=>isPrivateAppointment(d)?privateRow(d):homeDateRow(d)).join('')+'</div>':'')+
  '<div id="calendar-sync-home">'+calendarHomePanel()+'</div>'+
  (openRows.length?homeTaskGroup('Aufgaben & Lernblöcke',openRows,5):'<div class="home-empty"><span>'+ico('check',22)+'</span><div><strong>'+e(doneRows.length?'Deine heutigen Aufgaben sind erledigt.':'Für heute ist noch nichts geplant.')+'</strong><p>'+e(doneRows.length?'Du entscheidest, ob du noch etwas vorziehen möchtest.':'Du kannst jederzeit einen Eintrag hinzufügen.')+'</p></div></div>')+
@@ -4392,7 +4522,7 @@ function plannerUndoAction(redo=false){
 }
 window.dayByDayUndoAction=plannerUndoAction;
 document.addEventListener('keydown',ev=>{if((ev.metaKey||ev.ctrlKey)&&!ev.altKey&&String(ev.key).toLowerCase()==='z'&&plannerUndoAction(ev.shiftKey)){ev.preventDefault();ev.stopPropagation()}});
-const plannerFields=['homeBg','calendarFilter','hiddenCalendar','deckAssignments','focusTimer','tasks','deadlines','sessions','plans','slots','questions','notes','absences','thesis','works','focus','profileName','palette','font','theme','style','hiddenViews','weekStart','seedNotice','onboardingComplete','updateAuto','updateDismissed'];
+const plannerFields=['homeBg','studipSeen','calendarFilter','hiddenCalendar','deckAssignments','focusTimer','tasks','deadlines','sessions','plans','slots','questions','notes','absences','thesis','works','focus','profileName','palette','font','theme','style','hiddenViews','weekStart','seedNotice','onboardingComplete','updateAuto','updateDismissed'];
 const plannerState={ready:false,loading:false,started:false,error:'',revision:0,last:'',pending:false,timer:null};
 state.weekStart=dateKey(monday);state.seedNotice=false;state.onboardingComplete=false;state.focusTimer=focusTimerDefault();state.deckAssignments={};state.hiddenCalendar=[];
 function plannerSnapshot(){
@@ -4520,9 +4650,10 @@ window.dayByDayCalendarReceive=function(payload){
  calendarRefreshRegions();
 };
 function calendarEventsFor(key){
- if(calendarSync.status!=='connected'||key<calendarSync.start||key>=calendarSync.end)return [];
+ const apple=calendarSync.status==='connected'&&key>=calendarSync.start&&key<calendarSync.end?calendarSync.events:[],extra=studipCalendarEvents();
+ if(!apple.length&&!extra.length)return [];
  const start=new Date(key+'T00:00:00').getTime(),end=plus(dateFrom(key),1).setHours(0,0,0,0);
- return calendarSync.events.filter(x=>!calendarIsHidden('external',calendarExternalId(x),key)&&x.start<end&&Math.max(x.end,x.start+1)>start).sort((a,b)=>Number(b.allDay)-Number(a.allDay)||a.start-b.start);
+ return apple.concat(extra).filter(x=>!calendarIsHidden('external',calendarExternalId(x),key)&&x.start<end&&Math.max(x.end,x.start+1)>start).sort((a,b)=>Number(b.allDay)-Number(a.allDay)||a.start-b.start);
 }
 function calendarTime(x,key){
  if(x.allDay)return 'Ganztägig';
@@ -4535,7 +4666,7 @@ function calendarSourceColor(x){const key=String(x.calendarId||x.calendar||'Appl
 function calendarExternalItem(x,key){return '<button type="button" class="event external-calendar-item calendar-source-event" data-event-kind="external" style="--source-color:'+calendarSourceColor(x)+'" data-action="calendar-event-menu" data-kind="external" data-id="'+e(calendarExternalId(x))+'" data-arg="'+e(key)+'" title="'+e(x.calendar||'Apple-Kalender')+'">'+ico('calendar',12)+'<span>'+e((x.allDay?'':calendarTime(x,key).slice(0,5)+' · ')+x.title)+'</span></button>'}
 function calendarHiddenKey(kind,id,day){return JSON.stringify([kind,String(id),kind==='slot'?String(day):''])}
 function calendarIsHidden(kind,id,day){return (state.hiddenCalendar||[]).some(x=>x.key===calendarHiddenKey(kind,id,day))}
-function calendarFind(kind,id){return kind==='external'?calendarSync.events.find(x=>calendarExternalId(x)===id):kind==='slot'?state.slots.find(x=>x.id===id):dragRecord(kind,id)}
+function calendarFind(kind,id){return kind==='external'?calendarSync.events.concat(studipCalendarEvents()).find(x=>calendarExternalId(x)===id):kind==='slot'?state.slots.find(x=>x.id===id):dragRecord(kind,id)}
 function calendarEventMenu(kind,id,day=''){
  const x=calendarFind(kind,id);if(!x)return;
  const external=kind==='external',editable=!external||x.editable===true,attrs='data-id="'+e(id)+'" data-kind="'+e(kind)+'" data-arg="'+e(day)+'"';
@@ -5173,7 +5304,7 @@ if(typeof setInterval==='function'&&!editorWindowMode)setInterval(focusTick,500)
 if(typeof setInterval==='function'&&!editorWindowMode&&calendarBridge())setInterval(()=>calendarRequest('refresh'),60000);
 if(typeof setInterval==='function'&&engineToken&&!editorWindowMode)setInterval(()=>{if(zoteroVisible())void zoteroRefresh(false)},60000);
 if(engineToken&&editorWindowMode){plannerInit().catch(()=>{}).then(editorWindowStart);}
-else if(engineToken){Promise.all([workspaceInit(),plannerInit()]).then(()=>{maybeShowTutorial();homeRefresh();setTimeout(()=>void updateCheck(false),4000)});}
+else if(engineToken){Promise.all([workspaceInit(),plannerInit()]).then(()=>{maybeShowTutorial();homeRefresh();void studipInit();setTimeout(()=>void updateCheck(false),4000)});}
 </script>
 <style id="focus-ruhig-v38">
 /* Fokusansicht beim Lernen: nur Karte und eine Aktion; alles andere erscheint bei Mausbewegung */

@@ -363,6 +363,15 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   schlichter Stil, Hintergrundbild, Dokumentvorschau. Sie wird jetzt mit werkzeuge/demo-erzeugen.py
   aus der App-Seite erzeugt und veraltet dadurch nicht mehr.
 - Installer (install.sh): Fehlermeldung „MNT: unbound variable“ nach erfolgreicher Installation behoben.
+- Neu: Stud.IP-Anbindung (Einstellungen → Stud.IP). Anmeldung mit Uni-Benutzername und Passwort; das
+  Passwort liegt nur im Schlüsselbund des Macs. Deine Stud.IP-Veranstaltungen des Semesters wählst du aus
+  und ordnest sie Modulen oder Veranstaltungen zu (oder legst sie neu an). Day by Day holt dann
+  – Dateien in die Dokumente (Kategorie nach Ordnername, geänderte Dateien werden aktualisiert,
+    in Day by Day gelöschte nicht erneut geholt),
+  – Termine in Kalender und Übersicht,
+  – Ankündigungen in den neuen Bereich „Neu aus Stud.IP“ auf der Übersicht.
+  Abgleich beim Start (höchstens alle 30 Minuten) und per „Jetzt abgleichen“. Nur lesend: in Stud.IP
+  wird nichts verändert. Die Verknüpfungen sind Teil der vollständigen Sicherung, das Passwort nicht.
 
 Version 38.0 – eigene Lern-Engine
 - Lernen ohne Anki-Bibliothek: eigene Engine mit FSRS 6, gleiche Regeln wie Anki
