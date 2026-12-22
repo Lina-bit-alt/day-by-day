@@ -353,6 +353,13 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   Zähler und Werkzeugleiste sind ausgeblendet und erscheinen erst, wenn du die Maus bewegst (nach gut
   2 Sekunden Ruhe verschwinden sie wieder, der Mauszeiger auch). „Antwort aufdecken“ und die
   Bewertungen sind zurückhaltend gestaltet, die Farbe nur noch als kleiner Punkt. Tastenkürzel bleiben.
+- Neue Version bauen mit einer Zeile im Terminal (ohne Sperre durch macOS):
+  curl -fsSL https://raw.githubusercontent.com/Lina-bit-alt/day-by-day/v38-lern-engine/bauen.sh | bash
+  Baut die DMG, legt sie in „Downloads“, installiert und öffnet die App.
+- Demo (Day-by-Day-Demo.html) auf den Stand von 38.1 gebracht: neue Navigation, Logo, Karteneditor,
+  schlichter Stil, Hintergrundbild, Dokumentvorschau. Sie wird jetzt mit werkzeuge/demo-erzeugen.py
+  aus der App-Seite erzeugt und veraltet dadurch nicht mehr.
+- Installer (install.sh): Fehlermeldung „MNT: unbound variable“ nach erfolgreicher Installation behoben.
 
 Version 38.0 – eigene Lern-Engine
 - Lernen ohne Anki-Bibliothek: eigene Engine mit FSRS 6, gleiche Regeln wie Anki

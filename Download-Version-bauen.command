@@ -143,4 +143,4 @@ hdiutil create -quiet -volname "$APPNAME $VERSION" -srcfolder "$STAGE" -fs HFS+ 
 echo
 echo "Fertig:  $DMG  ($(du -h "$DMG" | cut -f1))"
 echo "Diese eine Datei kannst du jetzt hochladen und den Link weitergeben."
-open "$OUT"
+if [[ -z "${DBD_NO_OPEN:-}" ]]; then open "$OUT"; fi

@@ -1,3 +1,22 @@
+DAY BY DAY · NEUE VERSION BAUEN – AM EINFACHSTEN
+=================================================
+Eine Zeile ins Terminal kopieren und Enter drücken:
+
+  curl -fsSL https://raw.githubusercontent.com/Lina-bit-alt/day-by-day/v38-lern-engine/bauen.sh | bash
+
+Das lädt den Quellcode direkt von GitHub, baut die Download-Version, legt
+die DMG in „Downloads“ (zum Hochladen als Release), installiert die App in
+„Programme“ und öffnet sie. Deine Daten bleiben unverändert.
+Nur die DMG bauen, ohne zu installieren:  … | bash -s -- nur-dmg
+
+Warum nicht per Doppelklick aus der ZIP? macOS markiert geladene Dateien
+und blockiert nicht von Apple geprüfte Skripte („zsh: killed“ oder
+„… nicht geöffnet“). Was die Zeile oben lädt, ist davon nicht betroffen.
+Wer trotzdem die ZIP nimmt: im Terminal zuerst
+  xattr -dr com.apple.quarantine ~/Downloads/"ORDNERNAME"
+und die .command-Dateien immer mit „bash “ davor starten.
+
+
 DAY BY DAY · DOWNLOAD-VERSION ERSTELLEN UND ONLINE STELLEN
 ==========================================================
 
