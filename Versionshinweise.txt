@@ -363,6 +363,19 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   schlichter Stil, Hintergrundbild, Dokumentvorschau. Sie wird jetzt mit werkzeuge/demo-erzeugen.py
   aus der App-Seite erzeugt und veraltet dadurch nicht mehr.
 - Installer (install.sh): Fehlermeldung „MNT: unbound variable“ nach erfolgreicher Installation behoben.
+- Lernblöcke mit Kartenstapeln: Im Lernblock wählst du „Automatisch“ (Stapel, die dem Modul des
+  Lernplans zugeordnet sind), „Bestimmte Stapel“ (einer oder mehrere) oder „Keine“. Ein Klick auf den
+  Lernblock – auf der Übersicht oder im Kalender – startet sofort das Lernen mit genau diesen Stapeln
+  (mehrere Stapel in einer gemeinsamen Runde). Bearbeiten: Stift-Symbol bzw. Rechtsklick im Kalender.
+- Fokus-Timer: wählbar als „Einfacher Timer“ (eine Dauer) oder „Intervalle“ (Lernzeit und Pausen).
+- Läuft ein Timer oder ein Intervall ab, erscheint oben ein Hinweis mit leisem Ton und passenden
+  Knöpfen (z. B. „Pause starten“, „Nächste Runde starten“) – auch während des Lernens und über Dialogen.
+- Lernansicht aufgeräumt: schlanke Werkzeugleiste, Stapel in einer eigenen Zeile, Karte ohne farbigen
+  Rahmen, keine großen Zählerkästen mehr. Die Uhr überdeckt keine Knöpfe mehr (in der Fokusansicht unten links).
+- Tastenkürzel stehen wieder an den Bewertungen (1–4) und an „Antwort aufdecken“, auch in der Fokusansicht.
+- Hinweise wie „Notiz aktualisiert.“ verschwinden nach wenigen Sekunden von selbst.
+- Karteneditor: „Einrücken“ (und Tab / Umschalt-Tab) macht aus Stichpunkten echte Unterpunkte.
+- Karteneditor: Screenshots lassen sich jetzt auch beim Bearbeiten während des Lernens einfügen (⌘V).
 - Neu: Stud.IP-Anbindung (Einstellungen → Stud.IP). Anmeldung mit Uni-Benutzername und Passwort; das
   Passwort liegt nur im Schlüsselbund des Macs. Deine Stud.IP-Veranstaltungen des Semesters wählst du aus
   und ordnest sie Modulen oder Veranstaltungen zu (oder legst sie neu an). Day by Day holt dann

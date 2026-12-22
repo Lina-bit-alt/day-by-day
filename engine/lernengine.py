@@ -422,10 +422,26 @@ class LernEngine:
         return out
 
     # ------------------------------------------------ Lernsitzung
-    def start(self, did):
+    def start(self, did, extra=()):
+        """Lernsitzung für einen Stapel – optional zusammen mit weiteren Stapeln (z. B. aus einem Lernblock)."""
         d = self.exists(did)
-        self.deck = d; self.pending = None; self.session_id = secrets.token_urlsafe(20); self.answers = 0; self.answered = []
+        more = []
+        for x in list(extra or [])[:20]:
+            e = self.exists(x)
+            if e["id"] != d["id"] and e["id"] not in [m["id"] for m in more]:
+                more.append(e)
+        self.extra_decks = more
+        self.deck = d if not more else {**d, "name": " + ".join([d["name"]] + [m["name"] for m in more])}
+        self.pending = None; self.session_id = secrets.token_urlsafe(20); self.answers = 0; self.answered = []
         return self.next()
+
+    def session_scope(self):
+        scope = list(self.subtree(self.deck["id"]))
+        for m in getattr(self, "extra_decks", []) or []:
+            for x in self.subtree(m["id"]):
+                if x not in scope:
+                    scope.append(x)
+        return scope
 
     def next(self, prefer=None):
         if self.deck is None:
@@ -434,7 +450,7 @@ class LernEngine:
             return self.pending[3]
         today, nda, now = self.timing()
         self._unbury(today)
-        scope = self.subtree(self.deck["id"])
+        scope = self.session_scope()
         learn_now, main, ahead, _ = self._queue(scope, today, nda, now)
         order = learn_now + main + ahead
         counts = self._scope_counts(scope, today, nda, now)
