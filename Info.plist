@@ -15,6 +15,7 @@
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSMicrophoneUsageDescription</key><string>Day by Day benötigt das Mikrofon nur für deine gesprochenen Antworten im von dir gestarteten Prüfungsgespräch.</string>
+  <key>NSAppleEventsUsageDescription</key><string>Day by Day startet und pausiert auf Wunsch deine Fokus-Playlist in der Spotify-App, wenn der Fokus-Timer läuft.</string>
   <key>NSCalendarsUsageDescription</key><string>Day by Day zeigt deine Kalendertermine an und ändert einzelne Termine nur auf deine ausdrückliche Anweisung.</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>Day by Day benötigt Kalenderzugriff, um Termine anzuzeigen und einzelne Termine auf deine ausdrückliche Anweisung zu ändern. Keine Übertragung an die KI.</string>
   <key>NSAppTransportSecurity</key>

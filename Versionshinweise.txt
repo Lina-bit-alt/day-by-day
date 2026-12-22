@@ -370,6 +370,14 @@ Version 38.1 – Dokumentvorschau und Hintergrund
 - Fokus-Timer: wählbar als „Einfacher Timer“ (eine Dauer) oder „Intervalle“ (Lernzeit und Pausen).
 - Läuft ein Timer oder ein Intervall ab, erscheint oben ein Hinweis mit leisem Ton und passenden
   Knöpfen (z. B. „Pause starten“, „Nächste Runde starten“) – auch während des Lernens und über Dialogen.
+- Behoben: Die Knöpfe im Timer-Hinweis („Pause starten“, „Weiterlernen“) reagierten in der
+  Vollbild-Fokusansicht nicht.
+- Neu: Fokusmusik (unter „Timer einstellen“ und als Knopf im Fokus-Bereich und in der Vollbild-Ansicht).
+  Entweder ein ruhiger Klang aus der App (Tiefes Rauschen, Regen, Meer, Helles Rauschen; mit Lautstärke
+  und Probehören, funktioniert ohne Internet) oder eine eigene Spotify-Playlist per Link. Startet
+  automatisch, wenn die Lernzeit läuft, und hält in Pausen und am Ende an (abschaltbar, Pausen optional
+  mit Musik). Spotify wird über die Spotify-App auf dem Mac gesteuert; beim ersten Mal fragt macOS
+  nach der Erlaubnis.
 - Lernansicht aufgeräumt: schlanke Werkzeugleiste, Stapel in einer eigenen Zeile, Karte ohne farbigen
   Rahmen, keine großen Zählerkästen mehr. Die Uhr überdeckt keine Knöpfe mehr (in der Fokusansicht unten links).
 - Tastenkürzel stehen wieder an den Bewertungen (1–4) und an „Antwort aufdecken“, auch in der Fokusansicht.
