@@ -1581,6 +1581,14 @@ body.has-home-bg .home-header h1,body.has-home-bg .home-date-label,body.has-home
 .hbg-seg button.on{background:var(--text);color:var(--bg)}
 .hbg-check{display:flex;gap:9px;align-items:center;margin-top:14px;font-size:13px;cursor:pointer}
 #modal:has(.hbg){width:min(600px,calc(100vw - 32px))}
+.hbg-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;cursor:pointer;background:var(--surface)}
+.hbg-toggle.settings{margin:0 0 10px}
+.hbg-toggle span{display:grid;gap:2px}.hbg-toggle strong{font-size:14px}.hbg-toggle small{font-size:12px;color:var(--muted)}
+.hbg-switch{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.hbg-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.hbg-switch:checked{background:var(--focus,var(--text))}.hbg-switch:checked::after{transform:translateX(18px)}
+.hbg-switch:focus-visible{outline:2px solid var(--focus,var(--text));outline-offset:2px}
+.hbg-body.is-off{opacity:.45}
 .hbg-libhead{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;min-height:30px}
 .hbg-libhead .eyebrow{margin:0}
 .hbg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -1924,6 +1932,9 @@ const renders={timer:focusTimerView,home,modules:modulesView,week:weekView,calen
 // Single learning session. Native shell temporarily hosts the same WebView in a distinct study window.
 const reviewUi={active:false,focus:false};
 function reviewBridge(){return window.dayByDaySeparateReview===true?window.webkit?.messageHandlers?.dayByDayReview:null}
+// Fokusansicht (V38.1): Bedienelemente erscheinen nur bei Mausbewegung, sonst nur Karte und eine Aktion.
+(function(){let t=0;const wake=()=>{const b=document.body;if(!b||!b.classList.contains('review-focus'))return;b.classList.add('review-ui-awake');clearTimeout(t);t=setTimeout(()=>b.classList.remove('review-ui-awake'),2200)};
+ addEventListener('mousemove',wake,{passive:true});addEventListener('mousedown',wake,{passive:true})})();
 function reviewFocusApply(){
  document.body?.classList?.toggle('review-focus',reviewUi.active&&(reviewUi.focus||!!reviewBridge()));
  const b=$('[data-action="review-focus"]');if(b){b.textContent=reviewUi.focus?(reviewBridge()?'Vollbild verlassen':'Fokusansicht verlassen'):(reviewBridge()?'Vollbild':'Fokusansicht');b.setAttribute('aria-pressed',String(reviewUi.focus))}
@@ -2254,6 +2265,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
 document.addEventListener('click',ev=>{const cell=ev.target.closest?.('.event[data-event-kind]:not(button)');if(cell&&!ev.target.closest('button,input,select,textarea')){const b=cell.querySelector('.event-title');if(b){b.click();return}}if(!$('#design-pop').hidden&&!ev.target.closest('#design-pop,#design-toggle'))closeDesign();action(ev)});
 document.addEventListener('change',ev=>{const el=ev.target;const {change:c,id,plan:pid,topic,step}=el.dataset;if(!c)return;
  if(c==='task'||c==='session'||c==='question'){const key={task:'tasks',session:'sessions',question:'questions'}[c];const x=state[key].find(x=>x.id===id);if(x)x.done=el.checked;render()}
+ else if(c==='home-bg-show'){state.homeBg={...(state.homeBg||{}),off:!el.checked};plannerPersist();render();toast(el.checked?'Hintergrundbild eingeschaltet.':'Hintergrundbild ausgeschaltet. Es bleibt gespeichert.')}
  else if(c==='step'){const t=plan(pid).topics[Number(topic)];if(t)t.done[Number(step)]=el.checked;render()}
  else if(c==='deadline'){const d=state.deadlines.find(d=>d.id===id);if(d)d.status=el.value;render()}
  else if(c==='settings-view'){if(id!=='home'&&navs.some(n=>n[0]===id)){state.hiddenViews=el.checked?state.hiddenViews.filter(v=>v!==id):[...new Set([...state.hiddenViews,id])];if(state.view===id&&!el.checked)navigate('home');else render();renderDesign()}}
@@ -3032,7 +3044,7 @@ function engineCardTheme(content){
 function engineFrame(content){
  content=engineCardTheme(mathRender(content));
  const origin=location.origin,dark=document.documentElement.dataset.theme==='dark',minimal=document.documentElement.dataset.style==='minimal';
- const theme='html{height:100%;color-scheme:'+(dark?'dark':'light')+';background:'+(minimal?(dark?'#19191a':'#ffffff'):dark?'#242128':'#fffefc')+'}html,body{margin:0;box-sizing:border-box}body{min-height:100%;display:flex;flex-direction:column;padding:30px 40px;font:400 20px/1.62 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.005em;text-align:center;color:'+(dark?'#f1eaf1':'#2b2529')+';background:transparent;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}'
+ const theme='html{height:100%;color-scheme:'+(dark?'dark':'light')+';background:transparent}html,body{margin:0;box-sizing:border-box}body{min-height:100%;display:flex;flex-direction:column;padding:30px 40px;font:400 20px/1.62 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.005em;text-align:center;color:'+(dark?'#f1eaf1':'#2b2529')+';background:transparent;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}'
  +'.dbd-card{margin:auto;width:100%;max-width:38em}'
  +(minimal?'.dbd-q{font-size:22px;font-weight:500;line-height:1.45;letter-spacing:-.015em;color:inherit}':'.dbd-q{font-family:"New York",ui-serif,Charter,Georgia,serif;font-size:24px;line-height:1.45;letter-spacing:-.01em;color:inherit}')
  +'.dbd-a{color:inherit}'
@@ -4108,7 +4120,7 @@ function homeExam(){
 const homeBgUi={url:'',loaded:false,loading:false};
 const HOME_BG_LIBRARY=[['morgennebel','Morgennebel'],['duenen','Dünen'],['meer','Meer'],['wald','Wald'],['abendrot','Abendrot'],['nacht','Nacht'],['polarlicht','Polarlicht'],['rose','Rosé'],['salbei','Salbei'],['papier','Papier'],['schiefer','Schiefer']];
 const HOME_BG_VEILS={light:['Leicht',38],medium:['Mittel',62],strong:['Stark',82]};
-function homeBgState(){const b=state.homeBg&&typeof state.homeBg==='object'?state.homeBg:{};return {on:!!b.on,preset:HOME_BG_LIBRARY.some(x=>x[0]===b.preset)?b.preset:'',veil:HOME_BG_VEILS[b.veil]?b.veil:'medium',blur:!!b.blur,v:Number(b.v)||0}}
+function homeBgState(){const b=state.homeBg&&typeof state.homeBg==='object'?state.homeBg:{};return {on:!!b.on,off:!!b.off,show:!!b.on&&!b.off,preset:HOME_BG_LIBRARY.some(x=>x[0]===b.preset)?b.preset:'',veil:HOME_BG_VEILS[b.veil]?b.veil:'medium',blur:!!b.blur,v:Number(b.v)||0}}
 async function homeBgLoad(force=false){const b=homeBgState();if(!b.on||editorWindowMode||homeBgUi.loading||(homeBgUi.loaded&&!force))return;if(!engineToken){homeBgUi.loaded=true;return}
  homeBgUi.loading=true;try{const r=await engineCall('home-bg-get');homeBgUi.url=r.image||'';homeBgUi.loaded=true}catch{}finally{homeBgUi.loading=false}homeBgApply()}
 // Überblendung passt sich der Bildhelligkeit an: dunkle Bildbereiche werden im hellen Modus stärker aufgehellt
@@ -4131,7 +4143,7 @@ async function homeBgVeilUpdate(){
  body.style.setProperty('--home-bg-veil-layer','linear-gradient(to bottom,'+stops.join(',')+')')}
 addEventListener('resize',()=>{clearTimeout(homeBgUi.rt);homeBgUi.rt=setTimeout(()=>void homeBgVeilUpdate(),200)});
 addEventListener('scroll',()=>document.body?.classList.toggle('home-scrolled',scrollY>6),{passive:true});
-function homeBgApply(){const b=homeBgState(),on=b.on&&!!homeBgUi.url&&state.view==='home'&&!editorWindowMode,body=document.body;if(!body)return;
+function homeBgApply(){const b=homeBgState(),on=b.show&&!!homeBgUi.url&&state.view==='home'&&!editorWindowMode,body=document.body;if(!body)return;
  body.classList.toggle('has-home-bg',on);
  if(on){body.style.setProperty('--home-bg-image','url("'+homeBgUi.url+'")');body.style.setProperty('--home-bg-veil',HOME_BG_VEILS[b.veil][1]+'%');body.style.setProperty('--home-bg-blur',b.blur?'blur(14px)':'none')}
  else body.style.removeProperty('--home-bg-image');
@@ -4150,34 +4162,36 @@ async function homeBgPrepare(file){
  finally{URL.revokeObjectURL(url)}}
 function homeBgDialog(){
  if(modal.open){toast('Schließe zuerst das geöffnete Fenster.');return}
- const b=homeBgState(),lib=engineToken?HOME_BG_LIBRARY:[];let draft={...b,url:homeBgUi.url,blob:null,preset:'',removed:false};
+ const b=homeBgState(),lib=engineToken?HOME_BG_LIBRARY:[];let draft={...b,url:homeBgUi.url,blob:null,preset:'',removed:false,off:b.off};
  const has=()=>!!draft.url&&!draft.removed,current=draft.blob?'':draft.preset||(b.on&&!draft.removed?b.preset:'');
  const draw=()=>{const sel=draft.blob?'':draft.preset||(has()?b.preset||'':'');
   const prev=has()?'<div class="hbg-preview" style="background-image:url(&quot;'+e(draft.url)+'&quot;)"><div class="hbg-veil" style="background:color-mix(in srgb,var(--bg) '+HOME_BG_VEILS[draft.veil][1]+'%,transparent);'+(draft.blur?'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);':'')+'"><span class="hbg-greet">Guten Abend.</span><span class="hbg-card"></span><span class="hbg-card"></span></div></div>':'<div class="hbg-empty">'+ico('image',26)+'<span>Wähle ein Bild aus der Bibliothek oder ein eigenes Foto</span></div>';
   const tiles=lib.map(([id,label])=>'<button type="button" class="hbg-tile'+(sel===id?' on':'')+'" data-preset="'+id+'" aria-pressed="'+(sel===id)+'" style="background-image:url(&quot;/hintergruende/'+id+'-klein.jpg&quot;)"><span>'+e(label)+'</span></button>').join('')+
    '<label class="hbg-tile hbg-own'+(has()&&!sel?' on':'')+'">'+(has()&&!sel?'<i style="background-image:url(&quot;'+e(draft.url)+'&quot;)"></i>':'')+ico('upload',18)+'<span>'+(has()&&!sel?'Eigenes Bild':'Eigenes Bild …')+'</span><input type="file" accept="image/*" id="hbg-file" hidden></label>';
-  modal.innerHTML='<div class="form-head"><h2>Hintergrund der Übersicht</h2>'+iconBtn('close','close-modal','Schließen')+'</div><div class="hbg">'+prev+
+  modal.innerHTML='<div class="form-head"><h2>Hintergrund der Übersicht</h2>'+iconBtn('close','close-modal','Schließen')+'</div><div class="hbg">'+(has()?'<label class="hbg-toggle"><span><strong>Hintergrundbild anzeigen</strong><small>Ausgeschaltet bleibt das Bild gespeichert.</small></span><input type="checkbox" role="switch" class="hbg-switch" id="hbg-show" '+(draft.off?'':'checked')+'></label>':'')+'<div class="hbg-body'+(has()&&draft.off?' is-off':'')+'">'+prev+
   '<div class="hbg-libhead"><p class="eyebrow">'+(lib.length?'Bibliothek':'Bild')+'</p>'+(has()?'<button type="button" class="btn plain" id="hbg-remove">Kein Hintergrund</button>':'')+'</div><div class="hbg-grid">'+tiles+'</div>'+
   '<p class="eyebrow" style="margin:16px 0 8px">Überblendung</p><div class="hbg-seg" role="radiogroup" aria-label="Überblendung">'+Object.entries(HOME_BG_VEILS).map(([k,[l]])=>'<button type="button" role="radio" aria-checked="'+(draft.veil===k)+'" class="'+(draft.veil===k?'on':'')+'" data-veil="'+k+'">'+l+'</button>').join('')+'</div><p class="subtle" style="font-size:12px;margin:6px 0 0">Stärker überblenden, wenn Schrift und Karten schlecht lesbar sind.</p>'+
   '<label class="hbg-check"><input type="checkbox" class="check" id="hbg-blur" '+(draft.blur?'checked':'')+'><span>Weichzeichnen – ruhiger, Details treten zurück</span></label>'+
-  '<p class="subtle" id="hbg-status" role="status" style="font-size:12px;min-height:16px;margin:8px 0 0"></p></div><div class="form-actions"><button type="button" class="btn light" data-action="close-modal">Abbrechen</button><button type="button" class="btn primary" id="hbg-save">Übernehmen</button></div>';
+  '</div><p class="subtle" id="hbg-status" role="status" style="font-size:12px;min-height:16px;margin:8px 0 0"></p></div><div class="form-actions"><button type="button" class="btn light" data-action="close-modal">Abbrechen</button><button type="button" class="btn primary" id="hbg-save">Übernehmen</button></div>';
   const q=x=>modal.querySelector(x),status=t=>{const el=q('#hbg-status');if(el)el.textContent=t};
-  q('#hbg-file').onchange=async ev=>{const f=ev.target.files?.[0];if(!f)return;status('Bild wird vorbereitet …');try{const r=await homeBgPrepare(f);draft.blob=r.blob;draft.url=r.dataUrl;draft.preset='';draft.removed=false;draw()}catch(err){status(err.message)}};
-  modal.querySelectorAll('[data-preset]').forEach(x=>x.onclick=()=>{draft.preset=x.dataset.preset;draft.blob=null;draft.removed=false;draft.url='/hintergruende/'+draft.preset+'-klein.jpg';draw()});
+  q('#hbg-file').onchange=async ev=>{const f=ev.target.files?.[0];if(!f)return;status('Bild wird vorbereitet …');try{const r=await homeBgPrepare(f);draft.blob=r.blob;draft.url=r.dataUrl;draft.preset='';draft.removed=false;draft.off=false;draw()}catch(err){status(err.message)}};
+  modal.querySelectorAll('[data-preset]').forEach(x=>x.onclick=()=>{draft.preset=x.dataset.preset;draft.blob=null;draft.removed=false;draft.off=false;draft.url='/hintergruende/'+draft.preset+'-klein.jpg';draw()});
   if(q('#hbg-remove'))q('#hbg-remove').onclick=()=>{draft.removed=true;draft.blob=null;draft.preset='';draw()};
   modal.querySelectorAll('[data-veil]').forEach(x=>x.onclick=()=>{draft.veil=x.dataset.veil;draw()});
   q('#hbg-blur').onchange=ev=>{draft.blur=ev.target.checked;draw()};
+  if(q('#hbg-show'))q('#hbg-show').onchange=ev=>{draft.off=!ev.target.checked;draw()};
   q('#hbg-save').onclick=async()=>{const btnS=q('#hbg-save');btnS.disabled=true;status('Wird gespeichert …');modalBusy=true;
-   try{const base={veil:draft.veil,blur:draft.blur,v:Date.now()};
+   try{const base={veil:draft.veil,blur:draft.blur,off:!!draft.off,v:Date.now()};
     if(draft.removed){if(engineToken)await engineCall('home-bg-remove');homeBgUi.url='';state.homeBg={on:false,...base}}
     else if(draft.blob){if(engineToken)await engineCall('home-bg-upload',{},draft.blob);homeBgUi.url=draft.url;homeBgUi.loaded=true;state.homeBg={on:true,preset:'',...base}}
     else if(draft.preset&&!(b.on&&b.preset===draft.preset)){await engineCall('home-bg-preset',{name:draft.preset});state.homeBg={on:true,preset:draft.preset,...base};homeBgUi.loaded=false;await homeBgLoad(true)}
-    else state.homeBg={...homeBgState(),veil:draft.veil,blur:draft.blur};
-    modalBusy=false;plannerPersist();closeModal();render();toast(draft.removed?'Hintergrundbild entfernt.':'Hintergrund der Übersicht gespeichert.')}
+    else state.homeBg={...(state.homeBg||{}),veil:draft.veil,blur:draft.blur,off:!!draft.off};
+    modalBusy=false;plannerPersist();closeModal();render();toast(draft.removed?'Hintergrundbild entfernt.':draft.off?'Hintergrundbild ausgeschaltet. Es bleibt gespeichert.':'Hintergrund der Übersicht gespeichert.')}
    catch(err){modalBusy=false;btnS.disabled=false;status(err.message)}};
   };
  draw();modal.showModal();rememberModal()}
-function homeBgSettingsHTML(){const b=homeBgState();return '<p class="subtle" style="margin:0 0 9px">'+(b.on?(b.preset?'„'+(HOME_BG_LIBRARY.find(x=>x[0]===b.preset)||['',''])[1]+'“ aus der Bibliothek':'Eigenes Hintergrundbild')+' · Überblendung '+HOME_BG_VEILS[b.veil][0].toLowerCase()+(b.blur?' · weichgezeichnet':''):'Ein ruhiges Bild aus der Bibliothek oder ein eigenes Foto als Hintergrund der Übersicht.')+'</p>'+btn(b.on?'Hintergrund ändern':'Hintergrundbild wählen','home-bg','','light','image')}
+function homeBgSettingsHTML(){const b=homeBgState(),name=b.preset?'„'+(HOME_BG_LIBRARY.find(x=>x[0]===b.preset)||['',''])[1]+'“ aus der Bibliothek':'Eigenes Hintergrundbild';
+ return (b.on?'<label class="hbg-toggle settings"><span><strong>Hintergrundbild anzeigen</strong><small>'+name+(b.show?' · Überblendung '+HOME_BG_VEILS[b.veil][0].toLowerCase()+(b.blur?' · weichgezeichnet':''):' · ausgeschaltet, bleibt gespeichert')+'</small></span><input type="checkbox" role="switch" class="hbg-switch" data-change="home-bg-show" '+(b.show?'checked':'')+'></label>':'<p class="subtle" style="margin:0 0 9px">Optional: ein ruhiges Bild aus der Bibliothek oder ein eigenes Foto als Hintergrund der Übersicht.</p>')+btn(b.on?'Bild ändern':'Hintergrundbild wählen','home-bg','','light','image')}
 function home(){
  const d=homeData(),now=new Date();homeUi.now=now;const date=dateText(tkey,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),openRows=d.todayRows.filter(r=>!r.x.done),doneRows=d.todayRows.filter(r=>r.x.done);
  const ready=engineToken?ws.ready:true;
@@ -5156,5 +5170,35 @@ if(typeof setInterval==='function'&&engineToken&&!editorWindowMode)setInterval((
 if(engineToken&&editorWindowMode){plannerInit().catch(()=>{}).then(editorWindowStart);}
 else if(engineToken){Promise.all([workspaceInit(),plannerInit()]).then(()=>{maybeShowTutorial();homeRefresh();setTimeout(()=>void updateCheck(false),4000)});}
 </script>
+<style id="focus-ruhig-v38">
+/* Fokusansicht beim Lernen: nur Karte und eine Aktion; alles andere erscheint bei Mausbewegung */
+body.review-focus.review-focus #app{padding:clamp(10px,2vh,22px) clamp(18px,4vw,64px) clamp(18px,3.5vh,36px)}
+body.review-focus.review-focus:not(.review-ui-awake){cursor:none}
+body.review-focus.review-focus .review-head{opacity:0;transition:opacity .4s ease}
+body.review-focus.review-ui-awake .review-head,body.review-focus.review-focus .review-head:focus-within{opacity:1}
+body.review-focus.review-focus .review-head .btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
+body.review-focus.review-focus .review-head .btn:hover{background:var(--surface);color:var(--text)}
+body.review-focus.review-focus .engine-queue-head{justify-content:center;opacity:0;transition:opacity .4s ease;min-height:24px}
+body.review-focus.review-ui-awake .engine-queue-head{opacity:.7}
+body.review-focus.review-focus .engine-queue-head .eyebrow{display:none}
+body.review-focus.review-focus .review-frame{max-width:920px;padding-top:0}
+body.review-focus.review-focus .review-frame>.engine-frame{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body.review-focus.review-focus .focus-float{opacity:0;transition:opacity .4s}
+body.review-focus.review-ui-awake .focus-float{opacity:.75}
+body.review-focus.review-focus .review-actions{max-width:420px;width:100%;margin:0 auto}
+body.review-focus.review-focus .review-actions .btn{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;min-height:44px;font-weight:500;transition:color .2s,border-color .2s,background .2s}
+body.review-focus.review-focus .review-actions .btn:hover,body.review-focus.review-focus .review-actions .btn:focus-visible{color:var(--text);border-color:color-mix(in srgb,var(--text) 35%,transparent);background:var(--surface)}
+body.review-focus.review-focus .review-actions .btn{position:relative}
+body.review-focus.review-focus .review-actions .btn kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .3s}
+body.review-focus.review-ui-awake .review-actions .btn kbd{opacity:.8}
+body.review-focus.review-focus .anki-rating{max-width:640px;gap:8px;opacity:1}
+body.review-focus.review-focus .rating-button{background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important;min-height:0;padding:10px 6px;border-radius:12px;color:var(--text);transition:background .2s,border-color .2s}
+body.review-focus.review-focus .rating-button:hover,body.review-focus.review-focus .rating-button:focus-visible{background:var(--surface)!important;border-color:var(--rb,var(--line))!important}
+body.review-focus.review-focus .rating-button strong{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+body.review-focus.review-focus .rating-button strong::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rb,var(--muted))}
+body.review-focus.review-focus .rating-button span{font-size:11px;color:var(--muted)}
+body.review-focus.review-focus .rating-button kbd{display:none}
+body.review-focus.review-focus .rating-button.rose{--rb:#c9787f}body.review-focus.review-focus .rating-button.yellow{--rb:#c9a34a}body.review-focus.review-focus .rating-button.blue{--rb:#6f93b5}body.review-focus.review-focus .rating-button.green{--rb:#6f9a6f}
+</style>
 </body>
 </html>
