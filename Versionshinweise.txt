@@ -378,6 +378,11 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   automatisch, wenn die Lernzeit läuft, und hält in Pausen und am Ende an (abschaltbar, Pausen optional
   mit Musik). Spotify wird über die Spotify-App auf dem Mac gesteuert; beim ersten Mal fragt macOS
   nach der Erlaubnis.
+- Fokus: Die abgeschlossenen Intervalle (und die Runden bis zur langen Pause) beginnen jeden Tag neu.
+- Ein Klick auf die kleine Uhr (z. B. „Überzogen · gesamt …“) führt in den Fokus-Bereich; eine laufende
+  Kartenrunde wird dafür pausiert, der Lernfortschritt bleibt gespeichert.
+- Behoben: Die Klänge der Fokusmusik setzten alle paar Sekunden kurz aus. Sie laufen jetzt als nahtlose
+  Schleife und starten nicht mehr neu, wenn sie schon spielen.
 - Lernansicht aufgeräumt: schlanke Werkzeugleiste, Stapel in einer eigenen Zeile, Karte ohne farbigen
   Rahmen, keine großen Zählerkästen mehr. Die Uhr überdeckt keine Knöpfe mehr (in der Fokusansicht unten links).
 - Tastenkürzel stehen wieder an den Bewertungen (1–4) und an „Antwort aufdecken“, auch in der Fokusansicht.

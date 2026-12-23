@@ -4329,7 +4329,7 @@ function focusTimerDefault(){return {mode:'intervals',timer:45,work:25,short:5,l
 function focusTimerNormalize(raw){
  const t={...focusTimerDefault(),...(raw&&typeof raw==='object'?raw:{})};
  for(const [k,min,max] of [['work',1,180],['short',1,60],['long',1,120],['rounds',1,12]])t[k]=Math.max(min,Math.min(max,Math.round(Number(t[k])||focusTimerDefault()[k])));
- t.mode=t.mode==='timer'?'timer':'intervals';t.timer=Math.max(1,Math.min(600,Math.round(Number(t.timer)||45)));if(t.mode==='timer')t.phase='work';
+ t.mode=t.mode==='timer'?'timer':'intervals';focusDayRollover(t,false);t.timer=Math.max(1,Math.min(600,Math.round(Number(t.timer)||45)));if(t.mode==='timer')t.phase='work';
  t.phase=['work','short','long'].includes(t.phase)?t.phase:'work';t.cycle=Math.max(0,Math.min(t.rounds,Math.floor(Number(t.cycle)||0)));t.completed=Math.max(0,Math.floor(Number(t.completed)||0));
  t.remainingMs=Math.max(0,Math.min(focusDuration(t),Number(t.remainingMs)||0));t.running=!!t.running&&Number.isFinite(t.endAt)&&t.endAt>0;t.endAt=t.running?t.endAt:0;return t
 }
@@ -4412,7 +4412,9 @@ function focusFloatSync(){
  const show=!!(t&&t.running&&state.view!=='timer'&&!document.querySelector('#immersive-focus[open]'));
  if(!show){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('button');el.id='focus-float';el.type='button';el.className='focus-float';
-  el.onclick=()=>{if(nativeState?.session||reviewUi.active){toast('Der Timer läuft weiter. Zum Fokus-Bereich nach dem Pausieren der Lernrunde.');return}document.querySelector('#nav [data-view="timer"]')?.click()};
+  el.onclick=async()=>{if(modal.open)closeModal();if(reviewUi.focus)reviewFocusSet(false);
+   if(nativeState?.session){await enginePause();toast('Lernrunde pausiert – dein Fortschritt ist gespeichert.')}
+   if(reviewUi.active&&typeof reviewEnd==='function')reviewEnd();navigate('timer')};
   document.body.appendChild(el)}
  const over=focusInOvertime(t),txt=focusDisplay(t),phase=over?'Überzogen · gesamt '+focusTotalText(t):focusPhase(t);
  if(el.dataset.v!==phase+txt){el.dataset.v=phase+txt;el.innerHTML=ico('timer',15)+'<span class="ff-phase">'+e(phase)+'</span><strong>'+txt+'</strong>';el.setAttribute('aria-label',phase+': noch '+txt+'. Zum Fokus-Timer')}
@@ -4428,7 +4430,11 @@ function homeTodayHTML(){const ms=studyToday(),cards=Math.max(Number(nativeState
  return '<p class="home-today">'+ico('clock',14)+'<span>Heute gelernt</span><strong>'+e(studyTimeText(ms))+'</strong>'+(cards?'<span>· '+cards+' '+(cards===1?'Karte':'Karten')+'</span>':'')+'</p>'}
 function studyToday(){const v=state.studyLog?.[dateKey(new Date())];return Number(v)||0}
 function studyTimeText(ms){const m=Math.floor((ms||0)/60000);if(m<1)return ms>0?'unter 1 Min.':'0 Min.';const h=Math.floor(m/60);return h?h+' Std.'+(m%60?' '+(m%60)+' Min.':''):m+' Min.'}
-function focusTick(){studyLogAdd();
+// Abgeschlossene Intervalle und Runden gelten pro Tag: beim ersten Blick am neuen Tag beginnt die Zählung neu
+function focusDayRollover(t=state.focusTimer,save=true){if(!t)return;const today=dateKey(new Date());if(!t.day){t.day=today;return}if(t.day===today)return;
+ t.day=today;t.completed=0;if(!t.running){t.cycle=0;t.phase='work';t.remainingMs=focusDuration(t);t.endAt=0}
+ if(save){plannerPersist();if(state.view==='timer'&&!modal.open)render()}}
+function focusTick(){studyLogAdd();if(state.focusTimer&&state.focusTimer.day!==dateKey(new Date())&&!plannerRenderGate())focusDayRollover();
  const t=state.focusTimer;if(!t)return;
  if(t.running&&focusRemaining(t)<=0){
   if(t.mode==='timer'){t.running=false;t.endAt=0;t.remainingMs=focusDuration(t);t.completed++;focusChanged();
@@ -4445,13 +4451,15 @@ const FOCUS_SOUNDS=[['brown','Tiefes Rauschen','warm und gleichmäßig'],['rain'
 const musicUi={playing:false,source:'',nodes:null,ctx:null,busy:false,error:''};
 function focusMusicState(){const m=state.focusMusic&&typeof state.focusMusic==='object'?state.focusMusic:{};
  return {source:['off','sound','spotify'].includes(m.source)?m.source:'off',sound:FOCUS_SOUNDS.some(x=>x[0]===m.sound)?m.sound:'brown',volume:Math.max(.05,Math.min(1,Number(m.volume)||.45)),spotify:typeof m.spotify==='string'?m.spotify.slice(0,300):'',auto:m.auto!==false,breaks:!!m.breaks}}
-function focusMusicNoise(ctx,kind,seconds=8){const len=ctx.sampleRate*seconds,buf=ctx.createBuffer(2,len,ctx.sampleRate);
- for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);let last=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-  for(let i=0;i<len;i++){const w=Math.random()*2-1;
-   if(kind==='brown'||kind==='ocean'){last=(last+.02*w)/1.02;d[i]=last*3.2}
-   else{b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}}
-  // sanfte Übergänge am Schleifenende
-  const f=Math.floor(ctx.sampleRate*.05);for(let i=0;i<f;i++){const k=i/f;d[i]*=k;d[len-1-i]*=k}}
+function focusMusicNoise(ctx,kind,seconds=24){
+ const rate=ctx.sampleRate,len=Math.floor(rate*seconds),fade=Math.floor(rate*3),buf=ctx.createBuffer(2,len,rate);
+ for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch),raw=new Float32Array(len+fade);let last=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<raw.length;i++){const w=Math.random()*2-1;
+   if(kind==='brown'||kind==='ocean'){last=(last+.02*w)/1.02;raw[i]=last*3.2}
+   else{b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;raw[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}}
+  // Nahtlos: das Ende geht über 3 Sekunden gleichmäßig laut in den Anfang über (Kreuzblende mit gleicher Leistung)
+  for(let i=0;i<len;i++)d[i]=raw[i];
+  for(let i=0;i<fade;i++){const k=i/fade,a=Math.sin(k*Math.PI/2),b=Math.cos(k*Math.PI/2);d[i]=raw[i]*a+raw[len+i]*b}}
  return buf}
 function focusMusicSoundStart(){const m=focusMusicState(),C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Klänge werden hier nicht unterstützt.');
  const ctx=musicUi.ctx||(musicUi.ctx=new C());if(ctx.state==='suspended')ctx.resume();
@@ -4463,11 +4471,11 @@ function focusMusicSoundStart(){const m=focusMusicState(),C=window.AudioContext|
  else{filter.type='lowpass';filter.frequency.value=7000}
  src.connect(filter).connect(gain).connect(master).connect(ctx.destination);
  master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(m.volume*.6,ctx.currentTime+1.6);src.start();
- musicUi.nodes={src,master,lfo}}
+ musicUi.nodes={src,master,lfo};musicUi.soundKey=m.sound}
 function focusMusicSoundStop(){const n=musicUi.nodes,ctx=musicUi.ctx;if(!n||!ctx)return;musicUi.nodes=null;
  try{n.master.gain.cancelScheduledValues(ctx.currentTime);n.master.gain.setValueAtTime(n.master.gain.value,ctx.currentTime);n.master.gain.linearRampToValueAtTime(0,ctx.currentTime+1.2);setTimeout(()=>{try{n.src.stop();n.lfo?.stop()}catch{}},1300)}catch{}}
 async function focusMusicPlay(quiet=false){const m=focusMusicState();if(m.source==='off'||musicUi.busy)return;musicUi.busy=true;musicUi.error='';
- try{if(m.source==='sound'){focusMusicSoundStop();focusMusicSoundStart()}
+ try{if(m.source==='sound'){if(!(musicUi.nodes&&musicUi.soundKey===m.sound)){focusMusicSoundStop();focusMusicSoundStart()}else if(musicUi.ctx?.state==='suspended')musicUi.ctx.resume()}
   else{if(!engineToken)throw Error('Spotify lässt sich nur in der Mac-App steuern.');if(!m.spotify)throw Error('Bitte unter „Timer einstellen“ einen Spotify-Link hinterlegen.');await engineCall('focus-music',{action:'play',uri:m.spotify})}
   musicUi.playing=true;musicUi.source=m.source}
  catch(err){musicUi.error=err.message;musicUi.playing=false;if(!quiet||m.source==='spotify')toast(err.message)}
