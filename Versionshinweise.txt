@@ -363,10 +363,11 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   schlichter Stil, Hintergrundbild, Dokumentvorschau. Sie wird jetzt mit werkzeuge/demo-erzeugen.py
   aus der App-Seite erzeugt und veraltet dadurch nicht mehr.
 - Installer (install.sh): Fehlermeldung „MNT: unbound variable“ nach erfolgreicher Installation behoben.
-- Lernblöcke mit Kartenstapeln: Im Lernblock wählst du „Automatisch“ (Stapel, die dem Modul des
-  Lernplans zugeordnet sind), „Bestimmte Stapel“ (einer oder mehrere) oder „Keine“. Ein Klick auf den
-  Lernblock – auf der Übersicht oder im Kalender – startet sofort das Lernen mit genau diesen Stapeln
-  (mehrere Stapel in einer gemeinsamen Runde). Bearbeiten: Stift-Symbol bzw. Rechtsklick im Kalender.
+- Lernblöcke und Aufgaben (auch wöchentliche) mit Kartenstapeln: Im Bearbeiten-Fenster unter
+  „Karteikartenstapel verknüpfen“ wählst du selbst einen oder mehrere Stapel – nichts wird automatisch
+  verknüpft. Ein Klick auf den Lernblock bzw. die Aufgabe – auf der Übersicht oder im Kalender – startet
+  dann sofort das Lernen mit genau diesen Stapeln (mehrere Stapel in einer gemeinsamen Runde).
+  Bearbeiten: Stift-Symbol bzw. Rechtsklick im Kalender.
 - Fokus-Timer: wählbar als „Einfacher Timer“ (eine Dauer) oder „Intervalle“ (Lernzeit und Pausen).
 - Läuft ein Timer oder ein Intervall ab, erscheint oben ein Hinweis mit leisem Ton und passenden
   Knöpfen (z. B. „Pause starten“, „Nächste Runde starten“) – auch während des Lernens und über Dialogen.
