@@ -332,6 +332,25 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
             }
             return
         }
+        if message.name == "dayByDayTimer" {
+            guard message.frameInfo.isMainFrame,
+                  let url = message.frameInfo.request.url ?? web?.url, isLocal(url),
+                  let body = message.body as? [String: Any], let command = body["command"] as? String else { return }
+            if command == "state" {
+                miniRunning = (body["running"] as? Bool) ?? false
+                miniEndAt = (body["endAt"] as? NSNumber)?.doubleValue ?? 0
+                miniOvertime = (body["overtime"] as? Bool) ?? false
+                miniPhaseText = String(((body["label"] as? String) ?? "").prefix(40))
+                refreshMiniTimer()
+            } else if command == "activate" {
+                // Spotify wurde im Hintergrund gestartet: Day by Day bleibt vorne
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    NSApp.activate(ignoringOtherApps: true)
+                    self.window.makeKeyAndOrderFront(nil)
+                }
+            }
+            return
+        }
         if message.name == "dayByDayPreview" {
             guard message.frameInfo.isMainFrame,
                   let url = message.frameInfo.request.url ?? web?.url, isLocal(url),
@@ -454,6 +473,110 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
     }
     func applicationDidBecomeActive(_ notification: Notification) {
         if calendarEnabled && web != nil { refreshNativeCalendar() }
+        refreshMiniTimer()
+    }
+
+    func applicationDidResignActive(_ notification: Notification) {
+        refreshMiniTimer()
+    }
+
+    // MARK: Kleine Timer-Anzeige über anderen Apps (V38.1)
+    // Läuft der Fokus-Timer und Day by Day ist nicht im Vordergrund, schwebt eine kleine Uhr über allen Fenstern.
+    // Klick darauf holt die App zurück; die Anzeige lässt sich verschieben und merkt sich ihre Position.
+    private var miniPanel: NSPanel?
+    private var miniTimeLabel: NSTextField?
+    private var miniPhaseLabel: NSTextField?
+    private var miniTicker: Timer?
+    private var miniRunning = false
+    private var miniEndAt: Double = 0
+    private var miniOvertime = false
+    private var miniPhaseText = ""
+
+    private func refreshMiniTimer() {
+        let show = miniRunning && miniEndAt > 0 && !NSApp.isActive && !restoreBusy
+        guard show else {
+            miniTicker?.invalidate(); miniTicker = nil
+            miniPanel?.orderOut(nil)
+            return
+        }
+        if miniPanel == nil { buildMiniTimer() }
+        renderMiniTimer()
+        miniPanel?.orderFrontRegardless()
+        if miniTicker == nil {
+            let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.renderMiniTimer() }
+            RunLoop.main.add(t, forMode: .common)
+            miniTicker = t
+        }
+    }
+
+    private func buildMiniTimer() {
+        let size = NSSize(width: 132, height: 56)
+        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size),
+                            styleMask: [.nonactivatingPanel, .borderless],
+                            backing: .buffered, defer: false)
+        panel.level = .floating
+        panel.isFloatingPanel = true
+        panel.hidesOnDeactivate = false
+        panel.becomesKeyOnlyIfNeeded = true
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.isMovableByWindowBackground = true
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.isReleasedWhenClosed = false
+        let effect = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
+        effect.material = .hudWindow
+        effect.blendingMode = .behindWindow
+        effect.state = .active
+        effect.wantsLayer = true
+        effect.layer?.cornerRadius = 16
+        effect.layer?.masksToBounds = true
+        effect.autoresizingMask = [.width, .height]
+        let phase = NSTextField(labelWithString: "")
+        phase.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
+        phase.textColor = .secondaryLabelColor
+        phase.alignment = .center
+        phase.frame = NSRect(x: 6, y: 34, width: size.width - 12, height: 14)
+        let time = NSTextField(labelWithString: "00:00")
+        time.font = NSFont.monospacedDigitSystemFont(ofSize: 22, weight: .semibold)
+        time.textColor = .labelColor
+        time.alignment = .center
+        time.frame = NSRect(x: 6, y: 7, width: size.width - 12, height: 28)
+        effect.addSubview(phase)
+        effect.addSubview(time)
+        effect.toolTip = "Zurück zu Day by Day"
+        effect.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(miniTimerClicked)))
+        panel.contentView = effect
+        if !panel.setFrameUsingName("DayByDayMiniTimer") {
+            let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+            panel.setFrameOrigin(NSPoint(x: visible.maxX - size.width - 18, y: visible.maxY - size.height - 18))
+        }
+        panel.setFrameAutosaveName("DayByDayMiniTimer")
+        miniPanel = panel; miniTimeLabel = time; miniPhaseLabel = phase
+    }
+
+    private func renderMiniTimer() {
+        guard let time = miniTimeLabel else { return }
+        let rest = miniEndAt - Date().timeIntervalSince1970 * 1000
+        let text: String
+        if rest > 0 {
+            let secs = Int(ceil(rest / 1000))
+            text = String(format: "%02d:%02d", secs / 60, secs % 60)
+        } else if miniOvertime {
+            let secs = Int(ceil(-rest / 1000))
+            text = String(format: "+%02d:%02d", secs / 60, secs % 60)
+        } else {
+            text = "00:00"
+        }
+        if time.stringValue != text { time.stringValue = text }
+        let phase = rest <= 0 && miniOvertime ? "Stoppuhr" : miniPhaseText
+        if miniPhaseLabel?.stringValue != phase { miniPhaseLabel?.stringValue = phase }
+    }
+
+    @objc private func miniTimerClicked() {
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        web?.evaluateJavaScript("window.dayByDayOpenTimer && window.dayByDayOpenTimer();", completionHandler: nil)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -471,6 +594,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNav
         config.userContentController.add(self, name: "dayByDayImagePaste")
         config.userContentController.add(self, name: "dayByDayEditorWindow")
         config.userContentController.add(self, name: "dayByDayPreview")
+        config.userContentController.add(self, name: "dayByDayTimer")
         calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
             self?.refreshNativeCalendar()
         }

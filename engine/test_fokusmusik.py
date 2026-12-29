@@ -20,8 +20,12 @@ with tempfile.TemporaryDirectory() as t:
     sys.platform = "darwin"
     try:
         focus_music("play", "https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6", runner, str(tool))
-        assert calls[-1][-1] == "spotify:playlist:37i9dQZF1DX8NTLI2TtZa6" and "on run argv" in calls[-1]   # Link nur als Argument, nie im Skript
-        assert all("37i9" not in a for a in calls[-1][:-1])
+        assert calls[-1][-2:] == ["spotify:playlist:37i9dQZF1DX8NTLI2TtZa6", "0"] and "on run argv" in calls[-1]   # Link nur als Argument, nie im Skript
+        assert all("37i9" not in a for a in calls[-1][:-2])
+        joined = " ".join(calls[-1])
+        assert "open -g -j -a Spotify" in joined and "activate" not in joined   # Spotify startet im Hintergrund, kommt nicht nach vorne
+        focus_music("play", "spotify:playlist:37i9dQZF1DX8NTLI2TtZa6", runner, str(tool), resume=True)
+        assert calls[-1][-1] == "1" and "player state is paused" in " ".join(calls[-1])   # Fortsetzen statt Neustart
         focus_music("pause", "", runner, str(tool)); assert "pause" in " ".join(calls[-1])
         denied = lambda a, **k: types.SimpleNamespace(returncode=1, stderr="execution error: Not authorized to send Apple events to Spotify. (-1743)", stdout="")
         try: focus_music("play", "spotify:playlist:37i9dQZF1DX8NTLI2TtZa6", denied, str(tool)); raise AssertionError
@@ -30,4 +34,4 @@ with tempfile.TemporaryDirectory() as t:
         except ValueError: pass
     finally:
         sys.platform = real
-print("PASS Fokusmusik: Spotify-Links geprüft, Steuerung ohne eingeschleusten Code, verständliche Hinweise bei fehlender Erlaubnis")
+print("PASS Fokusmusik: Spotify-Links geprüft, Start im Hintergrund, Fortsetzen der Playlist, Steuerung ohne eingeschleusten Code, verständliche Hinweise bei fehlender Erlaubnis")

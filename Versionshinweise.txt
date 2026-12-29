@@ -397,6 +397,32 @@ Version 38.1 – Dokumentvorschau und Hintergrund
   Hoch-/Tiefstellung, Listen samt Unterpunkten, Tabellen und Zeilen bleiben erhalten.
 - Karteneditor: „Einrücken“ (und Tab / Umschalt-Tab) macht aus Stichpunkten echte Unterpunkte.
 - Karteneditor: Screenshots lassen sich jetzt auch beim Bearbeiten während des Lernens einfügen (⌘V).
+- Neu: Stapelübersicht. In den Stapeloptionen (···) unter „Stapelübersicht · Karten suchen“: alle Karten
+  eines Stapels samt Unterstapeln mit Vorder- und Rückseite, Live-Suche (Vorderseite, Rückseite,
+  Schlagwörter), Filter nach Neu, Lernschritt, Fällig, Geplant und Pausiert mit Zählern. Ein Klick auf eine
+  Karte zeigt beide Seiten wie beim Lernen (mit Fälligkeit, Abstand, Wiederholungen); von dort oder direkt
+  in der Liste: Bearbeiten, Pausieren/Aktivieren, Lernverlauf.
+- Neu: „Übersicht“ im Bereich Lernen (erster Punkt, wenn du auf „Lernen“ klickst): fällige Karten, heute
+  gelernte Karten, Lernzeit und Fokusrunden des Tages, heute geplante Lernblöcke, die fälligen Stapel mit
+  „Lernen“, der Fokus-Timer mit Fokusmusik und deine Lernpläne.
+- Modulübersicht: neues Feld „Karteikarten“ (und eigener Reiter) mit den zugeordneten Stapeln, ihrer
+  Kartenzahl, den fälligen Karten und den Knöpfen „Lernen“ und Stapelübersicht.
+- Aufgaben ohne Datum gehen wieder – auch einmalige, nicht nur wöchentliche. Sie stehen in der
+  Aufgabenliste der aktuellen Woche und auf der Übersicht (nicht im Kalender); erledigte verschwinden
+  nach der Woche. „Kein Datum“ entfernt ein gesetztes Datum.
+- Lernansicht außerhalb der Fokusansicht im selben Stil wie der Fokusmodus: Karte ohne Rahmen, ruhige
+  Knöpfe mit Farbpunkt – Werkzeugleiste, Stapelzeile und Tastenkürzel bleiben aber sichtbar.
+- Spotify öffnet sich beim Start des Timers nicht mehr im Vordergrund: Die App startet unsichtbar im
+  Hintergrund, Day by Day bleibt vorne.
+- Spotify: In einer neuen Lernrunde läuft die Playlist dort weiter, wo sie angehalten wurde, statt von vorne
+  zu beginnen (nur ein anderer Playlist-Link oder ein beendetes Spotify startet neu).
+- Neu: Kleine Timer-Anzeige über anderen Apps. Läuft der Fokus-Timer und du wechselst in eine andere App,
+  schwebt eine kleine Uhr mit der Restzeit (bzw. der Stoppuhr) über allen Fenstern – verschiebbar, auch im
+  Vollbild anderer Apps. Ein Klick darauf holt Day by Day zurück; in der App verschwindet sie wieder.
+- Timer-Hinweise („Pause vorbei“, „Lernzeit vorbei“ …) verschwinden ohne Klick nach 25 Sekunden von selbst
+  (feine Linie zeigt die Restzeit). Die Zeit läuft nur, solange Day by Day vorne ist und die Maus nicht
+  auf dem Hinweis liegt – so wird kein Hinweis verpasst.
+- Geprüft: Die abgeschlossenen Lernrunden werden jeden Tag zurückgesetzt.
 
 Version 38.0 – eigene Lern-Engine
 - Lernen ohne Anki-Bibliothek: eigene Engine mit FSRS 6, gleiche Regeln wie Anki

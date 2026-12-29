@@ -1753,7 +1753,7 @@ let tkey=dateKey(today);
 const dateText=(s,opts={day:'numeric',month:'short'})=>dateFrom(s).toLocaleDateString('de-DE',opts);
 const weekdays=['Mo','Di','Mi','Do','Fr','Sa','So'];
 let monday=plus(today,-(today.getDay()+6)%7);
-const navs=[['home','home','Übersicht'],['modules','folder','Module'],['week','week','Meine Woche'],['calendar','calendar','Kalender'],['schedule','clock','Stundenplan'],['study','book','Lernpläne'],['cards','cards','Karteikarten'],['timer','clock','Fokus'],['thesis','note','Arbeiten'],['deadlines','flag','Abgaben'],['absence','absence','Fehlzeiten'],['notes','note','Freie Seiten']];
+const navs=[['home','home','Übersicht'],['modules','folder','Module'],['week','week','Meine Woche'],['calendar','calendar','Kalender'],['schedule','clock','Stundenplan'],['learn','book','Lernübersicht'],['study','book','Lernpläne'],['cards','cards','Karteikarten'],['timer','clock','Fokus'],['thesis','note','Arbeiten'],['deadlines','flag','Abgaben'],['absence','absence','Fehlzeiten'],['notes','note','Freie Seiten']];
 let state={
  view:'home',palette:'rose',font:'baskerville',style:'classic',updateAuto:true,updateDismissed:'',weekDay:tkey,month:new Date(today.getFullYear(),today.getMonth(),1,12),selectedDay:tkey,plan:'',studyMode:'plans',focus:'',profileName:'',noteId:'',
  tasks:[],questions:[],deadlines:[],plans:[],sessions:[],slots:[],absences:[],notes:[],
@@ -1792,7 +1792,7 @@ function navigate(view,arg){
 }
 function repaintShell(){const t=document.querySelector('.top-shell');if(!t)return;t.style.willChange='transform';void t.offsetHeight;requestAnimationFrame(()=>{t.style.willChange='';void t.offsetHeight})}
 // V38: fünf Hauptbereiche statt elf Menüpunkte; die Unterleiste zeigt die Ansichten des aktiven Bereichs.
-const navGroups=[['home','home','Übersicht',['home']],['modules','folder','Module',['modules','absence']],['plan','calendar','Planung',['week','calendar','schedule','deadlines']],['learn','book','Lernen',['cards','study','timer']],['write','note','Schreiben',['thesis','notes']]];
+const navGroups=[['home','home','Übersicht',['home']],['modules','folder','Module',['modules','absence']],['plan','calendar','Planung',['week','calendar','schedule','deadlines']],['learn','book','Lernen',['learn','cards','study','timer']],['write','note','Schreiben',['thesis','notes']]];
 const navLastInGroup={};
 function navCurrent(){return state.view==='study'&&(state.enginePage||state.studyMode==='cards')?'cards':state.view}
 function navGroupOf(view){return navGroups.find(g=>g[3].includes(view))||navGroups[0]}
@@ -1802,7 +1802,7 @@ function renderNav(){if(renderNav.last!==state.view){if(renderNav.last!==undefin
  const timerBadge=state.focusTimer?.running?'<span class="focus-nav-time" id="focus-indicator">'+focusClock(focusRemaining())+'</span>':'';
  const unfold=renderNav.lastGroup!==undefined&&renderNav.lastGroup!==active[0];renderNav.lastGroup=active[0];
  const items=navGroups.map(g=>{const views=g[3].filter(visible);if(!views.length)return '';const target=views.includes(navLastInGroup[g[0]])?navLastInGroup[g[0]]:views[0],on=g===active;
-  if(on&&views.length>1)return '<div class="nav-group open" role="group" aria-label="'+e(g[2])+'"><span class="nav-group-label">'+ico(g[1],16)+e(g[2])+'</span><span class="nav-group-items'+(unfold?' unfold':'')+'">'+views.map(id=>'<button type="button" class="'+(id===cur?'active':'')+'" data-action="go" data-view="'+id+'" '+(id===cur?'aria-current="page"':'')+'>'+e(title(id))+(id==='timer'?timerBadge:'')+'</button>').join('')+'</span></div>';
+  if(on&&views.length>1)return '<div class="nav-group open" role="group" aria-label="'+e(g[2])+'"><span class="nav-group-label">'+ico(g[1],16)+e(g[2])+'</span><span class="nav-group-items'+(unfold?' unfold':'')+'">'+views.map(id=>'<button type="button" class="'+(id===cur?'active':'')+'" data-action="go" data-view="'+id+'" '+(id===cur?'aria-current="page"':'')+'>'+e(id==='learn'?'Übersicht':title(id))+(id==='timer'?timerBadge:'')+'</button>').join('')+'</span></div>';
   return '<button type="button" class="nav-group-btn'+(on?' active':'')+'" data-action="go" data-view="'+target+'" data-group="'+g[0]+'" '+(on?'aria-current="page"':'')+' title="'+e(views.map(title).join(' · '))+'">'+ico(g[1],16)+e(g[2])+(g[3].includes('timer')?timerBadge:'')+(views.length>1?'<span class="nav-caret" aria-hidden="true">›</span>':'')+'</button>'}).join('');
  $('#nav').innerHTML='<div class="nav-main">'+items+'</div>'}
 function head(title,desc,action='',over=''){return '<header class="view-head"><div>'+(over?'<p class="eyebrow">'+e(over)+'</p>':'')+'<h1>'+e(title)+'</h1><p>'+e(desc)+'</p></div>'+action+'</header>'}
@@ -1859,7 +1859,7 @@ function weekCalendarLayout(){
 function weekTaskMatches(t){
  const start=dateKey(displayedWeekStart()),end=dateKey(plus(displayedWeekStart(),6)),current=weekIsCurrent();
  if(t.repeat){if(state.weekScope==='day')return !validDay(t.date)?current:t.date===state.weekDay||current&&!t.done&&t.date<state.weekDay;return current&&(!validDay(t.date)||t.date<=end)||validDay(t.date)&&t.date>=start&&t.date<=end}
- if(!validDay(t.date))return false;
+ if(!validDay(t.date)){if(!current)return false;if(!t.done)return true;const dd=validDay(t.doneDay)?t.doneDay:'';return state.weekScope==='day'?dd===state.weekDay:dd>=start&&dd<=end}
  return state.weekScope==='week'?t.date>=start&&t.date<=end||current&&!t.done&&t.date<start:t.date===state.weekDay||current&&!t.done&&t.date<state.weekDay
 }
 function weekTaskPanel(){
@@ -1968,7 +1968,7 @@ function editAbsenceRecord(id,record=''){
 function newAbsence(id){editAbsenceRecord(id)}
 
 function notes(){const n=state.notes.find(n=>n.id===state.noteId)||state.notes[0];return head('Freie Seiten','Platz für deine Notizen und Gedanken.',btn('Neue Seite','new-note','','primary','plus'))+'<div class="notes-grid"><aside class="panel notes-menu">'+state.notes.map(x=>'<button class="'+(x.id===n?.id?'active':'')+'" data-action="select-note" data-id="'+x.id+'">'+ico('note',16)+e(x.title||'Unbenannt')+'</button>').join('')+'</aside>'+(n?'<section class="panel note-body"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><input aria-label="Seitentitel" data-change="note-title" data-id="'+n.id+'" value="'+e(n.title)+'">'+iconBtn('trash','delete-note','Seite löschen','data-id="'+n.id+'"',true)+'</div><textarea aria-label="Notizen" data-change="note-text" data-id="'+n.id+'">'+e(n.text)+'</textarea></section>':'<section class="panel"><p class="empty">Erstelle eine neue Seite.</p></section>')+'</div>'}
-const renders={timer:focusTimerView,home,modules:modulesView,week:weekView,calendar:calendarV4,schedule,study:studyStructured,thesis:thesisView,deadlines,absence,notes};
+const renders={learn:learnOverview,timer:focusTimerView,home,modules:modulesView,week:weekView,calendar:calendarV4,schedule,study:studyStructured,thesis:thesisView,deadlines,absence,notes};
 // Single learning session. Native shell temporarily hosts the same WebView in a distinct study window.
 const reviewUi={active:false,focus:false};
 function reviewBridge(){return window.dayByDaySeparateReview===true?window.webkit?.messageHandlers?.dayByDayReview:null}
@@ -2199,12 +2199,17 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
   case 'engine-add':engineAdd(id);break;
   case 'engine-add-io':edOpen('','',false,'io');break;
   case 'engine-settings':engineSettings(id);break;
-  case 'engine-history':engineHistory(id);break;
+  case 'engine-history':if(modal.open&&modal.classList.contains('db-preview-modal'))closeModal();engineHistory(id);break;
   case 'engine-cards':engineCards(id);break;
   case 'engine-card-page':engineCards(nativeState.browser.deck_id,nativeState.browser.query,Number(id));break;
-  case 'engine-card-edit':engineEditCard(id);break;
+  case 'engine-card-edit':if(modal.open&&modal.classList.contains('db-preview-modal'))closeModal();engineEditCard(id);break;
   case 'engine-card-suspend':engineSuspend(id,arg==='true');break;
   case 'engine-card-back':nativeState.browser=null;render();break;
+  case 'engine-card-filter':engineCards(nativeState.browser.deck_id,nativeState.browser.query,0,arg);break;
+  case 'engine-card-clear':engineCards(nativeState.browser.deck_id,'',0);break;
+  case 'engine-card-view':void engineCardView(id);break;
+  case 'module-deck-learn':void moduleDeckOpen(id,true);break;
+  case 'module-deck-browse':void moduleDeckOpen(id,false);break;
   case 'card-page':state.cardPage=Math.max(0,Math.min(Number(b.dataset.max??99999),(state.cardPage||0)+Number(offset)));render();break;
   case 'open-folder':openFolder(id);break;
   case 'new-folder':editFolder();break;
@@ -2332,7 +2337,7 @@ function action(ev){const b=ev.target.closest('[data-action]');if(!b)return;cons
 }
 document.addEventListener('click',ev=>{const cell=ev.target.closest?.('.event[data-event-kind]:not(button)');if(cell&&!ev.target.closest('button,input,select,textarea')){const b=cell.querySelector('.event-title');if(b){b.click();return}}if(!$('#design-pop').hidden&&!ev.target.closest('#design-pop,#design-toggle'))closeDesign();action(ev)});
 document.addEventListener('change',ev=>{const el=ev.target;const {change:c,id,plan:pid,topic,step}=el.dataset;if(!c)return;
- if(c==='task'||c==='session'||c==='question'){const key={task:'tasks',session:'sessions',question:'questions'}[c];const x=state[key].find(x=>x.id===id);if(x)x.done=el.checked;render()}
+ if(c==='task'||c==='session'||c==='question'){const key={task:'tasks',session:'sessions',question:'questions'}[c];const x=state[key].find(x=>x.id===id);if(x){x.done=el.checked;if(c==='task'){if(el.checked)x.doneDay=tkey;else delete x.doneDay}}render()}
  else if(c==='home-bg-show'){state.homeBg={...(state.homeBg||{}),off:!el.checked};plannerPersist();render();toast(el.checked?'Hintergrundbild eingeschaltet.':'Hintergrundbild ausgeschaltet. Es bleibt gespeichert.')}
  else if(c==='step'){const t=plan(pid).topics[Number(topic)];if(t)t.done[Number(step)]=el.checked;render()}
  else if(c==='deadline'){const d=state.deadlines.find(d=>d.id===id);if(d)d.status=el.value;render()}
@@ -2414,18 +2419,52 @@ function scopedTaskPanel(a,full=true){const items=scopeTasks(a);return '<section
 function scopedDeadlinePanel(a){const items=scopeDeadlines(a);return '<section class="panel">'+panelHead('Termine & Fristen','<div class="hero-actions">'+btn('Termin / Frist','new-deadline','data-assignment="'+e(a)+'"','light','plus')+btn('Klausur','new-exam-date','data-assignment="'+e(a)+'"','light','plus')+'</div>')+(items.length?'<div class="deadline-list">'+items.map(d=>deadlineRow(d)).join('')+'</div>':'<p class="empty">Keine Termine oder Fristen.</p>')+'</section>'}
 function planLink(p){const g=progress(p),course=getCourse(p.moduleId,p.courseId);return '<div class="plan-row"><button type="button" class="plan-link" data-action="open-plan" data-id="'+p.id+'"><span class="plan-color '+recordColor(p)+'"></span><span class="plan-copy"><strong>'+e(p.name)+'</strong><span class="subtle">'+(course?e(course.name)+' · ':'')+g.count+'/'+g.total+' Lernschritte</span></span>'+(g.total?learningWheel(g,true):'')+ico('right',16)+'</button>'+iconBtn('edit','edit-plan','Lernplan bearbeiten oder zuordnen','data-id="'+p.id+'"')+'</div>'}
 function scopedPlanPanel(mid,cid=''){const ps=scopePlans(mid,cid),assign=modAssignment(mid,cid);return '<section class="panel">'+panelHead('Lernpläne',btn('Lernplan','new-plan','data-assignment="'+assign+'"','light','plus'))+(ps.length?'<div class="compact-plans">'+ps.map(planLink).join('')+'</div>':'<p class="empty">Noch keine Lernpläne.</p>')+'<div style="margin-top:12px">'+btn('Modulordner öffnen','study-folder','data-id="'+mid+'"','plain','arrow')+'</div></section>'}
-function moduleDetail(){const m=getModule(state.currentModule);if(!m)return moduleIndex();const c=getCourse(m.id,state.currentCourse),a=modAssignment(m.id,c?.id||''),items=[{label:'Meine Module',action:'open-folder',id:''},...folderPath(m.folder).map(f=>({label:f.name,action:'open-folder',id:f.id})),{label:m.name,action:'open-module',id:m.id}];if(c)items.push({label:c.name});const tabs=[['overview','Übersicht'],...(!c?[['courses','Veranstaltungen']]:[]),['tasks','Aufgaben'],['plans','Lernpläne'],['deadlines','Termine & Fristen'],['absence','Fehlzeiten'],['documents','Dokumente'],['exams','Prüfungstraining'],['notes','Notizen']];const title=c?c.name:m.name;const noteTarget=c||m;let h=pathMarkup(items)+'<section class="workspace-hero '+courseColor(m,c)+'"><div><h1>'+e(title)+'</h1><p>'+e(c?c.kind+' · '+m.name:scopeTasks(a).filter(t=>!t.done).length+' offene Aufgaben · '+scopePlans(m.id).length+' Lernpläne')+'</p></div><div class="hero-actions">'+btn('Bearbeiten',c?'edit-course':'edit-module','data-id="'+m.id+'" '+(c?'data-course="'+c.id+'"':''),'light','edit')+btn('Karteikarten','open-course-cards','data-id="'+m.id+'" data-course="'+(c?.id||'')+'"','light','cards')+(engineToken?btn((c||m).ankiDeckId?'Stapelzuordnung':'Stapel verknüpfen','link-anki','data-id="'+m.id+'" data-course="'+(c?.id||'')+'"','light'):'')+btn('Aufgabe','new-task','data-assignment="'+a+'"','primary','plus')+'</div></section>'+subnav(tabs,state.moduleTab,'module-tab');
+// V38.1: Karteikarten in der Modulübersicht – zugeordnete Stapel mit Zahlen, direkt lernen oder durchsuchen
+// V38.1: Übersicht für den Bereich Lernen – was heute ansteht, fällige Stapel, Fokus und Lernpläne auf einen Blick
+function learnOverview(){
+ if(engineToken&&!nativeState.loaded&&!learnOverview.loading){learnOverview.loading=true;engineCall('list').then(d=>{engineAcceptList(d);if(state.view==='learn'&&!modal.open)render()}).catch(()=>{}).finally(()=>{learnOverview.loading=false})}
+ const due=d=>Number(d.new||0)+Number(d.learning||0)+Number(d.review||0),tops=(nativeState.decks||[]).filter(d=>!String(d.name).includes('::'));
+ const leaves=(nativeState.decks||[]).filter(d=>due(d)>0&&!(nativeState.decks||[]).some(o=>o!==d&&String(o.name).startsWith(d.name+'::')&&due(o)>0));
+ const dueTotal=tops.reduce((a,d)=>a+due(d),0),cards=Math.max(Number(nativeState.today?.cards||0),Number(nativeState.session?.today?.cards||0)),t=state.focusTimer;
+ const sessions=state.sessions.filter(x=>x.date===tkey).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))),deckTasks=state.tasks.filter(x=>!x.done&&itemDecks(x).length&&weekTaskMatches(x));
+ const today=sessions.map(x=>homeRow('session',x)).concat(deckTasks.map(x=>homeRow('task',x))).join('');
+ const stat=(label,value,sub,action,view)=>'<button type="button" class="learn-stat" data-action="'+action+'"'+(view?' data-view="'+view+'"':'')+'><span>'+e(label)+'</span><strong>'+value+'</strong><small>'+e(sub)+'</small></button>';
+ const focusLine=t?(t.running?focusPhase(t)+' läuft · '+focusDisplay(t):t.mode==='timer'?'Timer · '+t.timer+' Min.':'Intervalle · '+t.work+'/'+t.short+' Min.'):'';
+ return head('Lernen','Was heute ansteht – Karteikarten, Lernblöcke und Fokus.','<div class="hero-actions">'+(engineToken?btn('Karteikarten','go','data-view="cards"','light','cards'):'')+btn(t?.running?'Zum Timer':'Fokus starten','go','data-view="timer"','primary','timer')+'</div>')+
+  '<div class="learn-stats">'+(engineToken?stat('Fällige Karten',dueTotal,dueTotal?'in '+leaves.length+(leaves.length===1?' Stapel':' Stapeln'):'alles erledigt','go','cards')+stat('Heute gelernt',cards,cards===1?'Karte':'Karten','go','cards'):'')+
+  stat('Lernzeit heute',e(studyTimeText(studyToday())),'mit dem Fokus-Timer','go','timer')+stat(t?.mode==='timer'?'Timer heute':'Fokusrunden heute',Number(t?.completed||0),focusLine,'go','timer')+'</div>'+
+  '<div class="learn-grid"><div class="workspace-stack">'+
+  '<section class="panel">'+panelHead('Heute geplant',btn('Lernblock','new-session','','light','plus'))+(today?'<div class="home-list">'+today+'</div>':'<p class="empty">Heute ist kein Lernblock geplant.</p>')+'</section>'+
+  (engineToken?'<section class="panel module-decks">'+panelHead('Fällige Stapel',btn('Alle Stapel','go','data-view="cards"','light','cards'))+(leaves.length?leaves.sort((a,b)=>due(b)-due(a)).slice(0,8).map(d=>{const parts=String(d.name).split('::');return '<div class="module-deck-row"><div class="md-name"><strong>'+e(parts.at(-1))+'</strong><small>'+(parts.length>1?e(parts.slice(0,-1).join(' / ')):'Hauptstapel')+'</small></div><span class="md-due has-due">'+due(d)+' fällig</span>'+iconBtn('search','module-deck-browse','Stapelübersicht','data-id="'+e(d.id)+'"')+btn('Lernen','module-deck-learn','data-id="'+e(d.id)+'"','primary')+'</div>'}).join('')+(leaves.length>8?'<p class="subtle learn-more">und '+(leaves.length-8)+' weitere Stapel</p>':''):'<p class="empty">'+(nativeState.loaded?'Heute ist nichts mehr fällig. 🎉':'Stapel werden geladen …')+'</p>')+'</section>':'')+
+  '</div><div class="workspace-stack">'+
+  '<section class="panel learn-focus">'+panelHead('Fokus')+'<div class="learn-focus-row"><div><strong class="learn-focus-clock">'+(t?focusDisplay(t):'')+'</strong><span class="subtle">'+e(t?(t.running?focusPhase(t)+' läuft':'Bereit'):'')+'</span></div><div class="hero-actions">'+focusMusicButton()+btn(t?.running?'Öffnen':'Starten','go','data-view="timer"','light','timer')+'</div></div></section>'+
+  '<section class="panel">'+panelHead('Lernpläne',btn('Alle','go','data-view="study"','light','book'))+(state.plans.length?state.plans.slice().sort((a,b)=>progress(a).pct-progress(b).pct).slice(0,5).map(planLink).join(''):'<p class="empty">Noch keine Lernpläne.</p>')+'</section>'+
+  '</div></div>'}
+function moduleDecks(m,c){if(!engineToken||!m)return [];const target=c||m,base=plannerDeckPath(m,c),hit=new Map();
+ for(const d of nativeState.decks){const a=state.deckAssignments[d.id];
+  if(String(d.id)===String(target.ankiDeckId||'')||a&&a.moduleId===m.id&&(!c||a.courseId===c.id)||d.name===base||String(d.name).startsWith(base+'::'))hit.set(String(d.id),d)}
+ const all=[...hit.values()];return all.filter(d=>!all.some(o=>o!==d&&String(d.name).startsWith(o.name+'::'))).sort((a,b)=>deckNameOrder.compare(a.name,b.name))}
+function moduleDeckPanel(m,c){if(!engineToken)return '';
+ if(!nativeState.loaded&&!moduleDeckPanel.loading){moduleDeckPanel.loading=true;engineCall('list').then(d=>{engineAcceptList(d);if(state.view==='modules'&&!modal.open)render()}).catch(()=>{}).finally(()=>{moduleDeckPanel.loading=false})}
+ const decks=moduleDecks(m,c),due=d=>Number(d.new||0)+Number(d.learning||0)+Number(d.review||0);
+ return '<section class="panel module-decks">'+panelHead('Karteikarten',btn('Alle Stapel','open-course-cards','data-id="'+m.id+'" data-course="'+(c?.id||'')+'"','light','cards'))+
+  (decks.length?decks.map(d=>{const parts=String(d.name).split('::'),n=due(d);return '<div class="module-deck-row"><div class="md-name"><strong>'+e(parts.at(-1))+'</strong><small>'+(parts.length>1?e(parts.slice(0,-1).join(' / '))+' · ':'')+Number(d.total||0)+' Karten</small></div><span class="md-due'+(n?' has-due':'')+'">'+(n?n+' fällig':'Alles gelernt')+'</span>'+iconBtn('search','module-deck-browse','Stapelübersicht','data-id="'+e(d.id)+'"')+btn('Lernen','module-deck-learn','data-id="'+e(d.id)+'"',n?'primary':'light')+'</div>'}).join('')
+  :'<p class="empty">'+(nativeState.loaded?'Noch kein Stapel zugeordnet. Über „Stapel verknüpfen“ oder in den Stapeloptionen einem Modul zuordnen.':'Stapel werden geladen …')+'</p>')+'</section>'}
+async function moduleDeckOpen(id,learn){if(nativeState.session){toast('Bitte zuerst die laufende Lernrunde pausieren.');navigate('cards');return}
+ nativeState.browser=null;navigate('cards');for(let i=0;i<80&&nativeState.busy;i++)await new Promise(r=>setTimeout(r,100));if(learn)await engineStart(id);else await engineCards(id,'',0,'all')}
+function moduleDetail(){const m=getModule(state.currentModule);if(!m)return moduleIndex();const c=getCourse(m.id,state.currentCourse),a=modAssignment(m.id,c?.id||''),items=[{label:'Meine Module',action:'open-folder',id:''},...folderPath(m.folder).map(f=>({label:f.name,action:'open-folder',id:f.id})),{label:m.name,action:'open-module',id:m.id}];if(c)items.push({label:c.name});const tabs=[['overview','Übersicht'],...(!c?[['courses','Veranstaltungen']]:[]),['tasks','Aufgaben'],...(engineToken?[['decks','Karteikarten']]:[]),['plans','Lernpläne'],['deadlines','Termine & Fristen'],['absence','Fehlzeiten'],['documents','Dokumente'],['exams','Prüfungstraining'],['notes','Notizen']];const title=c?c.name:m.name;const noteTarget=c||m;let h=pathMarkup(items)+'<section class="workspace-hero '+courseColor(m,c)+'"><div><h1>'+e(title)+'</h1><p>'+e(c?c.kind+' · '+m.name:scopeTasks(a).filter(t=>!t.done).length+' offene Aufgaben · '+scopePlans(m.id).length+' Lernpläne')+'</p></div><div class="hero-actions">'+btn('Bearbeiten',c?'edit-course':'edit-module','data-id="'+m.id+'" '+(c?'data-course="'+c.id+'"':''),'light','edit')+btn('Karteikarten','open-course-cards','data-id="'+m.id+'" data-course="'+(c?.id||'')+'"','light','cards')+(engineToken?btn((c||m).ankiDeckId?'Stapelzuordnung':'Stapel verknüpfen','link-anki','data-id="'+m.id+'" data-course="'+(c?.id||'')+'"','light'):'')+btn('Aufgabe','new-task','data-assignment="'+a+'"','primary','plus')+'</div></section>'+subnav(tabs,state.moduleTab,'module-tab');
  const courses='<div class="workspace-section"><div class="section-head"><h2>Veranstaltungen</h2>'+btn('Veranstaltung','new-course','data-id="'+m.id+'"','light','plus')+'</div>'+(m.courses.length?'<div class="course-grid">'+m.courses.map(c=>courseCard(m,c)).join('')+'</div>':'<section class="panel"><p class="empty">Noch keine Vorlesungen oder Seminare.</p></section>')+'</div>';
  if(state.moduleTab==='courses'&&!c)return h+courses;
  if(state.moduleTab==='tasks')return h+scopedTaskPanel(a);
  if(state.moduleTab==='plans')return h+scopedPlanPanel(m.id,c?.id);
+ if(state.moduleTab==='decks')return h+moduleDeckPanel(m,c);
  if(state.moduleTab==='deadlines')return h+scopedDeadlinePanel(a);
  if(state.moduleTab==='absence')return h+scopedAbsencePanel(m.id,c?.id||'');
  const note='<section class="panel workspace-note">'+panelHead('Notizen')+'<textarea data-change="module-note" data-module="'+m.id+'" data-course="'+(c?.id||'')+'" aria-label="Notizen" placeholder="Notizen, Fragen und Links …">'+e(noteTarget.notes)+'</textarea></section>';
  if(state.moduleTab==='documents')return h+documentTab(m,c);
  if(state.moduleTab==='exams')return h+examView(m,c);
  if(state.moduleTab==='notes')return h+note;
- return h+(!c?courses:'')+'<div class="workspace-two"><div class="workspace-stack">'+scopedTaskPanel(a)+documentSummary(m,c)+note+'</div><div class="workspace-stack">'+scopedPlanPanel(m.id,c?.id)+scopedDeadlinePanel(a)+'</div></div>'}
+ return h+(!c?courses:'')+'<div class="workspace-two"><div class="workspace-stack">'+scopedTaskPanel(a)+documentSummary(m,c)+note+'</div><div class="workspace-stack">'+moduleDeckPanel(m,c)+scopedPlanPanel(m.id,c?.id)+scopedDeadlinePanel(a)+'</div></div>'}
 function modulesView(){if(engineToken&&!ws.ready)return head('Meine Module','Lokale Modulablage')+'<section class="panel"><p class="empty">'+e(ws.error||'Modulablage wird geladen …')+'</p>'+(!ws.loading?btn('Erneut laden','workspace-retry','','primary'):'')+'</section>';return getModule(state.currentModule)?moduleDetail():moduleIndex()}
 function editFolder(id){let f=getFolder(id),exists=!!f;if(!f)f={id:uid(),name:'',parent:state.currentFolder};const blocked=exists?folderDescendants(f.id):new Set();showModal(exists?'Ordner bearbeiten':'Neuer Ordner',field('Ordnername','name',f.name)+selectField('Übergeordneter Ordner','parent',f.parent,[['','Oberste Ebene'],...state.folders.filter(x=>!blocked.has(x.id)).map(x=>[x.id,folderPath(x.id).map(z=>z.name).join(' / ')])])+colorField('Ordnerfarbe','color',f.color||'sand'),v=>{if(!v.name.trim()||blocked.has(v.parent))return false;f.name=v.name.trim();f.parent=v.parent;f.color=validColor(v.color||f.color||'sand');if(!exists)state.folders.push(f)},exists?()=>{state.modules.forEach(m=>{if(m.folder===f.id)m.folder=f.parent});state.folders.forEach(x=>{if(x.parent===f.id)x.parent=f.parent});state.folders=state.folders.filter(x=>x.id!==f.id);state.currentFolder=f.parent}:null)}
 function editModule(id){let m=getModule(id),exists=!!m;if(!m)m={id:uid(),name:'',folder:state.currentFolder,color:'lilac',notes:'',courses:[]};showModal(exists?'Modul bearbeiten':'Neues Modul',field('Modulname','name',m.name)+selectField('Ordner','folder',m.folder,[['','Ohne Ordner'],...state.folders.map(f=>[f.id,folderPath(f.id).map(z=>z.name).join(' / ')])])+colorField('Modulfarbe','color',m.color),v=>{if(!v.name.trim())return false;Object.assign(m,{name:v.name.trim(),folder:v.folder,color:validColor(v.color)});if(!exists)state.modules.push(m);state.currentFolder=m.folder},exists?()=>{if(documentScope(m,null).length||m.courses.length||m.notes.trim()||[...state.tasks,...state.deadlines,...state.plans,...state.absences,...state.slots].some(x=>x.moduleId===m.id)){toast('Das Modul enthält noch Inhalte. Verschiebe oder entferne diese zuerst.');return false}state.modules=state.modules.filter(x=>x.id!==m.id);state.currentModule='';state.currentCourse='';state.currentFolder=m.folder}:null)}
@@ -2463,13 +2502,13 @@ function editAssignedTask(id,a,date){if(engineToken&&!nativeState.loaded&&!editA
  if(!t){const repeat=!date&&assignment==='general'&&state.view!=='calendar'&&(state.view!=='week'||weekIsCurrent());
   // Wöchentliche Aufgaben bekommen kein automatisches Datum: ohne Datum erscheinen sie jede Woche in der Aufgabenliste, aber nicht im Kalender.
   t={id:uid(),title:'',date:repeat?'':(date||(state.view==='calendar'?state.selectedDay:state.view==='week'?state.weekDay:tkey)),repeat,done:false,...parseAssignment(assignment)}}
- const dateHint='<p class="inline-explain task-date-hint">Wöchentliche Aufgaben ohne Datum erscheinen ab jedem Montag in deiner Aufgabenliste, aber nicht im Kalender. Mit Datum stehen sie jede Woche an diesem Wochentag im Kalender.</p>';
- const form=showModal(exists?'Aufgabe bearbeiten':'Neue Aufgabe',field('Aufgabe','title',t.title)+selectField('Zuordnung','assignment',assignmentOf(t),assignmentOptions())+'<label style="display:flex;align-items:center;gap:8px"><input class="check" type="checkbox" name="repeat" value="yes" '+(t.repeat?'checked':'')+'> Wöchentliche Aufgabe (jeden Montag zurücksetzen)</label>'+'<div class="task-date-row">'+field('Datum','date',validDay(t.date)?t.date:'','date',false)+'<button type="button" class="btn plain task-date-clear" data-task-date-clear>Kein Datum</button></div>'+dateHint+deckPickerHTML(itemDecks(t),'Aufgabe'),
-  f=>{if(!f.title.trim()){toast('Bitte einen Titel eingeben.');return false}const repeat=f.repeat==='yes',dateEl=modal.querySelector('input[name=date]'),d=validDay(f.date)&&!(repeat&&dateEl?.validity?.badInput)?f.date:'';if(!d&&!repeat){toast('Bitte ein Datum wählen – nur wöchentliche Aufgaben können ohne Datum sein.');return false}Object.assign(t,{title:f.title.trim(),date:d,repeat,...parseAssignment(f.assignment)});if(modal.querySelector('.deck-picker'))t.decks=deckPickerValue();if(!exists)state.tasks.push(t);if(d)calendarReveal('task',d)},exists?()=>state.tasks=state.tasks.filter(x=>x.id!==t.id):null);
+ const dateHint='<p class="inline-explain task-date-hint">Ohne Datum steht eine Aufgabe in deiner Aufgabenliste der aktuellen Woche, aber nicht im Kalender. Wöchentliche Aufgaben werden jeden Montag zurückgesetzt; mit Datum stehen sie jede Woche an diesem Wochentag im Kalender.</p>';
+ const form=showModal(exists?'Aufgabe bearbeiten':'Neue Aufgabe',field('Aufgabe','title',t.title)+selectField('Zuordnung','assignment',assignmentOf(t),assignmentOptions())+'<label style="display:flex;align-items:center;gap:8px"><input class="check" type="checkbox" name="repeat" value="yes" '+(t.repeat?'checked':'')+'> Wöchentliche Aufgabe (jeden Montag zurücksetzen)</label>'+'<div class="task-date-row">'+field('Datum (optional)','date',validDay(t.date)?t.date:'','date',false)+'<button type="button" class="btn plain task-date-clear" data-task-date-clear>Kein Datum</button></div>'+dateHint+deckPickerHTML(itemDecks(t),'Aufgabe'),
+  f=>{if(!f.title.trim()){toast('Bitte einen Titel eingeben.');return false}const repeat=f.repeat==='yes',dateEl=modal.querySelector('input[name=date]'),d=validDay(f.date)&&!dateEl?.validity?.badInput?f.date:'';Object.assign(t,{title:f.title.trim(),date:d,repeat,...parseAssignment(f.assignment)});if(modal.querySelector('.deck-picker'))t.decks=deckPickerValue();if(!exists)state.tasks.push(t);if(d)calendarReveal('task',d)},exists?()=>state.tasks=state.tasks.filter(x=>x.id!==t.id):null);
  taskDateFormInit();deckPickerInit()}
 function taskDateFormInit(){
  const f=modal.querySelector('form')||modal;if(f.tagName==='FORM')f.noValidate=true;const rep=f.querySelector('input[name=repeat]'),date=f.querySelector('input[name=date]'),clear=f.querySelector('[data-task-date-clear]'),hint=f.querySelector('.task-date-hint');if(!rep||!date)return;
- const sync=()=>{const on=rep.checked;if(clear)clear.hidden=!on||!date.value;if(hint)hint.hidden=!on;if(on&&!date.value)date.setAttribute('aria-label','Datum (optional)');date.required=!on};
+ const sync=()=>{const on=rep.checked;if(clear)clear.hidden=!date.value&&!date.validity?.badInput;date.setAttribute('aria-label','Datum (optional)');date.required=false};
  rep.addEventListener('change',sync);date.addEventListener('input',sync);date.addEventListener('change',sync);
  if(clear)clear.addEventListener('click',()=>{date.value='';date.dispatchEvent(new Event('change',{bubbles:true}));sync()});sync()
 }
@@ -3270,7 +3309,7 @@ function treeOptions(key){
  const real=key.startsWith('native:'),n=deckTreeFind(real?nativeDeckTree():previewDeckTree(),key);if(!n)return;
  const d=n.deck,tag=' data-tree-menu="true" ',attrs=tag+'data-id="'+e(d?.id||'')+'"';
  let options='';
- if(real){options+=btn('Unterstapel erstellen','engine-create-deck',tag+'data-arg="'+e(n.path)+'"','light','plus');if(d)options+=btn('Stapel bearbeiten','engine-rename-deck',attrs,'light','edit')+btn('Stapel exportieren','engine-export-deck',attrs,'light','upload')+btn('Lernfortschritt zurücksetzen','engine-reset-deck',attrs,'light','repeat')+(n.children&&n.children.length?btn('Stapelebene auflösen','engine-dissolve-deck',attrs,'light','folder'):'')+btn('Stapel löschen','engine-delete-deck',attrs,'light','trash')+btn('Karten ansehen','engine-cards',attrs,'light','cards')+btn('Neue Notiz erstellen','engine-add',attrs,'light','plus')+btn('FSRS & Lerneinstellungen','engine-settings',attrs,'light')}
+ if(real){options+=btn('Unterstapel erstellen','engine-create-deck',tag+'data-arg="'+e(n.path)+'"','light','plus');if(d)options+=btn('Stapel bearbeiten','engine-rename-deck',attrs,'light','edit')+btn('Stapel exportieren','engine-export-deck',attrs,'light','upload')+btn('Lernfortschritt zurücksetzen','engine-reset-deck',attrs,'light','repeat')+(n.children&&n.children.length?btn('Stapelebene auflösen','engine-dissolve-deck',attrs,'light','folder'):'')+btn('Stapel löschen','engine-delete-deck',attrs,'light','trash')+btn('Stapelübersicht · Karten suchen','engine-cards',attrs,'light','search')+btn('Neue Notiz erstellen','engine-add',attrs,'light','plus')+btn('FSRS & Lerneinstellungen','engine-settings',attrs,'light')}
  else{options+=btn(d?'Unterstapel erstellen':'Stapel erstellen','preview-create-deck',tag+'data-id="'+e(n.key)+'"','light','plus');if(d)options+=btn('Stapel bearbeiten','preview-rename-deck',attrs,'light','edit')+btn('Stapel löschen','preview-delete-deck',attrs,'light','trash')+btn('Karten ansehen','deck-open',attrs,'light','cards')}
  closeModal();modal.innerHTML='<div class="form-head"><h2>'+e(n.name)+'</h2>'+iconBtn('close','close-modal','Schließen')+'</div><div class="tree-option-list">'+options+'</div>';(refreshChoices(modal),modal.showModal(),rememberModal())
 }
@@ -3488,16 +3527,35 @@ function engineImport(){
  if(nativeState.session){toast('Bitte die Lernsitzung zuerst pausieren.');return}
  engineForm('Karten importieren','<label class="field-label">Datei<input class="field" type="file" name="file" accept=".apkg,.tsv,.txt,.csv,.json" required></label>'+selectField('Zielstapel für Textdateien','target','',[['','Stapel wählen'],...nativeState.decks.map(d=>[d.id,d.name])])+'<p class="inline-explain">APKG oder COLPKG: Lernstand, Vorlagen und Medien werden übernommen. Text: Frage, Antwort, optional Tags; neue Basiskarten ohne Lernhistorie. Vorhandene Textkarten werden nicht überschrieben.</p>',async form=>{const f=form.elements.file.files[0];if(!f)throw new Error('Bitte Datei auswählen.');if(f.name.toLowerCase().endsWith('.apkg'))engineAcceptList(await engineCall('import',{},f));else{if(!form.elements.target.value)throw new Error('Bitte Zielstapel auswählen.');if(f.size>10*1024*1024)throw new Error('Textdatei max. 10 MB.');const data=encodeBase64(new Uint8Array(await f.arrayBuffer()));engineAcceptList(await engineCall('import-text',{deck_id:form.elements.target.value,name:f.name,data}))}})
 }
-function engineCards(id,query='',page=0){return engineWork(async()=>{nativeState.browser=await engineCall('cards',{deck_id:id,query,page})})}
+function engineCards(id,query='',page=0,status){const st=status??nativeState.browser?.status??'all';return engineWork(async()=>{nativeState.browser=await engineCall('cards',{deck_id:id,query,page,status:st})})}
 function engineCardsView(){
- const b=nativeState.browser;
- return head(b.deck,'Kartenverwaltung · '+b.total+' Karten',btn('Stapelübersicht','engine-card-back','','light','left')+btn('Neue Notiz','engine-add','data-id="'+e(b.deck_id)+'"','primary','plus'))+engineStatus()+'<section class="panel native-cards"><form class="native-card-search" id="native-card-search"><input class="field" name="query" placeholder="Karten durchsuchen" value="'+e(b.query)+'"><button class="btn primary" type="submit">Suchen</button></form>'+(b.cards.length?b.cards.map(c=>'<div class="native-card-item"><div><strong>'+e(c.question)+'</strong><span class="subtle native-card-meta">'+e(c.type)+' · '+e(c.status)+' · '+e(c.deck)+'</span></div><div class="hero-actions">'+btn('Bearbeiten','engine-card-edit','data-id="'+e(c.id)+'"','light')+btn('Verlauf','engine-history','data-id="'+e(c.id)+'"','light')+btn(c.suspended?'Aktivieren':'Pausieren','engine-card-suspend','data-id="'+e(c.id)+'" data-arg="'+(!c.suspended)+'"','light')+'</div></div>').join(''):'<p class="empty">Keine Karten gefunden.</p>')+'<div class="hero-actions" style="margin-top:16px">'+(b.page>0?btn('Zurück','engine-card-page','data-id="'+(b.page-1)+'"','light'):'')+'<span class="subtle">Seite '+(b.page+1)+' von '+Math.max(1,Math.ceil(b.total/50))+'</span>'+((b.page+1)*50<b.total?btn('Weiter','engine-card-page','data-id="'+(b.page+1)+'"','light'):'')+'</div></section>'
+ const b=nativeState.browser,c=b.counts||{},st=b.status||'all',deckParts=String(b.deck).split('::');
+ const due=x=>x.due_days==null?'':x.due_days<0?'überfällig seit '+(-x.due_days)+(x.due_days===-1?' Tag':' Tagen'):x.due_days===0?'heute fällig':x.due_days===1?'morgen fällig':'fällig in '+x.due_days+' Tagen';
+ const filters=[['all','Alle'],['new','Neu'],['learn','Lernschritt'],['due','Fällig'],['review','Geplant'],['suspended','Pausiert']];
+ return head(deckParts.at(-1),'Stapelübersicht'+(deckParts.length>1?' · '+deckParts.slice(0,-1).join(' / '):'')+' · '+(c.all??b.total)+' Karten','<div class="db-head-actions">'+btn('Zu den Stapeln','engine-card-back','','light','left')+btn('Lernen','engine-start','data-id="'+e(b.deck_id)+'"','light','cards')+btn('Neue Notiz','engine-add','data-id="'+e(b.deck_id)+'"','primary','plus')+'</div>')+engineStatus()+
+  '<section class="panel deck-browser"><form class="db-search" id="native-card-search" role="search">'+ico('search',16)+'<input class="field" name="query" placeholder="Karten durchsuchen – Vorderseite, Rückseite, Schlagwörter" value="'+e(b.query)+'" autocomplete="off" aria-label="Karten durchsuchen">'+(b.query?'<button type="button" class="btn plain" data-action="engine-card-clear">Zurücksetzen</button>':'')+'</form>'+
+  '<div class="db-filters" role="tablist" aria-label="Nach Status filtern">'+filters.map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(st===k)+'" class="db-filter'+(st===k?' on':'')+'" data-action="engine-card-filter" data-arg="'+k+'">'+l+'<span>'+Number(c[k]||0)+'</span></button>').join('')+'</div>'+
+  (b.query||st!=='all'?'<p class="subtle db-result">'+b.total+' '+(b.total===1?'Karte gefunden':'Karten gefunden')+'</p>':'')+
+  (b.cards.length?'<div class="db-list">'+b.cards.map(x=>'<article class="db-card'+(x.suspended?' is-paused':'')+'"><button type="button" class="db-main" data-action="engine-card-view" data-id="'+e(x.id)+'" title="Karte ansehen"><strong>'+e(x.question)+'</strong>'+(x.answer?'<span class="db-answer">'+e(x.answer)+'</span>':'')+'<span class="db-meta"><em class="db-state db-'+e(x.state)+'">'+e(x.status)+'</em>'+(due(x)?'<span>'+e(due(x))+'</span>':'')+(x.deck!==b.deck?'<span>'+e(x.deck.split('::').at(-1))+'</span>':'')+(x.tags?'<span>#'+e(x.tags.split(' ').slice(0,3).join(' #'))+'</span>':'')+'</span></button>'+
+   '<div class="db-actions">'+iconBtn('edit','engine-card-edit','Bearbeiten','data-id="'+e(x.id)+'"')+iconBtn(x.suspended?'repeat':'pause','engine-card-suspend',x.suspended?'Wieder aktivieren':'Pausieren','data-id="'+e(x.id)+'" data-arg="'+(!x.suspended)+'"')+iconBtn('clock','engine-history','Lernverlauf','data-id="'+e(x.id)+'"')+'</div></article>').join('')+'</div>':'<p class="empty">'+(b.query?'Keine Karte passt zu „'+e(b.query)+'“.':'Keine Karten in dieser Auswahl.')+'</p>')+
+  (b.total>50?'<div class="db-pages">'+(b.page>0?btn('Zurück','engine-card-page','data-id="'+(b.page-1)+'"','light','left'):'<span></span>')+'<span class="subtle">Seite '+(b.page+1)+' von '+Math.max(1,Math.ceil(b.total/50))+'</span>'+((b.page+1)*50<b.total?btn('Weiter','engine-card-page','data-id="'+(b.page+1)+'"','light','right'):'<span></span>')+'</div>':'')+'</section>'
 }
+async function engineCardView(id){
+ if(modal.open)return;let p;try{p=await engineCall('card-preview',{card_id:id})}catch(err){toast(err.message);return}
+ const dd=p.due_days==null?(p.reps?'':'Noch nicht gelernt'):p.due_days<0?'Überfällig seit '+(-p.due_days)+' Tagen':p.due_days===0?'Heute fällig':'Fällig in '+p.due_days+' Tagen';
+ modal.innerHTML='<div class="form-head"><h2>Karte</h2><div class="doc-head-actions">'+iconBtn('edit','engine-card-edit','Bearbeiten','data-id="'+e(p.id)+'"')+iconBtn('close','close-modal','Schließen')+'</div></div><p class="subtle">'+e(String(p.deck).split('::').join(' / '))+' · '+e(p.type)+(p.suspended?' · pausiert':'')+'</p>'+
+  '<div class="db-preview"><div><span class="eyebrow">Vorderseite</span><div class="db-frame">'+engineFrame(p.question)+'</div></div><div><span class="eyebrow">Rückseite</span><div class="db-frame">'+engineFrame(p.answer)+'</div></div></div>'+
+  '<p class="subtle db-stats">'+[dd,p.interval?'Abstand '+p.interval+(p.interval===1?' Tag':' Tage'):'',p.reps?p.reps+' Wiederholungen':'',p.lapses?p.lapses+'× vergessen':'',p.tags?'#'+p.tags.split(' ').join(' #'):''].filter(Boolean).map(e).join(' · ')+'</p>'+
+  '<div class="form-actions">'+btn('Lernverlauf','engine-history','data-id="'+e(p.id)+'"','light','clock')+btn('Bearbeiten','engine-card-edit','data-id="'+e(p.id)+'"','primary','edit')+'</div>';
+ modal.classList.add('db-preview-modal');modal.showModal();rememberModal();modal.addEventListener('close',()=>modal.classList.remove('db-preview-modal'),{once:true})}
 async function engineEditCardLegacy(id){
  try{const n=await engineCall('note-fields',{card_id:id});engineForm('Anki-Notiz bearbeiten',n.fields.map((f,i)=>textArea(f.name+' (HTML möglich)','f'+i,f.value)).join('')+field('Tags','tags',n.tags,'text',false)+'<p class="inline-explain">Diese Notiz gehört zu '+n.siblings+' Karte(n). Bearbeite Lückentext- oder Maskenfelder nur, wenn du deren Syntax kennst. Änderungen können neue Karten oder leere Karten erzeugen.</p>',async form=>{const fields=Object.fromEntries(n.fields.map((f,i)=>[f.name,form.elements['f'+i].value]));const d=await engineCall('edit-note',{card_id:id,fields,tags:form.elements.tags.value});nativeState.message=d.message;const b=nativeState.browser;nativeState.browser=await engineCall('cards',{deck_id:b.deck_id,query:b.query,page:b.page});engineAcceptList(await engineCall('list'))})}catch(err){toast(err.message)}
 }
 function engineSuspend(id,suspend){return engineWork(async()=>{const d=await engineCall('suspend',{card_id:id,suspend});nativeState.message=d.message;const b=nativeState.browser;nativeState.browser=await engineCall('cards',{deck_id:b.deck_id,query:b.query,page:b.page});engineAcceptList(await engineCall('list'))})}
-document.addEventListener('submit',ev=>{if(ev.target.id==='native-card-search'){ev.preventDefault();engineCards(nativeState.browser.deck_id,ev.target.elements.query.value)}});
+document.addEventListener('submit',ev=>{if(ev.target.id==='native-card-search'){ev.preventDefault();engineCards(nativeState.browser.deck_id,ev.target.elements.query.value,0)}});
+// Live-Suche in der Stapelübersicht (kurz nach dem Tippen); Fokus und Cursor bleiben im Suchfeld
+document.addEventListener('input',ev=>{const f=ev.target.closest?.('#native-card-search');if(!f||ev.target.name!=='query')return;clearTimeout(engineCardsView.t);
+ engineCardsView.t=setTimeout(async()=>{const q=ev.target.value,pos=ev.target.selectionStart;await engineCards(nativeState.browser.deck_id,q,0);const inp=document.querySelector('#native-card-search [name=query]');if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch{}}},320)});
 
 const docTypes=['Vorlesungsfolien','Skripte','Notizen','Literatur','Sonstiges'];
 const docExtensions='.pdf,.ppt,.pptx,.doc,.docx,.txt,.md,.rtf,.odt,.odp,.png,.jpg,.jpeg,.webp,.gif,.xlsx,.xls,.csv,.key,.pages';
@@ -4135,7 +4193,7 @@ function homeData(){
  const tasks=state.tasks.filter(t=>validDay(t.date)),sessions=state.sessions.filter(s=>validDay(s.date));
  const last=dateKey(plus(monday,6)),first=dateKey(monday);
  const week=state.tasks.filter(t=>validDay(t.date)?t.date>=first&&t.date<=last:!!t.repeat);
- const todayTasks=tasks.filter(t=>!t.repeat&&t.date===tkey);
+ const todayTasks=tasks.filter(t=>!t.repeat&&t.date===tkey).concat(state.tasks.filter(t=>!t.repeat&&!validDay(t.date)&&(!t.done||t.doneDay===tkey)));
  const repeat=state.tasks.filter(t=>t.repeat&&(!t.date||validDay(t.date)&&t.date<=last));
  const overdue=tasks.filter(t=>!t.repeat&&!t.done&&t.date<tkey).map(x=>({kind:'task',x})).concat(sessions.filter(s=>!s.done&&s.date<tkey).map(x=>({kind:'session',x}))).sort((a,b)=>homeSortDate(a.x,b.x));
  const todayRows=todayTasks.map(x=>({kind:'task',x})).concat(sessions.filter(s=>s.date===tkey).map(x=>({kind:'session',x}))).sort((a,b)=>Number(!!a.x.done)-Number(!!b.x.done)||Number(a.kind==='task')-Number(b.kind==='task'));
@@ -4402,6 +4460,12 @@ function focusAdvance(completed=true,quiet=false){
  focusChanged()
 }
 // Kleine Uhr am Rand, solange der Fokus-Timer läuft und man in einem anderen Bereich arbeitet.
+// V38.1: Brücke zur Mac-App – kleine Timer-Anzeige über anderen Apps, solange Day by Day im Hintergrund ist
+function nativeBridge(name,body){try{const h=window.webkit?.messageHandlers?.[name];if(h){h.postMessage(body);return true}}catch{}return false}
+function focusNativeSync(force=false){const t=state.focusTimer;if(!t)return;
+ const msg={command:'state',running:!!t.running,endAt:t.running?Number(t.endAt)||0:0,overtime:t.mode!=='timer'&&t.phase==='work',label:t.running?focusPhase(t):''},key=JSON.stringify(msg);
+ if(!force&&focusNativeSync.last===key)return;focusNativeSync.last=key;nativeBridge('dayByDayTimer',msg)}
+window.dayByDayOpenTimer=()=>{if(nativeState?.session||reviewUi.active||modal.open)return;navigate('timer')};
 function focusFloatSync(){
  const t=state.focusTimer;let el=document.getElementById('focus-float');
  const show=!!(t&&t.running&&state.view!=='timer'&&!document.querySelector('#immersive-focus[open]'));
@@ -4438,7 +4502,7 @@ function focusTick(){studyLogAdd();if(state.focusTimer&&state.focusTimer.day!==d
   if(!focusTick.over){focusTick.over=true;focusAlert('Lernzeit vorbei',t.work+' Minuten geschafft. Die Stoppuhr läuft weiter, bis du die Runde abschließt.',[['Pause starten',()=>{focusAdvance(true,true);focusToggle()}],['Weiterlernen']]);if(state.view==='timer'&&!modal.open)render()}
  }else focusTick.over=false;
  const clock=$('#focus-clock'),indicator=$('#focus-indicator'),r=focusRemaining(t),today=$('#focus-today'),itoday=$('#immersive-today'),tt=studyTimeText(studyToday());if(today&&today.textContent!==tt)today.textContent=tt;if(itoday){const x='Heute gelernt · '+tt;if(itoday.textContent!==x)itoday.textContent=x}
- if(clock)clock.textContent=focusDisplay(t);if(indicator)indicator.textContent=t.running?focusDisplay(t):'';const fstat=$('#focus-status');if(fstat&&focusInOvertime(t))fstat.textContent='Stoppuhr · insgesamt '+focusTotalText(t);focusImmersiveSync();focusFloatSync();
+ if(clock)clock.textContent=focusDisplay(t);if(indicator)indicator.textContent=t.running?focusDisplay(t):'';const fstat=$('#focus-status');if(fstat&&focusInOvertime(t))fstat.textContent='Stoppuhr · insgesamt '+focusTotalText(t);focusImmersiveSync();focusFloatSync();focusNativeSync();
  const ring=$('#focus-ring');if(ring)ring.style.setProperty('--focus-pct',String(Math.max(0,Math.min(100,r/(focusDuration(t))*100)))+'%');
 }
 // ---- Fokusmusik (V38.1): Klänge aus der App oder eine Spotify-Playlist, laufen mit dem Fokus-Timer
@@ -4471,7 +4535,9 @@ function focusMusicSoundStop(){const n=musicUi.nodes,ctx=musicUi.ctx;if(!n||!ctx
  try{n.master.gain.cancelScheduledValues(ctx.currentTime);n.master.gain.setValueAtTime(n.master.gain.value,ctx.currentTime);n.master.gain.linearRampToValueAtTime(0,ctx.currentTime+1.2);setTimeout(()=>{try{n.src.stop();n.lfo?.stop()}catch{}},1300)}catch{}}
 async function focusMusicPlay(quiet=false){const m=focusMusicState();if(m.source==='off'||musicUi.busy)return;musicUi.busy=true;musicUi.error='';
  try{if(m.source==='sound'){if(!(musicUi.nodes&&musicUi.soundKey===m.sound)){focusMusicSoundStop();focusMusicSoundStart()}else if(musicUi.ctx?.state==='suspended')musicUi.ctx.resume()}
-  else{if(!engineToken)throw Error('Spotify lässt sich nur in der Mac-App steuern.');if(!m.spotify)throw Error('Bitte unter „Timer einstellen“ einen Spotify-Link hinterlegen.');await engineCall('focus-music',{action:'play',uri:m.spotify})}
+  else{if(!engineToken)throw Error('Spotify lässt sich nur in der Mac-App steuern.');if(!m.spotify)throw Error('Bitte unter „Timer einstellen“ einen Spotify-Link hinterlegen.');const resume=!!(m.started&&m.started===m.spotify),hadFocus=document.hasFocus();await engineCall('focus-music',{action:'play',uri:m.spotify,resume});
+   if(state.focusMusic&&state.focusMusic.started!==m.spotify){state.focusMusic.started=m.spotify;save()}
+   if(hadFocus)nativeBridge('dayByDayTimer',{command:'activate'})}
   musicUi.playing=true;musicUi.source=m.source}
  catch(err){musicUi.error=err.message;musicUi.playing=false;if(!quiet||m.source==='spotify')toast(err.message)}
  finally{musicUi.busy=false;focusMusicPaint()}}
@@ -4497,7 +4563,7 @@ function focusMusicConfigHTML(){const m=focusMusicState();
 function focusMusicSave(v){const source=['off','sound','spotify'].includes(v.musicSource)?v.musicSource:'off';
  if(source==='spotify'){const url=String(v.musicSpotify||'').trim();if(!/^(spotify:(playlist|album|track|artist|show|episode):[A-Za-z0-9]{10,40}|https:\/\/open\.spotify\.com\/.+\/(playlist|album|track|artist|show|episode)\/[A-Za-z0-9]{10,40}.*|https:\/\/open\.spotify\.com\/(playlist|album|track|artist|show|episode)\/[A-Za-z0-9]{10,40}.*)$/.test(url)){toast('Bitte einen gültigen Spotify-Link einfügen (Playlist → Teilen → Link kopieren).');return false}}
  const before=focusMusicState();if(musicUi.playing&&(before.source!==source||before.sound!==v.musicSound||before.spotify!==v.musicSpotify))void focusMusicStop();
- state.focusMusic={source,sound:v.musicSound||'brown',volume:Number(v.musicVolume||45)/100,spotify:String(v.musicSpotify||'').trim(),auto:v.musicAuto==='yes',breaks:v.musicBreaks==='yes'};return true}
+ const spotify=String(v.musicSpotify||'').trim();state.focusMusic={source,sound:v.musicSound||'brown',volume:Number(v.musicVolume||45)/100,spotify,auto:v.musicAuto==='yes',breaks:v.musicBreaks==='yes',started:before.started===spotify?spotify:''};return true}
 function focusMusicPreview(){const f=modal.querySelector('form')||modal,sound=f.querySelector('input[name=musicSound]:checked')?.value||'brown',vol=Number(f.querySelector('[name=musicVolume]')?.value||45)/100;
  const keep=state.focusMusic;state.focusMusic={...focusMusicState(),source:'sound',sound,volume:vol};
  try{focusMusicSoundStop();focusMusicSoundStart();setTimeout(()=>{if(!musicUi.playing)focusMusicSoundStop()},4000)}catch(err){toast(err.message)}state.focusMusic=keep}
@@ -4517,6 +4583,7 @@ function focusConfig(){
 // Hinweis in der App, wenn ein Timer oder ein Intervall abgelaufen ist (bleibt, bis man reagiert)
 function focusChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=focusChime.ctx||(focusChime.ctx=new C());if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime;
  [[659.25,0],[880,.18],[1046.5,.36]].forEach(([f,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,now+d);g.gain.linearRampToValueAtTime(.16,now+d+.02);g.gain.exponentialRampToValueAtTime(.0001,now+d+.9);o.connect(g).connect(ctx.destination);o.start(now+d);o.stop(now+d+1)})}catch{}}
+const FOCUS_ALERT_MS=25000;
 function focusAlert(title,text,actions=[['OK']]){
  let el=document.getElementById('focus-alert');
  if(!el){el=document.createElement('div');el.id='focus-alert';el.className='focus-alert';el.setAttribute('role','alertdialog');el.setAttribute('aria-live','assertive')}
@@ -4524,7 +4591,13 @@ function focusAlert(title,text,actions=[['OK']]){
  const host=[...document.querySelectorAll('dialog[open]')].filter(d=>{try{return d.matches(':modal')}catch{return d.id==='immersive-focus'||d===modal}}).at(-1)||document.body;
  if(el.parentElement!==host)host.appendChild(el);
  el.innerHTML='<div class="fa-icon">'+ico('timer',22)+'</div><div class="fa-text"><strong>'+e(title)+'</strong><span>'+e(text)+'</span></div><div class="fa-actions">'+actions.map(([l],i)=>'<button type="button" class="btn '+(i===0&&actions.length>1?'primary':'light')+'" data-fa="'+i+'">'+e(l)+'</button>').join('')+'</div>';
- const close=()=>{el.classList.remove('show');el.hidden=true};
+ const close=()=>{clearInterval(focusAlert.timer);el.classList.remove('show');el.hidden=true};
+ // V38.1: Ohne Klick verschwindet der Hinweis nach 25 Sekunden von selbst. Die Zeit läuft nur, solange die App
+ // im Vordergrund ist und die Maus nicht auf dem Hinweis liegt – so wird nichts verpasst.
+ clearInterval(focusAlert.timer);let left=FOCUS_ALERT_MS;const bar=document.createElement('i');bar.className='fa-progress';el.appendChild(bar);
+ focusAlert.timer=setInterval(()=>{if(el.hidden){clearInterval(focusAlert.timer);return}
+  if(document.hidden||!document.hasFocus()||el.matches(':hover')||el.contains(document.activeElement)&&document.activeElement!==el.querySelector('[data-fa="0"]'))return;
+  left-=250;bar.style.transform='scaleX('+Math.max(0,left/FOCUS_ALERT_MS)+')';if(left<=0)close()},250);
  el.onclick=ev=>ev.stopPropagation();el.onpointerdown=ev=>ev.stopPropagation();
  el.querySelectorAll('[data-fa]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();close();const fn=actions[Number(b.dataset.fa)][1];if(fn)fn()});
  el.hidden=false;requestAnimationFrame(()=>el.classList.add('show'));
@@ -5505,6 +5578,81 @@ body.has-home-bg .home-today{text-shadow:0 0 1px color-mix(in srgb,var(--bg) 70%
 .focus-sum-item{display:grid;gap:4px;align-content:start}.focus-sum-item h2{margin:0}.focus-sum-item p{margin:0 0 6px}
 .immersive-today{position:absolute;left:0;right:0;bottom:14px;margin:0;text-align:center;font-size:12.5px;letter-spacing:.04em;opacity:.55;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.focus-summary{grid-template-columns:1fr}}
+</style>
+<style id="deck-browser-v38">
+.deck-browser{display:grid;gap:12px}
+.db-search{display:flex;align-items:center;gap:8px;position:relative}
+.db-search>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;z-index:1}
+.db-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.db-search .field{padding-left:40px;flex:1}
+.db-filters{display:flex;flex-wrap:wrap;gap:6px}
+.db-filter{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.db-filter span{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.db-filter.on{background:var(--text);color:var(--bg);border-color:var(--text)}.db-filter.on span{color:inherit;opacity:.75}
+.db-result{margin:0;font-size:12.5px}
+.db-list{display:grid;gap:6px}
+.db-card{display:flex;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:border-color .15s}
+.db-card:hover{border-color:color-mix(in srgb,var(--text) 25%,transparent)}
+.db-card.is-paused{opacity:.62}
+.db-main{flex:1;min-width:0;display:grid;gap:4px;text-align:left;border:0;background:transparent;color:inherit;font:inherit;padding:12px 4px 12px 16px;cursor:pointer}
+.db-main strong{font-size:14.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.db-answer{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.db-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:2px}
+.db-state{font-style:normal;font-weight:600}
+.db-new{color:#5f7fae}.db-learn{color:#b0617d}.db-due{color:#a07a2c}.db-review{color:#5e8a62}.db-suspended{color:var(--muted)}
+.db-actions{display:flex;align-items:center;gap:2px;padding-right:8px;opacity:.55;transition:opacity .15s}
+.db-card:hover .db-actions,.db-actions:focus-within{opacity:1}
+.db-pages{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+#modal.db-preview-modal{width:min(980px,calc(100vw - 32px))}
+.db-preview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.db-preview .eyebrow{display:block;margin-bottom:6px}
+.db-frame .engine-frame{min-height:260px;height:min(46vh,420px);border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.db-stats{font-size:12.5px;margin:12px 0 0}
+@media(max-width:760px){.db-preview{grid-template-columns:1fr}}
+</style>
+<style id="focus-alert-auto-v38">
+.focus-alert{overflow:hidden}
+.focus-alert .fa-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;opacity:.22;transform-origin:left center;transition:transform .25s linear;pointer-events:none}
+</style>
+<style id="module-decks-v38">
+.module-deck-row{display:flex;align-items:center;gap:10px;padding:10px 0}
+.module-deck-row+.module-deck-row{border-top:1px solid var(--line)}
+.md-name{flex:1;min-width:0;display:grid;gap:2px}.md-name strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.md-name small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-due{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}.md-due.has-due{color:var(--text);font-weight:600}
+</style>
+<style id="learn-overview-v38">
+.learn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.learn-stat{display:grid;gap:3px;text-align:left;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.learn-stat:hover{border-color:color-mix(in srgb,var(--text) 25%,transparent);transform:translateY(-1px)}
+.learn-stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.learn-stat strong{font-family:var(--serif,Georgia,serif);font-size:34px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums}
+.learn-stat small{font-size:12px;color:var(--muted);min-height:1em}
+.learn-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.learn-focus-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.learn-focus-row>div:first-child{display:grid;gap:2px}
+.learn-focus-clock{font-family:var(--serif,Georgia,serif);font-size:38px;font-weight:400;font-variant-numeric:tabular-nums}
+.learn-more{margin:8px 0 0;font-size:12.5px}
+@media(max-width:900px){.learn-grid{grid-template-columns:1fr}}
+</style>
+<style id="review-wie-fokus-v38">
+/* V38.1: Normale Lernansicht im Stil der Fokusansicht – Karte ohne Rahmen, ruhige Bewertungstasten mit Farbpunkt.
+   Anders als im Fokusmodus bleiben Kopfzeile, Stapelzeile und Tastenkürzel immer sichtbar. */
+body:not(.review-focus) .review:has(.engine-queue-head) .review-frame{max-width:920px;margin-inline:auto}
+body:not(.review-focus) .review:has(.engine-queue-head) .review-frame>.engine-frame{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body:not(.review-focus) .review:has(.engine-queue-head) .review-actions{max-width:420px}
+body:not(.review-focus) .review:has(.engine-queue-head) .review-actions .btn{position:relative;background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;min-height:44px;font-weight:500;transition:color .2s,border-color .2s,background .2s}
+body:not(.review-focus) .review:has(.engine-queue-head) .review-actions .btn:hover,body:not(.review-focus) .review:has(.engine-queue-head) .review-actions .btn:focus-visible{color:var(--text);border-color:color-mix(in srgb,var(--text) 35%,transparent);background:var(--surface)}
+body:not(.review-focus) .review:has(.engine-queue-head) .review-actions .btn kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.65}
+body:not(.review-focus) .review:has(.engine-queue-head) .anki-rating{max-width:640px;gap:8px}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button{display:flex;flex-direction:column;align-items:center;gap:1px;background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important;min-height:0;padding:10px 6px;border-radius:12px;color:var(--text);transition:background .2s,border-color .2s}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button:hover,body:not(.review-focus) .review:has(.engine-queue-head) .rating-button:focus-visible{background:var(--surface)!important;border-color:var(--rb,var(--line))!important}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button strong{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button strong::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rb,var(--muted))}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button span{font-size:11px;color:var(--muted)}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button kbd{display:inline-block;position:static;margin-top:4px;font-size:10px;line-height:1.4;opacity:.7;padding:0 6px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+body:not(.review-focus) .review:has(.engine-queue-head) .rating-button.rose{--rb:#c9787f}body:not(.review-focus) .review:has(.engine-queue-head) .rating-button.yellow{--rb:#c9a34a}body:not(.review-focus) .review:has(.engine-queue-head) .rating-button.blue{--rb:#6f93b5}body:not(.review-focus) .review:has(.engine-queue-head) .rating-button.green{--rb:#6f9a6f}
+body:not(.review-focus) .review:has(.engine-queue-head) .engine-queue-head{justify-content:center}
+body:not(.review-focus) .review:has(.engine-queue-head) .engine-queue-head .eyebrow{display:none}
 </style>
 </body>
 </html>

@@ -795,11 +795,26 @@ class LernEngine:
         rows = self.store.db.execute("select id,ease,ivl,last_ivl,time,type from revlog where card_id=? order by id desc limit 2000", (int(card_id),)).fetchall()
         return {"rows": [{"at": r[0], "rating": r[1], "interval": r[2], "previous": r[3], "milliseconds": r[4], "type": r[5]} for r in rows]}
 
-    def card_list(self, did, query="", page=0):
+    def card_list(self, did, query="", page=0, status="all"):
+        """Stapelübersicht: Karten eines Stapels (mit Unterstapeln) durchsuchen und nach Status filtern."""
         d = self.exists(did)
         ids = self.subtree(d["id"]); ph = ",".join("?" * len(ids))
-        query = str(query).strip()
+        query = str(query or "").strip()
+        status = status if status in ("all", "new", "learn", "due", "review", "suspended") else "all"
+        today = self.timing()[0]
         rows = self.store.db.execute(f"select c.id, c.note_id, c.deck_id, c.queue, c.due, n.fields, n.tags from cards c join notes n on n.id=c.note_id where c.deck_id in ({ph}) order by n.id, c.ord", ids).fetchall()
+        def state_of(queue, due):
+            if queue == -1: return "suspended"
+            if queue in (-2, -3): return "buried"
+            if queue == 0: return "new"
+            if queue in (1, 3): return "learn"
+            return "due" if due <= today else "review"
+        counts = {"all": len(rows), "new": 0, "learn": 0, "due": 0, "review": 0, "suspended": 0}
+        for r in rows:
+            k = state_of(r[3], r[4])
+            if k in counts: counts[k] += 1
+        if status != "all":
+            rows = [r for r in rows if state_of(r[3], r[4]) == status]
         if query:
             words = [w.casefold() for w in query.split()]
             def hit(r):
@@ -808,16 +823,38 @@ class LernEngine:
             rows = [r for r in rows if hit(r)]
         total = len(rows)
         page = max(0, min(int(page), max(0, (total - 1) // 50)))
-        today = self.timing()[0]
         out = []
         for cid, nid, deck_id, queue, due, _, _ in rows[page * 50:(page + 1) * 50]:
             c = self.card(cid); note = self.note(nid)
-            q, _a = self.render(c, note)
-            plain = R.strip_html(re.sub(r"\[\[type:[^\]]+\]\]", "", re.sub(r"<style>[\s\S]*?</style>", "", q)))
-            status = {-1: "Pausiert", -2: "Ausgeblendet", -3: "Ausgeblendet", 0: "Neu", 1: "Lernschritt", 3: "Lernschritt"}.get(queue, "Fällig" if due <= today else "Geplant")
-            out.append({"id": str(cid), "note_id": str(nid), "deck": self.store.decks[deck_id]["name"], "question": plain[:600] or "Medienkarte",
-                        "type": note["model"]["name"], "status": status, "suspended": queue == -1})
-        return {"deck_id": str(did), "deck": d["name"], "cards": out, "total": total, "page": page, "query": query}
+            q, a = self.render(c, note)
+            clean = lambda h: R.strip_html(re.sub(r"\[\[type:[^\]]+\]\]", "", re.sub(r"<style>[\s\S]*?</style>", "", h)))
+            plain_q = clean(q)
+            plain_a = clean(a)
+            if plain_q and plain_a.startswith(plain_q):
+                plain_a = plain_a[len(plain_q):].strip()
+            st = state_of(queue, due)
+            label = {"suspended": "Pausiert", "buried": "Ausgeblendet", "new": "Neu", "learn": "Lernschritt", "due": "Fällig", "review": "Geplant"}[st]
+            due_days = (due - today) if c["type"] == 2 and queue in (2, -1, -2, -3) else None
+            out.append({"id": str(cid), "note_id": str(nid), "deck": self.store.decks[deck_id]["name"], "question": plain_q[:600] or "Medienkarte",
+                        "answer": plain_a[:300], "type": note["model"]["name"], "status": label, "state": st, "suspended": queue == -1,
+                        "due_days": due_days, "interval": int(c["ivl"] or 0), "reps": int(c["reps"] or 0), "lapses": int(c["lapses"] or 0),
+                        "tags": " ".join(note["tags"])})
+        return {"deck_id": str(did), "deck": d["name"], "cards": out, "total": total, "page": page, "query": query, "status": status, "counts": counts}
+
+    def card_preview(self, cid):
+        """Beide Seiten einer Karte so, wie sie beim Lernen erscheinen (für die Stapelübersicht)."""
+        c = self.card(cid); note = self.note(c["note_id"])
+        q, a = self.render(c, note)
+        today = self.timing()[0]
+        due_days = (c["due"] - today) if c["type"] == 2 and c["queue"] in (2, -1, -2, -3) else None
+        refs = set()
+        for value in note["fields"].values():
+            for m in re.finditer(r"""(?:src\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))|\[sound:([^\]]+)\])""", value, re.I):
+                refs.add(html.unescape(next(x for x in m.groups() if x is not None)))
+        return {"id": str(cid), "note_id": str(note["id"]), "deck": self.store.decks.get(c["deck_id"], {}).get("name", ""), "type": note["model"]["name"],
+                "question": self.clean_html(q), "answer": self.clean_html(a, answer=True), "media": {n: self.media_url(n) for n in refs if self.media_url(n)},
+                "due_days": due_days, "interval": int(c["ivl"] or 0), "reps": int(c["reps"] or 0), "lapses": int(c["lapses"] or 0),
+                "suspended": c["queue"] == -1, "tags": " ".join(note["tags"])}
 
     def note_fields(self, cid):
         c = self.card(cid); note = self.note(c["note_id"])
