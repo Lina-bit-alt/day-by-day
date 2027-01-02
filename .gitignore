@@ -2,3 +2,6 @@ Fertige Download-Version/
 *.dmg
 .DS_Store
 __pycache__/
+ipad/**/xcuserdata/
+ipad/build/
+DerivedData/

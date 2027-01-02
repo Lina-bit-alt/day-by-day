@@ -1,0 +1,286 @@
+import SwiftUI
+import UIKit
+import DesignSystem
+
+/// Die fünf Prüfungen aus Etappe 0 (technische Risiken).
+enum Versuch: String, CaseIterable, Identifiable, Hashable {
+    case zoom, zoomFenster, marker, grossesSkript, strichzeit
+
+    var id: String { rawValue }
+
+    var titel: String {
+        switch self {
+        case .zoom: return "1 · Schärfe beim Zoomen"
+        case .zoomFenster: return "2 · Zoomfenster"
+        case .marker: return "3 · Nur Marker radieren"
+        case .grossesSkript: return "4 · Skript mit 300 Seiten"
+        case .strichzeit: return "5 · Uhrzeit je Strich"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .zoom: return "plus.magnifyingglass"
+        case .zoomFenster: return "rectangle.bottomhalf.inset.filled"
+        case .marker: return "highlighter"
+        case .grossesSkript: return "doc.on.doc"
+        case .strichzeit: return "clock"
+        }
+    }
+
+    var schritte: [String] {
+        switch self {
+        case .zoom:
+            return ["Schreibe mit dem Pencil ein paar Wörter auf die Seite.",
+                    "Zoome mit zwei Fingern oder dem Knopf „400 %“ ganz hinein.",
+                    "Sieh dir die winzige Schrift (4 pt), die feinen Linien und deine Handschrift genau an."]
+        case .zoomFenster:
+            return ["Der violette Rahmen auf der Seite zeigt den Ausschnitt des Zoomfensters.",
+                    "Schreibe unten im Zoomfenster zwei Zeilen in deiner normalen Größe.",
+                    "Schreibst du in das rechte Viertel, rückt der Rahmen weiter; am Zeilenende springt er in die nächste Zeile.",
+                    "Vergleiche die Schrift auf der Seite: Lage, Größe und Strichstärke. Den Rahmen kannst du mit dem Finger verschieben."]
+        case .marker:
+            return ["Auf der Seite steht Beispielschrift mit gelben Markierungen.",
+                    "Wähle „Nur Marker radieren“ und fahre mit dem Pencil über Markierungen und Schrift.",
+                    "Probiere zum Vergleich die beiden normalen Radierer.",
+                    "Du kannst auch selbst schreiben und markieren und es erneut versuchen."]
+        case .grossesSkript:
+            return ["Warte, bis das Test-PDF mit 300 Seiten erzeugt ist (einige Sekunden).",
+                    "Blättere schnell durch alle Seiten und schreibe zwischendurch auf einige Seiten.",
+                    "Tippe auf „Automatisch blättern“ und lass es einmal ganz durchlaufen.",
+                    "Der höchste Speicherwert oben wird automatisch ins Ergebnis übernommen."]
+        case .strichzeit:
+            return ["Schreibe einen Strich auf die Seite und tippe auf „Prüfen“.",
+                    "Wähle das Lasso, kreise den Strich ein und dupliziere oder verschiebe ihn über das Menü.",
+                    "Tippe noch einmal auf „Prüfen“."]
+        }
+    }
+
+    var frage: String {
+        switch self {
+        case .zoom: return "Bleiben Text, Linien und Handschrift bei 400 % scharf? Ruckelt oder flackert etwas?"
+        case .zoomFenster: return "Sitzt der Text dort, wo du ihn erwartest, und wirkt die Strichstärke passend verkleinert?"
+        case .marker: return "Verschwinden nur die Markierungen, während die Schrift vollständig bleibt?"
+        case .grossesSkript: return "Bleibt das Blättern flüssig, erscheinen die Seiten schnell, und läuft alles ohne Absturz?"
+        case .strichzeit: return "Zeigt die Prüfung überall ✓ (Uhrzeit erhalten)?"
+        }
+    }
+}
+
+enum Bewertung: String, Codable, CaseIterable {
+    case offen = "Offen"
+    case klappt = "Klappt"
+    case teilweise = "Teilweise"
+    case klapptNicht = "Klappt nicht"
+}
+
+/// Ergebnisse der Prüfungen. Bleiben auf dem iPad gespeichert, bis du sie kopiert hast.
+final class Ergebnisse: ObservableObject {
+    @Published var bewertung: [String: Bewertung] = [:] { didSet { speichern() } }
+    @Published var notiz: [String: String] = [:] { didSet { speichern() } }
+    @Published var messwert: [String: String] = [:] { didSet { speichern() } }
+
+    private let key = "versuchsstand.ergebnisse.v1"
+    private var laden = false
+
+    private struct Gespeichert: Codable {
+        var bewertung: [String: Bewertung]
+        var notiz: [String: String]
+        var messwert: [String: String]
+    }
+
+    init() {
+        laden = true
+        if let data = UserDefaults.standard.data(forKey: key),
+           let g = try? JSONDecoder().decode(Gespeichert.self, from: data) {
+            bewertung = g.bewertung
+            notiz = g.notiz
+            messwert = g.messwert
+        }
+        laden = false
+    }
+
+    private func speichern() {
+        guard !laden else { return }
+        let g = Gespeichert(bewertung: bewertung, notiz: notiz, messwert: messwert)
+        if let data = try? JSONEncoder().encode(g) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    func zusammenfassung() -> String {
+        var system = utsname()
+        uname(&system)
+        let modell = withUnsafePointer(to: &system.machine) { ptr in
+            ptr.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
+        }
+        var zeilen = ["Day by Day iPad – Versuchsstand",
+                      "Gerät: \(modell), iPadOS \(UIDevice.current.systemVersion)",
+                      "App-Stand: \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")",
+                      ""]
+        for v in Versuch.allCases {
+            zeilen.append("\(v.titel): \((bewertung[v.rawValue] ?? .offen).rawValue)")
+            if let m = messwert[v.rawValue], !m.isEmpty { zeilen.append("   Messwert: \(m)") }
+            if let n = notiz[v.rawValue], !n.isEmpty { zeilen.append("   Notiz: \(n)") }
+        }
+        return zeilen.joined(separator: "\n")
+    }
+}
+
+struct VersuchsstandView: View {
+    @EnvironmentObject private var ergebnisse: Ergebnisse
+
+    var body: some View {
+        List {
+            Section {
+                Text("Hier prüfst du auf deinem iPad die fünf technischen Risiken aus dem Plan. Jede Prüfung hat eine kurze Anleitung. Am Ende kopierst du das Ergebnis und schickst es mir.")
+                    .foregroundStyle(Color.dbdMuted)
+            }
+            Section("Prüfungen") {
+                ForEach(Versuch.allCases) { v in
+                    NavigationLink(value: v) {
+                        HStack(spacing: 14) {
+                            Image(systemName: v.symbol)
+                                .frame(width: 30)
+                                .foregroundStyle(Color.dbdFocus)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(v.titel).font(.headline)
+                                Text(v.frage).font(.subheadline).foregroundStyle(Color.dbdMuted).lineLimit(2)
+                            }
+                            Spacer()
+                            Text((ergebnisse.bewertung[v.rawValue] ?? .offen).rawValue)
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(Color.dbdSoft, in: Capsule())
+                        }
+                        .frame(minHeight: dbdMinTouch)
+                    }
+                }
+            }
+            Section {
+                NavigationLink {
+                    ErgebnisView()
+                } label: {
+                    Label("Ergebnis zusammenstellen und kopieren", systemImage: "doc.on.clipboard")
+                }
+            }
+        }
+        .navigationTitle("Versuchsstand")
+        .navigationDestination(for: Versuch.self) { v in
+            VersuchDetailView(versuch: v)
+        }
+    }
+}
+
+struct VersuchDetailView: View {
+    let versuch: Versuch
+    @EnvironmentObject private var ergebnisse: Ergebnisse
+    @State private var anleitungOffen = true
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DisclosureGroup(isExpanded: $anleitungOffen) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(versuch.schritte.enumerated()), id: \.offset) { item in
+                        Text("\(item.offset + 1). \(item.element)")
+                    }
+                    Text("Worauf achten: \(versuch.frage)")
+                        .foregroundStyle(Color.dbdMuted)
+                        .padding(.top, 4)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 6)
+            } label: {
+                Text("Anleitung").font(.headline)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Color.dbdSurface)
+
+            testView
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            HStack(spacing: 14) {
+                Picker("Bewertung", selection: Binding(
+                    get: { ergebnisse.bewertung[versuch.rawValue] ?? .offen },
+                    set: { ergebnisse.bewertung[versuch.rawValue] = $0 })) {
+                    ForEach(Bewertung.allCases, id: \.self) { b in Text(b.rawValue).tag(b) }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 460)
+                TextField("Notiz (optional)", text: Binding(
+                    get: { ergebnisse.notiz[versuch.rawValue] ?? "" },
+                    set: { ergebnisse.notiz[versuch.rawValue] = $0 }))
+                    .textFieldStyle(.roundedBorder)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Color.dbdSurface)
+        }
+        .navigationTitle(versuch.titel)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private var testView: some View {
+        switch versuch {
+        case .zoom:
+            ControllerView { ZoomTestViewController() }
+        case .zoomFenster:
+            ControllerView { ZoomWindowTestViewController() }
+        case .marker:
+            ControllerView { MarkerTestViewController() }
+        case .grossesSkript:
+            ControllerView { () -> BigScriptTestViewController in
+                let vc = BigScriptTestViewController()
+                let speicher = ergebnisse
+                vc.onPeak = { [weak speicher] wert in speicher?.messwert[Versuch.grossesSkript.rawValue] = wert }
+                return vc
+            }
+        case .strichzeit:
+            ControllerView { StrokeTimeTestViewController() }
+        }
+    }
+}
+
+/// Bettet einen UIKit-Bildschirm in SwiftUI ein.
+struct ControllerView<C: UIViewController>: UIViewControllerRepresentable {
+    let make: () -> C
+    init(_ make: @escaping () -> C) { self.make = make }
+    func makeUIViewController(context: Context) -> C { make() }
+    func updateUIViewController(_ controller: C, context: Context) {}
+}
+
+struct ErgebnisView: View {
+    @EnvironmentObject private var ergebnisse: Ergebnisse
+    @State private var kopiert = false
+
+    var body: some View {
+        let text = ergebnisse.zusammenfassung()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Kopiere diesen Text und füge ihn im Chat ein. Er enthält keine persönlichen Daten außer dem iPad-Modell.")
+                    .foregroundStyle(Color.dbdMuted)
+                Text(text)
+                    .font(.system(.body, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Color.dbdSurface, in: RoundedRectangle(cornerRadius: DBDRadius.panel))
+                HStack(spacing: 12) {
+                    Button {
+                        UIPasteboard.general.string = text
+                        kopiert = true
+                    } label: {
+                        Label(kopiert ? "Kopiert" : "Kopieren", systemImage: kopiert ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(DBDButtonStyle(.primary))
+                    ShareLink(item: text) {
+                        Label("Teilen", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(DBDButtonStyle(.light))
+                }
+            }
+            .padding(24)
+        }
+        .background(Color.dbdBackground)
+        .navigationTitle("Ergebnis")
+    }
+}

@@ -1,0 +1,79 @@
+# Bau-Check für die iPad-App: prüft bei jedem Push auf ipad-v1, ob alles kompiliert und die Tests bestehen.
+# Es wird nichts signiert und nichts veröffentlicht.
+name: iPad-Bau-Check
+
+on:
+  push:
+    branches: [ipad-v1]
+    paths: ['ipad/**', '.github/workflows/ipad.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipad-bau-check
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Neuestes Xcode 26 wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: NotesCore testen
+        id: tests
+        continue-on-error: true
+        run: |
+          cd ipad/Packages/NotesCore
+          swift test 2>&1 | tee "$GITHUB_WORKSPACE/test.log"
+
+      - name: App bauen (ohne Signatur)
+        id: app
+        continue-on-error: true
+        run: |
+          xcodebuild -project ipad/DayByDay.xcodeproj -scheme DayByDay \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee app.log
+
+      - name: Ergebnis auf Branch ipad-ci-log ablegen
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          touch test.log app.log
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "tests: ${{ steps.tests.outcome }}"
+            echo "app: ${{ steps.app.outcome }}"
+            echo "=== Fehler Tests ==="
+            grep -E "error:|failed|Fehler" test.log | head -120 || true
+            echo "=== Fehler App ==="
+            grep -E "error:" app.log | sort -u | head -200 || true
+            echo "=== Ende test.log ==="
+            tail -60 test.log || true
+            echo "=== Ende app.log ==="
+            tail -60 app.log || true
+          } > ergebnis.txt
+          D=$(mktemp -d)
+          cp ergebnis.txt "$D/"
+          cd "$D"
+          git init -q -b ipad-ci-log
+          git config user.name "iPad-Bau-Check"
+          git config user.email "actions@users.noreply.github.com"
+          git add ergebnis.txt
+          git commit -qm "Bau-Check $GITHUB_SHA"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ipad-ci-log
+
+      - name: Gesamtergebnis
+        if: steps.tests.outcome != 'success' || steps.app.outcome != 'success'
+        run: |
+          echo "Tests: ${{ steps.tests.outcome }} · App: ${{ steps.app.outcome }}"
+          exit 1
