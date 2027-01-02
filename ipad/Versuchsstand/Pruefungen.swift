@@ -118,7 +118,7 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
     private var target = CGRect(x: 56, y: 596, width: 230, height: 40)
     private var lineStart: CGFloat = 56
     private var ignoreWindowChanges = false
-    private let windowHeight: CGFloat = 230
+    private let windowHeight: CGFloat = 250
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -589,8 +589,8 @@ final class StrokeTimeTestViewController: PageTestViewController {
         tools.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.pageView.canvas.tool = self.tools.selectedSegmentIndex == 1
-                ? PKLassoTool()
-                : PenKind.ballpoint.tool(color: UIColor(rgb: 0x252422), width: 2)
+                ? PKLassoTool() as PKTool
+                : PenKind.ballpoint.tool(color: UIColor(rgb: 0x252422), width: 2) as PKTool
         }, for: .valueChanged)
         result.translatesAutoresizingMaskIntoConstraints = false
         result.widthAnchor.constraint(lessThanOrEqualToConstant: 520).isActive = true
