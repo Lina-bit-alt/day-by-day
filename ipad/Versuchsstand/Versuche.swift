@@ -35,10 +35,10 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
                     "Zoome mit zwei Fingern oder dem Knopf „400 %“ ganz hinein.",
                     "Sieh dir die winzige Schrift (4 pt), die feinen Linien und deine Handschrift genau an."]
         case .zoomFenster:
-            return ["Der violette Rahmen auf der Seite zeigt den Ausschnitt des Zoomfensters.",
-                    "Schreibe unten im Zoomfenster zwei Zeilen in deiner normalen Größe.",
-                    "Schreibst du in das rechte Viertel, rückt der Rahmen weiter; am Zeilenende springt er in die nächste Zeile.",
-                    "Vergleiche die Schrift auf der Seite: Lage, Größe und Strichstärke. Den Rahmen kannst du mit dem Finger verschieben."]
+            return ["Der violette Rahmen auf der Seite zeigt, welcher Ausschnitt unten im Zoomfenster vergrößert ist.",
+                    "Schreibe unten im Zoomfenster mehrere Wörter in deiner normalen Größe.",
+                    "Mit zwei Fingern im Zoomfenster stellst du die Vergrößerung ein (links steht der Wert, Start: 200 %). Mehr Vergrößerung heißt: kleinere Schrift auf der Seite, wie in Goodnotes.",
+                    "Schreibst du ins rechte Viertel, rückt der Rahmen nur ein Stück weiter. ↵ springt in die Zeile unter deiner Schrift. Den Rahmen kannst du mit dem Finger verschieben."]
         case .marker:
             return ["Auf der Seite steht Beispielschrift mit gelben Markierungen.",
                     "Wähle „Nur Marker radieren“ und fahre mit dem Pencil über Markierungen und Schrift.",
@@ -46,9 +46,9 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
                     "Du kannst auch selbst schreiben und markieren und es erneut versuchen."]
         case .grossesSkript:
             return ["Warte, bis das Test-PDF mit 300 Seiten erzeugt ist (einige Sekunden).",
-                    "Blättere schnell durch alle Seiten und schreibe zwischendurch auf einige Seiten.",
-                    "Tippe auf „Automatisch blättern“ und lass es einmal ganz durchlaufen.",
-                    "Der höchste Speicherwert oben wird automatisch ins Ergebnis übernommen."]
+                    "Blättere schnell durch alle Seiten. Jede Seite erscheint erst unscharf und wird dann scharf.",
+                    "Schreibe zwischendurch auf einige Seiten und blättere zurück: Ist die Schrift noch da?",
+                    "Tippe auf „Automatisch blättern“ und lass es einmal ganz durchlaufen. Speicher und Ladezeit werden automatisch ins Ergebnis übernommen."]
         case .strichzeit:
             return ["Schreibe einen Strich auf die Seite und tippe auf „Prüfen“.",
                     "Wähle das Lasso, kreise den Strich ein und dupliziere oder verschiebe ihn über das Menü.",
@@ -59,9 +59,9 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
     var frage: String {
         switch self {
         case .zoom: return "Bleiben Text, Linien und Handschrift bei 400 % scharf? Ruckelt oder flackert etwas?"
-        case .zoomFenster: return "Sitzt der Text dort, wo du ihn erwartest, und wirkt die Strichstärke passend verkleinert?"
+        case .zoomFenster: return "Lässt sich bei 150–250 % angenehm schreiben? Rückt der Rahmen passend weiter, und sitzt die Schrift auf der Seite richtig?"
         case .marker: return "Verschwinden nur die Markierungen, während die Schrift vollständig bleibt?"
-        case .grossesSkript: return "Bleibt das Blättern flüssig, erscheinen die Seiten schnell, und läuft alles ohne Absturz?"
+        case .grossesSkript: return "Bleibt das Blättern flüssig, werden die Seiten schnell scharf, und läuft alles ohne Absturz?"
         case .strichzeit: return "Zeigt die Prüfung überall ✓ (Uhrzeit erhalten)?"
         }
     }
