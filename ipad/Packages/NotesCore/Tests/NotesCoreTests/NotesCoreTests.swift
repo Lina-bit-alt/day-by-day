@@ -125,4 +125,32 @@ final class NotesCoreTests: XCTestCase {
         doc.id = "ungültig mit Leerzeichen"
         XCTAssertThrowsError(try store.save(doc))
     }
+
+    func testMoveToTrashKeepsEverything() throws {
+        let (store, _) = try makeStoreForTrash()
+        var doc = NoteDocument(title: "Statistik", kind: .notebook)
+        doc.pages = [NoteDocument.templatePage(PageTemplate())]
+        try store.save(doc)
+        try store.saveDrawing(Data([1, 2, 3]), document: doc.id, page: doc.pages[0].id)
+        try store.moveToTrash(doc.id)
+        XCTAssertTrue(store.loadAll().documents.isEmpty)
+        XCTAssertEqual(store.trashedDocuments().map(\.id), [doc.id])
+        let drawing = store.trashURL.appendingPathComponent(doc.id).appendingPathComponent("seiten").appendingPathComponent("\(doc.pages[0].id).drawing")
+        XCTAssertEqual(try Data(contentsOf: drawing), Data([1, 2, 3]))
+    }
+
+    func testDamagedDrawingFileIsMovedAside() throws {
+        let (store, _) = try makeStoreForTrash()
+        let doc = NoteDocument(title: "X", kind: .notebook)
+        try store.saveDrawing(Data([9]), document: doc.id, page: "p_1")
+        let file = store.drawingFile(document: doc.id, page: "p_1")
+        let moved = try store.moveFileAside(file, documentID: doc.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertEqual(try Data(contentsOf: moved), Data([9]))
+    }
+
+    private func makeStoreForTrash() throws -> (LibraryStore, URL) {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("trash-\(UUID().uuidString)")
+        return (try LibraryStore(root: root), root)
+    }
 }

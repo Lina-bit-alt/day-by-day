@@ -1,19 +1,21 @@
 import SwiftUI
 import DesignSystem
 import NotesCore
+import NotesUI
 
-/// AppShell: Start, Navigation, Einstellungen.
-/// In diesem Stand enthält der Bereich „Notizen“ nur den Versuchsstand; die Bibliothek folgt mit Etappe 1.
+/// AppShell: Start, Navigation, Einstellungen. Version 1 enthält den Bereich „Notizen“.
 @main
 struct DayByDayApp: App {
     @StateObject private var model = AppModel()
-    @StateObject private var ergebnisse = Ergebnisse()
+
+    init() {
+        UserDefaults.standard.register(defaults: ["nurPencil": true])
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
-                .environmentObject(ergebnisse)
                 .tint(Color.dbdFocus)
         }
     }
@@ -28,7 +30,7 @@ final class AppModel: ObservableObject {
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         do {
             store = try LibraryStore(root: documents)
-            status = "Bibliothek angelegt unter „Auf meinem iPad › Day by Day“."
+            status = "Deine Notizen liegen in der Dateien-App unter „Auf meinem iPad › Day by Day“."
         } catch {
             store = nil
             status = "Die Bibliothek ließ sich nicht anlegen: \(error.localizedDescription)"
@@ -37,24 +39,21 @@ final class AppModel: ObservableObject {
 }
 
 enum Bereich: Hashable {
-    case versuchsstand, einstellungen
+    case notizen, einstellungen
 }
 
 struct RootView: View {
-    @State private var auswahl: Bereich? = .versuchsstand
+    @EnvironmentObject private var model: AppModel
+    @State private var auswahl: Bereich? = .notizen
 
     var body: some View {
         NavigationSplitView {
             List(selection: $auswahl) {
-                Section("Notizen") {
-                    NavigationLink(value: Bereich.versuchsstand) {
-                        Label("Versuchsstand", systemImage: "testtube.2")
-                    }
+                NavigationLink(value: Bereich.notizen) {
+                    Label("Notizen", systemImage: "doc.richtext")
                 }
-                Section {
-                    NavigationLink(value: Bereich.einstellungen) {
-                        Label("Einstellungen", systemImage: "gearshape")
-                    }
+                NavigationLink(value: Bereich.einstellungen) {
+                    Label("Einstellungen", systemImage: "gearshape")
                 }
             }
             .navigationTitle("Day by Day")
@@ -63,7 +62,14 @@ struct RootView: View {
             case .einstellungen:
                 NavigationStack { EinstellungenView() }
             default:
-                NavigationStack { VersuchsstandView() }
+                NavigationStack {
+                    if let store = model.store {
+                        LibraryView(store: store)
+                    } else {
+                        ContentUnavailableView("Bibliothek nicht verfügbar", systemImage: "exclamationmark.triangle",
+                                               description: Text(model.status))
+                    }
+                }
             }
         }
     }
@@ -71,19 +77,33 @@ struct RootView: View {
 
 struct EinstellungenView: View {
     @EnvironmentObject private var model: AppModel
+    @AppStorage("nurPencil") private var nurPencil = true
 
     var body: some View {
         Form {
+            Section("Schreiben") {
+                Toggle("Nur der Pencil schreibt", isOn: $nurPencil)
+                Text(nurPencil
+                     ? "Mit dem Finger blätterst und zoomst du, mit dem Pencil schreibst du."
+                     : "Auch der Finger schreibt. Blättern dann mit zwei Fingern.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.dbdMuted)
+            }
+            Section("Bedienung") {
+                LabeledContent("Rückgängig", value: "mit zwei Fingern tippen")
+                LabeledContent("Wiederholen", value: "mit drei Fingern tippen")
+                LabeledContent("Radierer an/aus", value: "Pencil zweimal antippen")
+            }
             Section("Speicherort") {
                 Text(model.status)
             }
             Section("Über diesen Stand") {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
-                Text("Gerüst der iPad-App mit Versuchsstand. Noch nicht für echte Mitschriften gedacht: Die Bibliothek, das Speichern von Notizen und die Sicherung kommen mit den nächsten Etappen.")
+                Text("Etappe 1: Schreiben. Ordner, Seitenübersicht, Export und die tägliche Sicherung folgen in den nächsten Etappen.")
                     .foregroundStyle(Color.dbdMuted)
             }
             Section("Wichtig beim Aktualisieren") {
-                Text("Neue Stände immer über die vorhandene App installieren. Wer die App löscht, löscht alle Daten darin.")
+                Text("Neue Stände immer über die vorhandene App installieren. Wer die App löscht, löscht alle Notizen darin.")
             }
         }
         .navigationTitle("Einstellungen")

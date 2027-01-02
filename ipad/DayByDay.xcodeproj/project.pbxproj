@@ -23,11 +23,6 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		8DAA662C54E9FF2A4B9C9CBE /* Versuchsstand */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Versuchsstand;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -48,7 +43,6 @@
 			isa = PBXGroup;
 			children = (
 				6CB77480E0F0214B7AC1764B /* App */,
-				8DAA662C54E9FF2A4B9C9CBE /* Versuchsstand */,
 				5E4BBD37A5424F81022C19BA /* Config */,
 				86024CAD1E83101D97359D73 /* Products */,
 			);
@@ -87,7 +81,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				6CB77480E0F0214B7AC1764B /* App */,
-				8DAA662C54E9FF2A4B9C9CBE /* Versuchsstand */,
 			);
 			name = DayByDay;
 			packageProductDependencies = (
@@ -241,7 +234,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.4;
+				MARKETING_VERSION = 0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = de.daybyday.lina.ipad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -272,7 +265,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.4;
+				MARKETING_VERSION = 0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = de.daybyday.lina.ipad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

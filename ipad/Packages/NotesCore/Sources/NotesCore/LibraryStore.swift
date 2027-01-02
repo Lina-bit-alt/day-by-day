@@ -143,6 +143,42 @@ public final class LibraryStore {
         return target
     }
 
+    /// Legt eine einzelne beschädigte Datei beiseite (z. B. eine Handschrift-Datei, die sich nicht lesen lässt).
+    @discardableResult
+    public func moveFileAside(_ file: URL, documentID: String) throws -> URL {
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let folder = asideURL.appendingPathComponent("\(documentID)_dateien", isDirectory: true)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let target = folder.appendingPathComponent("\(stamp)_\(file.lastPathComponent)")
+        try fm.moveItem(at: file, to: target)
+        return target
+    }
+
+    // MARK: Papierkorb
+
+    /// Verschiebt ein Dokument in den Papierkorb. Der Papierkorb leert sich nie von selbst.
+    public func moveToTrash(_ id: String) throws {
+        guard NoteID.isValid(id) else { throw LibraryError.invalidID(id) }
+        let source = documentFolder(id)
+        guard fm.fileExists(atPath: source.path) else { throw LibraryError.notFound(id) }
+        var target = trashURL.appendingPathComponent(id, isDirectory: true)
+        if fm.fileExists(atPath: target.path) {
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+            target = trashURL.appendingPathComponent("\(id)_\(stamp)", isDirectory: true)
+        }
+        try fm.moveItem(at: source, to: target)
+        try writeIndex()
+    }
+
+    /// Dokumente im Papierkorb (nur lesen).
+    public func trashedDocuments() -> [NoteDocument] {
+        let items = (try? fm.contentsOfDirectory(at: trashURL, includingPropertiesForKeys: nil)) ?? []
+        return items.compactMap { url in
+            guard let data = try? Data(contentsOf: url.appendingPathComponent("dokument.json")) else { return nil }
+            return try? decoder.decode(NoteDocument.self, from: data)
+        }
+    }
+
     // MARK: Original-PDF
 
     /// Kopiert ein PDF unverändert in den Dokumentordner und gibt seine Prüfsumme zurück.

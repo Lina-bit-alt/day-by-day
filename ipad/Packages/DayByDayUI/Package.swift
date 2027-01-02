@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "DayByDayUI",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS("18.0")],
     products: [
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
         .library(name: "NotesUI", targets: ["NotesUI"])
