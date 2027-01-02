@@ -1,6 +1,7 @@
 import UIKit
 import PencilKit
 import Darwin
+import DesignSystem
 
 /// Die fünf Stiftarten der App, abgebildet auf PencilKits Tintenarten.
 public enum PenKind: String, CaseIterable, Identifiable {
