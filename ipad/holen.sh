@@ -11,7 +11,7 @@ QUELLE="https://codeload.github.com/Lina-bit-alt/day-by-day/tar.gz/refs/heads/ip
 
 echo "→ Day by Day fürs iPad wird geholt …"
 
-if ! command -v xcodebuild >/dev/null 2>&1 || [ ! -d "/Applications/Xcode.app" ]; then
+if ! ls -d /Applications/Xcode*.app >/dev/null 2>&1; then
   echo "✗ Xcode ist nicht installiert. Bitte zuerst Xcode aus dem Mac App Store installieren und einmal öffnen."
   exit 1
 fi
