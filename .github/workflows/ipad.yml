@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   bauen:
-    runs-on: macos-26
+    runs-on: macos-26-intel  # arm64-Rechner sind bei GitHub gerade knapp
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
