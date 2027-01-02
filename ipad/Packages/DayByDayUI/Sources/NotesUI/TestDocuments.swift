@@ -3,17 +3,24 @@ import DesignSystem
 
 /// Erzeugt Test-PDFs für den Versuchsstand direkt auf dem iPad – es werden keine echten Unterlagen gebraucht.
 public enum TestDocuments {
+    private static let lock = NSLock()
+
     public static func pdf(pages: Int) throws -> URL {
+        // Nacheinander erzeugen, damit zwei Prüfungen nicht gleichzeitig dieselbe Datei schreiben.
+        lock.lock()
+        defer { lock.unlock() }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Versuchsstand-\(pages)-Seiten.pdf")
         if FileManager.default.fileExists(atPath: url.path) { return url }
         let bounds = CGRect(x: 0, y: 0, width: 595, height: 842)
         let renderer = UIGraphicsPDFRenderer(bounds: bounds)
-        try renderer.writePDF(to: url) { context in
+        let temp = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString + ".pdf")
+        try renderer.writePDF(to: temp) { context in
             for index in 1...max(1, pages) {
                 context.beginPage()
                 drawPage(index, of: pages, bounds: bounds, cg: context.cgContext)
             }
         }
+        try FileManager.default.moveItem(at: temp, to: url)
         return url
     }
 

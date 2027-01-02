@@ -167,8 +167,12 @@ public final class PageCanvasView: UIView, PKCanvasViewDelegate {
                 pageView.center = CGPoint(x: size.width / 2, y: size.height / 2)
             }
         }
-        let side = max(0, (canvas.bounds.width - size.width) / 2)
-        canvas.contentInset = UIEdgeInsets(top: 16, left: side, bottom: 24, right: side)
+        if final {
+            // Ränder nur außerhalb des Zoomens anpassen; Änderungen mitten in der Geste lassen die Seite springen.
+            let side = max(0, (canvas.bounds.width - size.width) / 2)
+            let inset = UIEdgeInsets(top: 16, left: side, bottom: 24, right: side)
+            if canvas.contentInset != inset { canvas.contentInset = inset }
+        }
         onLayout?()
     }
 

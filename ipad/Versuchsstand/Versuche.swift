@@ -31,14 +31,15 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
     var schritte: [String] {
         switch self {
         case .zoom:
-            return ["Schreibe mit dem Pencil ein paar Wörter auf die Seite.",
-                    "Zoome mit zwei Fingern oder dem Knopf „400 %“ ganz hinein.",
-                    "Sieh dir die winzige Schrift (4 pt), die feinen Linien und deine Handschrift genau an."]
+            return ["Es gibt zwei Varianten: A ist die eigene Lösung, B nutzt Apples PDF-Anzeige (PDFKit). Oben links umschalten.",
+                    "In beiden: ein paar Wörter schreiben, dann mit zwei Fingern mehrmals rein- und rauszoomen (auch bis 400 %).",
+                    "Der Zähler „Ruckler“ zählt spürbare Hänger je Variante. Mit ↺ setzt du ihn zurück.",
+                    "Achte auf Schärfe von Text, feinen Linien und Handschrift – und schreib in die Notiz, welche Variante sich besser anfühlt."]
         case .zoomFenster:
             return ["Der violette Rahmen auf der Seite zeigt, welcher Ausschnitt unten im Zoomfenster vergrößert ist.",
-                    "Schreibe unten im Zoomfenster mehrere Wörter in deiner normalen Größe.",
-                    "Mit zwei Fingern im Zoomfenster stellst du die Vergrößerung ein (links steht der Wert, Start: 200 %). Mehr Vergrößerung heißt: kleinere Schrift auf der Seite, wie in Goodnotes.",
-                    "Schreibst du ins rechte Viertel, rückt der Rahmen nur ein Stück weiter. ↵ springt in die Zeile unter deiner Schrift. Den Rahmen kannst du mit dem Finger verschieben."]
+                    "Schreibe im Zoomfenster mehrere Wörter. Die Stiftstärke auf der Seite bleibt jetzt gleich, egal wie stark vergrößert ist.",
+                    "Zwei Finger auseinander/zusammen: Vergrößerung ändern. Ein oder zwei Finger ziehen: Ausschnitt verschieben.",
+                    "Schreibst du ins rechte Viertel, rückt der Rahmen ein Stück weiter. ↵ springt in die Zeile unter deiner Schrift."]
         case .marker:
             return ["Auf der Seite steht Beispielschrift mit gelben Markierungen.",
                     "Wähle „Nur Marker radieren“ und fahre mit dem Pencil über Markierungen und Schrift.",
@@ -46,9 +47,9 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
                     "Du kannst auch selbst schreiben und markieren und es erneut versuchen."]
         case .grossesSkript:
             return ["Warte, bis das Test-PDF mit 300 Seiten erzeugt ist (einige Sekunden).",
-                    "Blättere schnell durch alle Seiten. Jede Seite erscheint erst unscharf und wird dann scharf.",
-                    "Schreibe zwischendurch auf einige Seiten und blättere zurück: Ist die Schrift noch da?",
-                    "Tippe auf „Automatisch blättern“ und lass es einmal ganz durchlaufen. Speicher und Ladezeit werden automatisch ins Ergebnis übernommen."]
+                    "Variante A: Ziehe am Rollbalken rechts weit nach unten (z. B. auf Seite 200). Wie lange dauert es, bis die Seite scharf ist?",
+                    "Dasselbe in Variante B (Apples PDF-Anzeige, oben umschalten).",
+                    "In beiden auf ein paar Seiten schreiben, weiterblättern, zurückblättern: Ist die Schrift noch da? Dann „Automatisch blättern“ einmal durchlaufen lassen."]
         case .strichzeit:
             return ["Schreibe einen Strich auf die Seite und tippe auf „Prüfen“.",
                     "Wähle das Lasso, kreise den Strich ein und dupliziere oder verschiebe ihn über das Menü.",
@@ -58,10 +59,10 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
 
     var frage: String {
         switch self {
-        case .zoom: return "Bleiben Text, Linien und Handschrift bei 400 % scharf? Ruckelt oder flackert etwas?"
-        case .zoomFenster: return "Lässt sich bei 150–250 % angenehm schreiben? Rückt der Rahmen passend weiter, und sitzt die Schrift auf der Seite richtig?"
+        case .zoom: return "Welche Variante zoomt flüssiger? Bleiben Text, Linien und Handschrift bei 400 % scharf?"
+        case .zoomFenster: return "Bleibt die Schrift auf der Seite gleich kräftig? Lässt sich der Ausschnitt gut verschieben und angenehm schreiben?"
         case .marker: return "Verschwinden nur die Markierungen, während die Schrift vollständig bleibt?"
-        case .grossesSkript: return "Bleibt das Blättern flüssig, werden die Seiten schnell scharf, und läuft alles ohne Absturz?"
+        case .grossesSkript: return "Wie schnell wird eine weit entfernte Seite scharf – in A und in B? Läuft alles ohne Absturz?"
         case .strichzeit: return "Zeigt die Prüfung überall ✓ (Uhrzeit erhalten)?"
         }
     }
@@ -222,7 +223,12 @@ struct VersuchDetailView: View {
     @ViewBuilder private var testView: some View {
         switch versuch {
         case .zoom:
-            ControllerView { ZoomTestViewController() }
+            ControllerView { () -> ZoomTestViewController in
+                let vc = ZoomTestViewController()
+                let speicher = ergebnisse
+                vc.onMeasure = { [weak speicher] wert in speicher?.messwert[Versuch.zoom.rawValue] = wert }
+                return vc
+            }
         case .zoomFenster:
             ControllerView { ZoomWindowTestViewController() }
         case .marker:

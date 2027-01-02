@@ -81,32 +81,103 @@ class PageTestViewController: UIViewController {
 
 // MARK: - 1 · Schärfe beim Zoomen
 
-final class ZoomTestViewController: PageTestViewController {
+final class ZoomTestViewController: UIViewController {
+    var onMeasure: ((String) -> Void)?
+    private let own = PageCanvasView()
+    private lazy var kit = PDFKitPagesView(pages: 1)
+    private let variant = UISegmentedControl(items: ["Variante A", "Variante B"])
     private let zoomLabel = makeLabel("Zoom 100 %")
+    private let hitchLabel = makeLabel("Ruckler A: 0 · B: 0", size: 13)
+    private let meter = HitchMeter()
+    private var hitches = [0, 0]
     private var timer: Timer?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        pageView.canvas.tool = PenKind.ballpoint.tool(color: UIColor(rgb: 0x252422), width: 2)
+        view.backgroundColor = DBDPalette.desk
+        if let page = loadTestPage() { own.show(pdfPage: page) }
+        own.canvas.tool = PenKind.ballpoint.tool(color: UIColor(rgb: 0x252422), width: 2)
+        for v in [own] as [UIView] {
+            v.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(v)
+            pinFull(v)
+        }
+        variant.selectedSegmentIndex = 0
+        variant.addAction(UIAction { [weak self] _ in self?.showVariant() }, for: .valueChanged)
         let bar = makeBar([
+            variant,
             zoomLabel,
-            makeButton("100 %") { [weak self] in self?.pageView.setRelativeZoom(1) },
-            makeButton("200 %") { [weak self] in self?.pageView.setRelativeZoom(2) },
-            makeButton("400 %", prominent: true) { [weak self] in self?.pageView.setRelativeZoom(4) }
+            makeButton("100 %") { [weak self] in self?.setZoom(1) },
+            makeButton("400 %", prominent: true) { [weak self] in self?.setZoom(4) },
+            hitchLabel,
+            makeButton("", symbol: "arrow.counterclockwise") { [weak self] in self?.resetHitches() }
         ])
-        pin(bar: bar)
+        view.addSubview(bar)
+        NSLayoutConstraint.activate([
+            bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            bar.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        ])
+        meter.onHitch = { [weak self] in
+            guard let self else { return }
+            self.hitches[self.variant.selectedSegmentIndex] += 1
+            self.updateHitches()
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let self else { return }
-            self.zoomLabel.text = "Zoom \(Int((self.pageView.relativeZoom * 100).rounded())) %"
+            let z = self.variant.selectedSegmentIndex == 0 ? self.own.relativeZoom : self.kit.relativeZoom
+            self.zoomLabel.text = "Zoom \(Int((z * 100).rounded())) %"
         }
     }
 
-    deinit { timer?.invalidate() }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        meter.start()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        meter.stop()
+        timer?.invalidate()
+    }
+
+    private func pinFull(_ v: UIView) {
+        NSLayoutConstraint.activate([
+            v.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            v.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            v.topAnchor.constraint(equalTo: view.topAnchor),
+            v.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+    }
+
+    private func showVariant() {
+        let b = variant.selectedSegmentIndex == 1
+        if b && kit.superview == nil {
+            kit.translatesAutoresizingMaskIntoConstraints = false
+            view.insertSubview(kit, aboveSubview: own)
+            pinFull(kit)
+        }
+        kit.isHidden = !b
+        own.isHidden = b
+    }
+
+    private func setZoom(_ value: CGFloat) {
+        if variant.selectedSegmentIndex == 0 { own.setRelativeZoom(value) } else { kit.setRelativeZoom(value) }
+    }
+
+    private func resetHitches() {
+        hitches = [0, 0]
+        updateHitches()
+    }
+
+    private func updateHitches() {
+        hitchLabel.text = "Ruckler A: \(hitches[0]) · B: \(hitches[1])"
+        onMeasure?("Ruckler Variante A: \(hitches[0]), Variante B: \(hitches[1])")
+    }
 }
 
 // MARK: - 2 · Zoomfenster
 
-final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate {
+final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate, UIGestureRecognizerDelegate {
     private let pageView = PageCanvasView()
     private let frameView = UIView()
     private let windowArea = UIView()
@@ -125,6 +196,10 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
     private var lineInk = CGRect.null
     private var ignoreWindowChanges = false
     private let windowHeight: CGFloat = 200
+    /// Stiftstärke auf der Seite. Im Zoomfenster wird sie mit der Vergrößerung multipliziert,
+    /// damit die Schrift auf der Seite immer gleich kräftig ist.
+    private let penWidthOnPage: CGFloat = 1.6
+    private var panOffset = CGPoint.zero
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -165,7 +240,14 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
         let zone = UIView()
         zone.backgroundColor = UIColor(rgb: 0x936087, alpha: 0.07)
         zone.isUserInteractionEnabled = false
-        windowArea.addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinchWindow(_:))))
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinchWindow(_:)))
+        pinch.delegate = self
+        windowArea.addGestureRecognizer(pinch)
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(panWindow(_:)))
+        pan.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+        pan.maximumNumberOfTouches = 2
+        pan.delegate = self
+        windowArea.addGestureRecognizer(pan)
 
         let bottom = UIView()
         bottom.backgroundColor = DBDPalette.surface
@@ -232,6 +314,33 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
         target.origin.x = min(max(0, target.minX), pageView.pageSize.width - target.width)
         target.origin.y = min(max(0, target.minY), pageView.pageSize.height - target.height)
         zoomLabel.text = "\(Int((factor * 100).rounded())) %"
+        windowCanvas.tool = PenKind.ballpoint.tool(color: UIColor(rgb: 0x252422), width: penWidthOnPage * factor)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        gestureRecognizer.view === windowArea && other.view === windowArea
+    }
+
+    /// Mit einem oder zwei Fingern im Zoomfenster den Ausschnitt verschieben (wie ein Blatt unter der Lupe).
+    @objc private func panWindow(_ gesture: UIPanGestureRecognizer) {
+        let t = gesture.translation(in: windowArea)
+        gesture.setTranslation(.zero, in: windowArea)
+        let oldOrigin = target.origin
+        target.origin.x = min(max(0, target.minX - t.x / factor), pageView.pageSize.width - target.width)
+        target.origin.y = min(max(0, target.minY - t.y / factor), pageView.pageSize.height - target.height)
+        // Bild während der Bewegung nur verschieben, neu gezeichnet wird am Ende.
+        panOffset.x += (oldOrigin.x - target.minX) * factor
+        panOffset.y += (oldOrigin.y - target.minY) * factor
+        windowBackground.transform = CGAffineTransform(translationX: panOffset.x, y: panOffset.y)
+        updateFrame()
+        if gesture.state == .ended || gesture.state == .cancelled {
+            panOffset = .zero
+            windowBackground.transform = .identity
+            lineStart = target.minX
+            lineInk = .null
+            refreshWindow()
+        }
     }
 
     private func updateFrame() {
@@ -272,8 +381,8 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
         let s = target.width / max(width, 1)
         let w0 = last.path.first?.size.width ?? 0
         let sameTime = moved.last?.path.creationDate == last.path.creationDate
-        info.text = String(format: "Vergrößerung %d %% · Strich %.1f pt im Fenster → %.2f pt auf der Seite · Uhrzeit erhalten: %@",
-                           Int((factor * 100).rounded()), w0, w0 * s, sameTime ? "ja" : "nein")
+        info.text = String(format: "Vergrößerung %d %% · Stiftstärke auf der Seite %.2f pt (soll %.1f pt) · Uhrzeit erhalten: %@",
+                           Int((factor * 100).rounded()), w0 * s, penWidthOnPage, sameTime ? "ja" : "nein")
 
         ignoreWindowChanges = true
         windowCanvas.drawing = PKDrawing()
@@ -422,32 +531,21 @@ final class MarkerTestViewController: PageTestViewController {
 
 // MARK: - 4 · Skript mit 300 Seiten
 
-/// Merkt sich, welche Seiten gerade gebraucht werden (sichtbar oder gleich sichtbar). Nur die werden gerendert.
-final class WantedPages {
-    private var set = Set<Int>()
-    private let lock = NSLock()
-    func add(_ i: Int) { lock.lock(); set.insert(i); lock.unlock() }
-    func remove(_ i: Int) { lock.lock(); set.remove(i); lock.unlock() }
-    func contains(_ i: Int) -> Bool { lock.lock(); defer { lock.unlock() }; return set.contains(i) }
-}
-
-final class BigScriptTestViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UITableViewDataSourcePrefetching {
+final class BigScriptTestViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     var onPeak: ((String) -> Void)?
     private let pageCount = 300
     private let table = UITableView(frame: .zero, style: .plain)
+    private lazy var kit = PDFKitPagesView(pages: 300)
+    private let variant = UISegmentedControl(items: ["Variante A", "Variante B"])
     private var document: CGPDFDocument?
     private var drawings: [Int: PKDrawing] = [:]
     /// Scharfe Seitenbilder (begrenzt) und kleine Vorschauen (billig, viele).
     private let sharp = NSCache<NSNumber, UIImage>()
     private let quick = NSCache<NSNumber, UIImage>()
-    private let wanted = WantedPages()
+    /// Seiten, die gerade gezeichnet werden, und wie viele Zeichner laufen (höchstens zwei).
     private var inFlight = Set<Int>()
-    private let renderQueue: OperationQueue = {
-        let q = OperationQueue()
-        q.maxConcurrentOperationCount = 2
-        q.qualityOfService = .userInitiated
-        return q
-    }()
+    private var running = 0
+    private var visibleRange = 0..<0
     private let memoryLabel = makeLabel("Speicher: –")
     private let status = makeLabel("Test-PDF mit 300 Seiten wird erzeugt …", size: 17)
     private var peak: Double = 0
@@ -459,28 +557,26 @@ final class BigScriptTestViewController: UIViewController, UITableViewDataSource
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = DBDPalette.desk
-        sharp.countLimit = 12
-        quick.countLimit = 120
+        sharp.countLimit = 10
+        quick.countLimit = 300
         table.backgroundColor = DBDPalette.desk
         table.separatorStyle = .none
         table.dataSource = self
         table.delegate = self
-        table.prefetchDataSource = self
         table.register(ScriptPageCell.self, forCellReuseIdentifier: "seite")
         table.translatesAutoresizingMaskIntoConstraints = false
         status.textAlignment = .center
         status.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(table)
         view.addSubview(status)
+        pinFull(table)
         NSLayoutConstraint.activate([
-            table.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            table.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            table.topAnchor.constraint(equalTo: view.topAnchor),
-            table.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             status.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             status.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
-        let bar = makeBar([memoryLabel, autoButton])
+        variant.selectedSegmentIndex = 0
+        variant.addAction(UIAction { [weak self] _ in self?.showVariant() }, for: .valueChanged)
+        let bar = makeBar([variant, memoryLabel, autoButton])
         view.addSubview(bar)
         NSLayoutConstraint.activate([
             bar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
@@ -497,14 +593,36 @@ final class BigScriptTestViewController: UIViewController, UITableViewDataSource
                 self.status.isHidden = doc != nil
                 if doc == nil { self.status.text = "Das Test-PDF ließ sich nicht erzeugen." }
                 self.table.reloadData()
+                DispatchQueue.main.async { self.pump() }
             }
         }
     }
 
-    deinit {
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
         timer?.invalidate()
         link?.invalidate()
-        renderQueue.cancelAllOperations()
+        link = nil
+    }
+
+    private func pinFull(_ v: UIView) {
+        NSLayoutConstraint.activate([
+            v.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            v.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            v.topAnchor.constraint(equalTo: view.topAnchor),
+            v.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+    }
+
+    private func showVariant() {
+        let b = variant.selectedSegmentIndex == 1
+        if b && kit.superview == nil {
+            kit.translatesAutoresizingMaskIntoConstraints = false
+            view.insertSubview(kit, aboveSubview: table)
+            pinFull(kit)
+        }
+        kit.isHidden = !b
+        table.isHidden = b
     }
 
     private func updateMemory() {
@@ -513,9 +631,10 @@ final class BigScriptTestViewController: UIViewController, UITableViewDataSource
         var text = String(format: "Speicher: %.0f MB · höchster Wert: %.0f MB", now, peak)
         var result = String(format: "höchster Speicher %.0f MB", peak)
         if !renderTimes.isEmpty {
-            let avg = renderTimes.reduce(0, +) / Double(renderTimes.count)
-            text += String(format: " · Seite scharf in Ø %.0f ms", avg * 1000)
-            result += String(format: ", Seite scharf in Ø %.0f ms", avg * 1000)
+            let recent = renderTimes.suffix(30)
+            let avg = recent.reduce(0, +) / Double(recent.count)
+            text += String(format: " · A: Seite scharf in Ø %.0f ms", avg * 1000)
+            result += String(format: ", Variante A: Seite scharf in Ø %.0f ms", avg * 1000)
         }
         memoryLabel.text = text
         onPeak?(result)
@@ -535,10 +654,12 @@ final class BigScriptTestViewController: UIViewController, UITableViewDataSource
     }
 
     @objc private func step(_ link: CADisplayLink) {
-        let maxY = max(0, table.contentSize.height - table.bounds.height)
-        var y = table.contentOffset.y + 2400 * CGFloat(link.targetTimestamp - link.timestamp)
+        let current: UIScrollView? = variant.selectedSegmentIndex == 0 ? (table as UIScrollView) : kit.scrollView
+        guard let scroll = current else { return }
+        let maxY = max(0, scroll.contentSize.height - scroll.bounds.height)
+        var y = scroll.contentOffset.y + 2400 * CGFloat(link.targetTimestamp - link.timestamp)
         if y >= maxY { y = 0 }
-        table.contentOffset.y = y
+        scroll.contentOffset.y = y
     }
 
     private var pageWidth: CGFloat { max(100, table.bounds.width - 48) }
@@ -559,67 +680,64 @@ final class BigScriptTestViewController: UIViewController, UITableViewDataSource
         cell.onChange = { [weak self] drawing in self?.drawings[index] = drawing }
         let key = NSNumber(value: index)
         cell.pageImage.image = sharp.object(forKey: key) ?? quick.object(forKey: key)
-        wanted.add(index)
-        if sharp.object(forKey: key) == nil { render(index) }
+        DispatchQueue.main.async { [weak self] in self?.pump() }
         return cell
     }
 
-    func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) {
-        wanted.remove(indexPath.row)
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        pump()
     }
 
-    func tableView(_ tableView: UITableView, prefetchRowsAt indexPaths: [IndexPath]) {
-        for ip in indexPaths where sharp.object(forKey: NSNumber(value: ip.row)) == nil {
-            wanted.add(ip.row)
-            render(ip.row)
+    /// Sucht die Seiten, die gerade zu sehen sind (plus eine davor, zwei danach), und zeichnet sie:
+    /// zuerst überall eine schnelle Vorschau, dann scharf – immer die Seite zuerst, die der Bildmitte am nächsten ist.
+    /// Seiten, an denen man nur vorbeigeblättert ist, werden gar nicht erst gezeichnet.
+    private func pump() {
+        guard document != nil, !table.isHidden else { return }
+        if let rows = table.indexPathsForVisibleRows, let first = rows.first?.row, let last = rows.last?.row {
+            visibleRange = max(0, first - 1)..<min(pageCount, last + 3)
+        }
+        let center = (visibleRange.lowerBound + visibleRange.upperBound - 1) / 2
+        // Je Seite der nächste Schritt (Vorschau oder scharf), die Seite in der Bildmitte zuerst.
+        var jobs: [(index: Int, sharp: Bool)] = []
+        for i in visibleRange where !inFlight.contains(i) {
+            let key = NSNumber(value: i)
+            if sharp.object(forKey: key) != nil { continue }
+            jobs.append((i, quick.object(forKey: key) != nil))
+        }
+        jobs.sort { abs($0.index - center) < abs($1.index - center) }
+        for job in jobs where running < 2 {
+            start(job.index, sharp: job.sharp)
         }
     }
 
-    func tableView(_ tableView: UITableView, cancelPrefetchingForRowsAt indexPaths: [IndexPath]) {
-        for ip in indexPaths { wanted.remove(ip.row) }
-    }
-
-    /// Erst eine kleine Vorschau (schnell), dann das scharfe Bild. Seiten, die beim Start
-    /// schon wieder aus dem Bild sind, werden übersprungen – so staut sich beim schnellen Blättern nichts.
-    private func render(_ index: Int) {
-        guard let doc = document, !inFlight.contains(index) else { return }
+    private func start(_ index: Int, sharp isSharp: Bool) {
+        guard let doc = document else { return }
+        running += 1
         inFlight.insert(index)
         let width = pageWidth
-        let scale = traitCollection.displayScale
-        let wanted = self.wanted
-        let needQuick = quick.object(forKey: NSNumber(value: index)) == nil
-        let op = BlockOperation()
-        op.addExecutionBlock { [weak self, weak op] in
-            guard let page = doc.page(at: index + 1), wanted.contains(index), op?.isCancelled == false else {
-                DispatchQueue.main.async { self?.inFlight.remove(index) }
-                return
-            }
-            if needQuick {
-                let small = TestDocuments.image(of: page, width: width, scale: 0.6)
-                DispatchQueue.main.async { self?.deliver(small, index: index, sharp: false) }
-            }
-            guard wanted.contains(index) else {
-                DispatchQueue.main.async { self?.inFlight.remove(index) }
-                return
-            }
+        let scale = isSharp ? traitCollection.displayScale : 0.5
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let started = CFAbsoluteTimeGetCurrent()
-            let image = TestDocuments.image(of: page, width: width, scale: scale)
+            let image = doc.page(at: index + 1).map { TestDocuments.image(of: $0, width: width, scale: scale) }
             let seconds = CFAbsoluteTimeGetCurrent() - started
             DispatchQueue.main.async {
-                self?.renderTimes.append(seconds)
-                self?.deliver(image, index: index, sharp: true)
-                self?.inFlight.remove(index)
+                guard let self else { return }
+                self.running -= 1
+                self.inFlight.remove(index)
+                if let image {
+                    if isSharp { self.renderTimes.append(seconds) }
+                    self.deliver(image, index: index, sharp: isSharp)
+                }
+                self.pump()
             }
         }
-        op.queuePriority = .high
-        renderQueue.addOperation(op)
     }
 
     private func deliver(_ image: UIImage, index: Int, sharp isSharp: Bool) {
         let key = NSNumber(value: index)
         if isSharp { sharp.setObject(image, forKey: key) } else { quick.setObject(image, forKey: key) }
         for case let cell as ScriptPageCell in table.visibleCells where cell.index == index {
-            if isSharp || cell.pageImage.image == nil { cell.pageImage.image = image }
+            if isSharp || sharp.object(forKey: key) == nil { cell.pageImage.image = image }
         }
     }
 }
