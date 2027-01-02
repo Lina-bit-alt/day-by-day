@@ -19,7 +19,7 @@ fi
 # Dein Team (aus Xcode › Signing) merken, damit es bei jedem Update erhalten bleibt.
 # Es wird nur auf deinem Mac gespeichert, nie bei GitHub.
 if [ -f "$PROJEKT" ]; then
-  TEAM=$(grep -Eo 'DEVELOPMENT_TEAM = [A-Z0-9]{10};' "$PROJEKT" | head -1 | grep -Eo '[A-Z0-9]{10}' || true)
+  TEAM=$(sed -nE 's/.*DEVELOPMENT_TEAM = ([A-Z0-9]{10});.*/\1/p' "$PROJEKT" | head -1 || true)
   if [ -n "${TEAM:-}" ]; then echo "$TEAM" > "$TEAMDATEI"; fi
 fi
 
@@ -34,11 +34,16 @@ if [ -z "$NEU" ] || [ ! -d "$NEU/ipad/DayByDay.xcodeproj" ]; then
 fi
 
 mkdir -p "$ZIEL"
-rsync -a --delete --exclude 'xcuserdata/' --exclude 'build/' "$NEU/ipad/" "$ZIEL/"
+rsync -a --delete --exclude 'xcuserdata/' --exclude 'build/' --exclude '.swiftpm/' "$NEU/ipad/" "$ZIEL/"
 
+TEAM=""
 if [ -f "$TEAMDATEI" ]; then
-  TEAM=$(cat "$TEAMDATEI")
-  sed -i '' "s/DEVELOPMENT_TEAM = \"\";/DEVELOPMENT_TEAM = $TEAM;/g" "$PROJEKT"
+  # Nur eine gültige Team-Kennung (10 Zeichen) übernehmen.
+  TEAM=$(grep -E '^[A-Z0-9]{10}$' "$TEAMDATEI" | grep -v '^DEVELOPMEN$' | tail -1 || true)
+fi
+if [ -n "${TEAM:-}" ]; then
+  echo "$TEAM" > "$TEAMDATEI"
+  sed -i '' "s/DEVELOPMENT_TEAM = \"\";/DEVELOPMENT_TEAM = ${TEAM};/g" "$PROJEKT"
   echo "✓ Dein Team ist wieder eingetragen."
 else
   echo "ℹ︎ Beim ersten Mal wählst du in Xcode einmal dein Team aus (siehe Anleitung, Schritt 4)."
