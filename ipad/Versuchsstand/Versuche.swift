@@ -39,7 +39,7 @@ enum Versuch: String, CaseIterable, Identifiable, Hashable {
             return ["Der violette Rahmen auf der Seite zeigt, welcher Ausschnitt unten im Zoomfenster vergrößert ist.",
                     "Schreibe im Zoomfenster mehrere Wörter. Die Stiftstärke auf der Seite bleibt jetzt gleich, egal wie stark vergrößert ist.",
                     "Zwei Finger auseinander/zusammen: Vergrößerung ändern. Ein oder zwei Finger ziehen: Ausschnitt verschieben.",
-                    "Schreibst du ins rechte Viertel, rückt der Rahmen ein Stück weiter. ↵ springt in die Zeile unter deiner Schrift."]
+                    "Schreibst du ins rechte Viertel, rückt der Rahmen ein Stück weiter. ↵ springt in die Zeile unter deiner Schrift, immer ganz links am Seitenrand. Am Zeilenende passiert das von selbst."]
         case .marker:
             return ["Auf der Seite steht Beispielschrift mit gelben Markierungen.",
                     "Wähle „Nur Marker radieren“ und fahre mit dem Pencil über Markierungen und Schrift.",

@@ -191,7 +191,8 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
     private var pinchStartFactor: CGFloat = 2
     /// Ausschnitt auf der Seite (Seitenkoordinaten). Breite und Höhe ergeben sich aus Fenstergröße und Vergrößerung.
     private var target = CGRect(x: 56, y: 590, width: 300, height: 90)
-    private var lineStart: CGFloat = 56
+    /// Linker Seitenrand, an dem jede neue Zeile beginnt (bei A4 etwa 2 cm). Verschieben ändert ihn nicht.
+    private var leftMargin: CGFloat { (pageView.pageSize.width * 0.094).rounded() }
     /// Bereich, den die Schrift in der aktuellen Zeile einnimmt (für den Sprung in die nächste Zeile).
     private var lineInk = CGRect.null
     private var ignoreWindowChanges = false
@@ -337,7 +338,6 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
         if gesture.state == .ended || gesture.state == .cancelled {
             panOffset = .zero
             windowBackground.transform = .identity
-            lineStart = target.minX
             lineInk = .null
             refreshWindow()
         }
@@ -392,15 +392,16 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
     }
 
     /// Rückt nur so weit vor, dass das zuletzt Geschriebene am linken Rand sichtbar bleibt.
+    /// Erst wenn der Rahmen schon am rechten Seitenrand steht, geht es in die nächste Zeile (wieder ganz links).
     private func followInk() {
         let pageWidth = pageView.pageSize.width
-        let inkRight = lineInk.isNull ? target.midX : lineInk.maxX
-        let newX = inkRight - target.width * 0.2
-        if newX + target.width > pageWidth - 4 {
+        let rightmost = pageWidth - target.width
+        if target.minX >= rightmost - 1 {
             newLine()
             return
         }
-        target.origin.x = max(target.minX, newX)
+        let inkRight = lineInk.isNull ? target.midX : lineInk.maxX
+        target.origin.x = min(rightmost, max(target.minX, inkRight - target.width * 0.2))
         moved()
     }
 
@@ -430,7 +431,7 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
             return
         }
         target.origin.y += step
-        target.origin.x = lineStart
+        target.origin.x = leftMargin
         lineInk = .null
         moved()
     }
@@ -468,7 +469,6 @@ final class ZoomWindowTestViewController: UIViewController, PKCanvasViewDelegate
         target.origin.y = min(max(0, target.minY + t.y / z), pageView.pageSize.height - target.height)
         updateFrame()
         if gesture.state == .ended {
-            lineStart = target.minX
             lineInk = .null
             refreshWindow()
         }
